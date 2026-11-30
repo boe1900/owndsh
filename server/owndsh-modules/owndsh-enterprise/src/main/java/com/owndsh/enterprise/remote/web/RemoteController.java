@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖管理员 Cookie 会话、Remote 控制面请求 DTO、cursor 和 If-Match。
- * [OUTPUT]: 提供设备列表、ticket、capability 和 lease revoke 四个 P0 管理 API。
+ * [OUTPUT]: 提供设备诊断与本人的票据签发，管理撤租比较 epoch 并立即关闭准确本地 Link。
  * [POS]: remote/web 的管理 HTTP 入口；授权与状态编排委托 RemoteControlService。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -14,6 +14,7 @@ import com.owndsh.enterprise.common.api.CursorPageMetadata;
 import com.owndsh.enterprise.common.api.EnterpriseApiValidation;
 import com.owndsh.enterprise.common.api.EnterpriseCursorCodec;
 import com.owndsh.enterprise.common.api.EnterpriseResponse;
+import com.owndsh.enterprise.remote.RemoteGateway;
 import com.owndsh.enterprise.remote.application.RemoteControlService;
 import com.owndsh.enterprise.remote.application.RemoteTicketRequest;
 import com.owndsh.enterprise.remote.domain.RemoteDeviceSnapshot;
@@ -36,15 +37,18 @@ import java.util.UUID;
 public final class RemoteController {
     private static final String CURSOR_SCOPE = "remote_devices";
     private final RemoteControlService remote;
+    private final RemoteGateway gateway;
     private final IdentityAdminRequestContextResolver contexts;
     private final EnterpriseCursorCodec cursors;
 
     public RemoteController(
         RemoteControlService remote,
+        RemoteGateway gateway,
         IdentityAdminRequestContextResolver contexts,
         EnterpriseCursorCodec cursors
     ) {
         this.remote = remote;
+        this.gateway = gateway;
         this.contexts = contexts;
         this.cursors = cursors;
     }
@@ -98,6 +102,8 @@ public final class RemoteController {
     ) {
         if (expectedRevision < 0) throw new IllegalArgumentException("If-Match 必须为非负 revision");
         EnterpriseRequestContext context = contexts.resolve(request);
-        return new EnterpriseResponse<>(RemoteLeaseView.revoked(remote.revokeLease(context, linkId)), context.requestId());
+        var revoked = remote.revokeLease(context, linkId, expectedRevision);
+        gateway.closeRevokedLink(linkId);
+        return new EnterpriseResponse<>(RemoteLeaseView.revoked(revoked), context.requestId());
     }
 }

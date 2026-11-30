@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖可信员工/Console 会话及管理员上下文、RemoteDeviceStore、Redis ticket/link 状态、JsonMapper 和 coturn 配置。
- * [OUTPUT]: 提供本人设备授权、一次性来源绑定 ticket、准确 link 撤销和 lease；Harness 重验源安装，Console 会话由 Gateway 重验，Host 公钥只读数据库 pin。
+ * [OUTPUT]: 提供本人设备授权、票据重放、在线状态写入确认、Host 替换清理、撤租版本比较与审计。
  * [POS]: remote/application 的唯一控制面编排；Controller 不直接拼 SQL、Redis key 或加密凭据。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -23,7 +23,12 @@ import com.owndsh.enterprise.remote.domain.RemoteDeviceSnapshot;
 import com.owndsh.enterprise.remote.domain.RemoteTicket;
 import com.owndsh.enterprise.remote.domain.RemoteTicketState;
 import com.owndsh.enterprise.remote.domain.RemoteTicketState.ControllerKind;
+import com.owndsh.enterprise.remote.persistence.RemoteAuditTrail;
+import com.owndsh.enterprise.remote.persistence.RemoteAuditTrail.Action;
 import com.owndsh.enterprise.remote.persistence.RemoteDeviceStore;
+import com.owndsh.enterprise.revision.RevisionConflictException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -45,6 +50,7 @@ import java.util.UUID;
 import java.util.Optional;
 
 public final class RemoteControlService {
+    private static final Logger LOG = LoggerFactory.getLogger(RemoteControlService.class);
     private static final Duration TICKET_TTL = Duration.ofSeconds(10);
     private static final Duration LINK_TTL = Duration.ofSeconds(90);
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -53,15 +59,17 @@ public final class RemoteControlService {
     private final RemoteRedisStateStore redis;
     private final JsonMapper json;
     private final RemoteNettyProperties properties;
+    private final RemoteAuditTrail audit;
     private final Clock clock;
 
     public RemoteControlService(
         RemoteDeviceStore devices,
         RemoteRedisStateStore redis,
         JsonMapper json,
-        RemoteNettyProperties properties
+        RemoteNettyProperties properties,
+        RemoteAuditTrail audit
     ) {
-        this(devices, redis, json, properties, Clock.systemUTC());
+        this(devices, redis, json, properties, audit, Clock.systemUTC());
     }
 
     RemoteControlService(
@@ -69,12 +77,14 @@ public final class RemoteControlService {
         RemoteRedisStateStore redis,
         JsonMapper json,
         RemoteNettyProperties properties,
+        RemoteAuditTrail audit,
         Clock clock
     ) {
         this.devices = Objects.requireNonNull(devices, "devices");
         this.redis = Objects.requireNonNull(redis, "redis");
         this.json = Objects.requireNonNull(json, "json");
         this.properties = Objects.requireNonNull(properties, "properties");
+        this.audit = Objects.requireNonNull(audit, "audit");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
@@ -106,8 +116,7 @@ public final class RemoteControlService {
         RemoteDeviceSnapshot source = requireEmployee(context);
         if (source.deviceId() == deviceId) throw new RemoteControlException("ENT_PERMISSION_DENIED");
         EnterpriseRequestContext actor = new EnterpriseRequestContext(context.tenantId(), source.userId(), context.requestId(), context.sourceIp(), context.userAgentHash());
-        RemoteTicket ticket = createTicket(actor, deviceId, idempotencyKey, request, source.installationId().toString(), ControllerKind.HARNESS, null);
-        return EmployeeRemoteTicket.from(ticket, devices.identityPublicKey(context.tenantId(), deviceId).orElseThrow());
+        return issueTicket(actor, deviceId, idempotencyKey, request, source.installationId().toString(), ControllerKind.HARNESS, null).employeeView();
     }
 
     public List<RemoteDeviceSnapshot> listConsoleOwned(EnterpriseRequestContext context, PlatformSession session, long afterId, int limit) {
@@ -118,8 +127,7 @@ public final class RemoteControlService {
     public EmployeeRemoteTicket createConsoleTicket(EnterpriseRequestContext context, PlatformSession session,
         long deviceId, UUID idempotencyKey, RemoteTicketRequest request) {
         requireConsole(context, session);
-        RemoteTicket ticket = createTicket(context, deviceId, idempotencyKey, request, null, ControllerKind.CONSOLE, session.deviceId());
-        return EmployeeRemoteTicket.from(ticket, devices.identityPublicKey(context.tenantId(), deviceId).orElseThrow());
+        return issueTicket(context, deviceId, idempotencyKey, request, null, ControllerKind.CONSOLE, session.deviceId()).employeeView();
     }
 
     public void requireConsoleOwner(EnterpriseRequestContext context, PlatformSession session, long deviceId) {
@@ -137,10 +145,10 @@ public final class RemoteControlService {
     }
 
     public RemoteTicket createTicket(EnterpriseRequestContext context, long deviceId, UUID idempotencyKey, RemoteTicketRequest request) {
-        return createTicket(context, deviceId, idempotencyKey, request, null, ControllerKind.HARNESS, null);
+        return issueTicket(context, deviceId, idempotencyKey, request, null, ControllerKind.HARNESS, null).ticket();
     }
 
-    private RemoteTicket createTicket(
+    private IssuedTicket issueTicket(
         EnterpriseRequestContext context,
         long deviceId,
         UUID idempotencyKey,
@@ -180,14 +188,24 @@ public final class RemoteControlService {
             "remote:ticket-idem:" + context.tenantId() + ":" + context.actorId() + ":" + idempotencyKey,
             writeTicketState(state),
             idempotencyState,
-            LINK_TTL
+            LINK_TTL,
+            TICKET_TTL
         );
         RemoteIdempotencyState existing = read(result, RemoteIdempotencyState.class);
         if (!fingerprint.equals(existing.fingerprint())) throw new RemoteControlException("ENT_IDEMPOTENCY_CONFLICT");
-        return existing.ticket();
+        RemoteTicket issued = existing.ticket();
+        if (!issued.expiresAt().isAfter(clock.instant())
+            || (!issued.linkId().equals(linkId)
+                && !redis.ticketAvailable(issued.linkId(), digest(issued.ticket())))) {
+            throw new RemoteControlException("ENT_REMOTE_TICKET_EXPIRED");
+        }
+        if (issued.linkId().equals(linkId)) {
+            audit(Action.TICKET_ISSUED, context.tenantId(), issued.deviceId(), linkId, context.requestId());
+        }
+        return new IssuedTicket(issued, hostPublicKey);
     }
 
-    public RemoteLeaseResult revokeLease(EnterpriseRequestContext context, String linkId) {
+    public RemoteLeaseResult revokeLease(EnterpriseRequestContext context, String linkId, long expectedRevision) {
         if (!RemoteProtocol.LINK_ID.matcher(linkId).matches()) throw new IllegalArgumentException("linkId 格式非法");
         RemoteTicketState state = redis.read("remote:link:" + linkId)
             .map(value -> read(value, RemoteTicketState.class))
@@ -195,8 +213,19 @@ public final class RemoteControlService {
         if (!context.tenantId().equals(state.tenantId()) || context.actorId() != state.actorId()) {
             throw new RemoteControlException("ENT_PERMISSION_DENIED");
         }
-        long epoch = redis.revokeLink(linkId);
+        long epoch = redis.revokeLink(linkId, expectedRevision);
+        if (epoch == 0) throw new RemoteControlException("ENT_REMOTE_LINK_NOT_FOUND");
+        if (epoch < 0) throw new RevisionConflictException(expectedRevision, -epoch - 1);
+        audit(Action.LEASE_REVOKED, context.tenantId(), state.deviceId(), linkId, context.requestId());
         return new RemoteLeaseResult(linkId, "lease_" + linkId.substring(4), clock.instant(), epoch);
+    }
+
+    public void audit(Action action, String tenantId, String deviceId, String linkId, String requestId) {
+        try {
+            audit.append(action, tenantId, Long.parseLong(deviceId), linkId, requestId);
+        } catch (RuntimeException exception) {
+            LOG.warn("Remote audit write failed action={} linkId={} type={}", action, linkId, exception.getClass().getSimpleName());
+        }
     }
 
     public boolean authorizePeer(RemotePeerIdentity identity, String role, String peerId, String publicKey) {
@@ -209,7 +238,7 @@ public final class RemoteControlService {
             return controllerPeer(role, peerId, publicKey);
         }
         if (!"host".equals(role) || !Long.toString(source.deviceId()).equals(peerId)) return false;
-        return publicKey == null || RemoteProtocol.isPublicKey(publicKey)
+        return RemoteProtocol.isPublicKey(publicKey)
             && devices.pinIdentityPublicKey(source.tenantId(), source.userId(), source.installationId(), source.deviceId(), publicKey);
     }
 
@@ -217,11 +246,20 @@ public final class RemoteControlService {
         if (identity == null) return false;
         if (consoleSession(identity.deviceType(), identity.deviceId())) return controllerPeer(role, peerId, publicKey);
         if (!"harness".equals(identity.deviceType())) return false;
-        RemoteDeviceSnapshot source = installation(identity.tenantId(), identity.actorId(), identity.deviceId());
-        if (source == null) return false;
-        if ("controller".equals(role)) return controllerPeer(role, peerId, publicKey);
-        return "host".equals(role) && Long.toString(source.deviceId()).equals(peerId)
-            && (publicKey == null || devices.identityPublicKey(source.tenantId(), source.deviceId()).filter(publicKey::equals).isPresent());
+        if ("controller".equals(role)) {
+            return controllerPeer(role, peerId, publicKey)
+                && installation(identity.tenantId(), identity.actorId(), identity.deviceId()) != null;
+        }
+        if (!"host".equals(role) || !RemoteProtocol.isPublicKey(publicKey)
+            || peerId == null || identity.deviceId() == null) return false;
+        try {
+            UUID installation = UUID.fromString(identity.deviceId());
+            long deviceId = Long.parseLong(peerId);
+            return installation.version() == 4 && Long.toString(deviceId).equals(peerId)
+                && devices.matchesActiveHost(identity.tenantId(), identity.actorId(), installation, deviceId, publicKey);
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
     }
 
     public Optional<RemoteTicketState> consumeTicket(
@@ -270,8 +308,8 @@ public final class RemoteControlService {
     }
 
     private Optional<String> activeLink(String linkId) {
-        if (!RemoteProtocol.LINK_ID.matcher(linkId).matches() || redis.read("remote:consumed:" + linkId).isEmpty()) return Optional.empty();
-        return redis.read("remote:link:" + linkId).filter(raw -> authorizedDevices(read(raw, RemoteTicketState.class)));
+        if (!RemoteProtocol.LINK_ID.matcher(linkId).matches()) return Optional.empty();
+        return redis.consumedLink(linkId).filter(raw -> authorizedDevices(read(raw, RemoteTicketState.class)));
     }
 
     private boolean authorizedDevices(RemoteTicketState state) {
@@ -319,30 +357,35 @@ public final class RemoteControlService {
         }
     }
 
-    public void updatePresence(String deviceId, String publicKey, String state, boolean remoteEnabled, String capabilities, long lastSeenAt) {
+    public boolean updatePresence(String deviceId, String publicKey, String state, boolean remoteEnabled, String capabilities, long lastSeenAt) {
         long id;
         try {
             id = Long.parseLong(deviceId);
         } catch (NumberFormatException exception) {
-            return;
+            return false;
         }
         RemoteDeviceSnapshot device = devices.findByDeviceId(id, clock.instant()).orElse(null);
-        if (device == null) return;
+        if (device == null) return false;
         List<String> values = new ArrayList<>();
         try {
             var node = json.readTree(capabilities);
             if (node.isArray()) for (var value : node) if (value.isTextual() && RemoteProtocol.CAPABILITIES.contains(value.asText())) values.add(value.asText());
         } catch (RuntimeException ignored) {
-            return;
+            return false;
         }
         devices.updatePresence(device.tenantId(), id, state, remoteEnabled, values, List.of("relay"), clock.instant());
         ObjectNode presence = json.createObjectNode().put("state", state).put("remoteEnabled", remoteEnabled);
         if (publicKey != null) presence.put("hostPublicKey", publicKey);
         redis.updatePresence("remote:presence:" + deviceId, presence.toString(), RemoteProtocol.PRESENCE_TTL_SECONDS * 1000L);
+        return true;
     }
 
-    public void removePresence(String deviceId) {
-        redis.removePresence(deviceId);
+    public void removePresence(String deviceId, boolean replaced) {
+        try {
+            redis.removePresence(deviceId);
+        } finally {
+            if (!replaced) devices.markOffline(Long.parseLong(deviceId));
+        }
     }
 
     private boolean activeHostKey(String deviceId, String key) {
@@ -457,6 +500,10 @@ public final class RemoteControlService {
     }
 
     public record RemoteLeaseResult(String linkId, String leaseId, Instant expiresAt, long epoch) {
+    }
+
+    private record IssuedTicket(RemoteTicket ticket, String hostPublicKey) {
+        EmployeeRemoteTicket employeeView() { return EmployeeRemoteTicket.from(ticket, hostPublicKey); }
     }
 
     private record RemoteIdempotencyState(String fingerprint, RemoteTicket ticket) {

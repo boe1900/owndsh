@@ -4,7 +4,9 @@
 
 成员清单
 
-RemoteDeviceStore.java: 管理/本人设备查询、安装身份与公钥 pin 端口；本人查询可排除源安装，Console 不排除；公开 DTO 不携带密钥。
-JdbcRemoteDeviceStore.java: PostgreSQL 本人目录在分页前仅选择 ACTIVE，保留离线设备及管理诊断中的撤销历史，以 IS DISTINCT FROM 支持可选源安装；条件 UPSERT 原子建立首次 Host key，拒绝后续静默换钥。
+RemoteDeviceStore.java: 设备目录与安装身份端口，支持离线回写和 Host 公钥原子 pin/重验。
+JdbcRemoteDeviceStore.java: PostgreSQL keyset 分页，单查询比对 Host 安装和已 pin 公钥。断线回写 OFFLINE，保留设备开关和最后有效心跳。
+
+RemoteAuditTrail.java: 将成功的 Remote 生命周期事件只追加到独立审计表，记录关联 ID，票据和密钥不入表。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

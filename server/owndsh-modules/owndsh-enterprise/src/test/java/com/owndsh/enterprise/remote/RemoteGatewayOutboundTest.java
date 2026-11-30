@@ -151,6 +151,9 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
             try {
                 assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
                 pair.request();
+                assertThat(read(pair.controller).path("payload").path("code").asText()).isEqualTo("ENT_REMOTE_UNAVAILABLE");
+                send(replacement, "presence.update", "\"state\":\"READY\",\"remoteEnabled\":true,\"capabilities\":[\"remote.connect\"]");
+                pair.request();
                 assertThat(read(replacement).path("type").asText()).isEqualTo("connect.request");
                 old.writes.getFirst().fail();
                 assertThat(replacement.isActive()).isTrue();

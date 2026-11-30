@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 Netty TextWebSocketFrame、Jackson JsonMapper 和 Remote control frame envelope。
- * [OUTPUT]: 提供 frame 大小/字段边界校验与 hello.ack，保留 Relay/Noise/RPC 实现接缝。
+ * [OUTPUT]: 校验 WS envelope、固定协议 hash 和帧边界，将事件派给 Gateway，处理完成后继续读。
  * [POS]: remote 的 carrier handler；不解密密文、不调用 Typert、不落正文。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -37,6 +37,18 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
         this.json = json;
         this.maxFrameBytes = maxFrameBytes;
         this.gateway = gateway;
+    }
+
+    @Override
+    public void channelActive(ChannelHandlerContext context) {
+        context.fireChannelActive();
+        if (!context.channel().config().isAutoRead()) context.read();
+    }
+
+    @Override
+    public void channelReadComplete(ChannelHandlerContext context) {
+        context.fireChannelReadComplete();
+        if (context.channel().isActive() && !context.channel().config().isAutoRead()) context.read();
     }
 
     @Override
@@ -91,6 +103,11 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
     }
 
     @Override
+    public void exceptionCaught(ChannelHandlerContext context, Throwable cause) {
+        context.close();
+    }
+
+    @Override
     public void channelInactive(ChannelHandlerContext context) {
         if (gateway != null) gateway.channelClosed(context.channel());
     }
@@ -127,7 +144,7 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
         return ("host".equals(role) || "controller".equals(role))
             && RemoteProtocol.PEER_ID.matcher(peerId).matches()
             && capabilities.isArray() && capabilities.size() <= 8
-            && hash.matches("^[0-9a-f]{64}$")
+            && RemoteProtocol.PROTOCOL_SHA256.equals(hash)
             && uniqueCapabilities(capabilities)
             && (!payload.has("publicKey") || (payload.path("publicKey").isTextual()
                 && payload.path("publicKey").asText().length() <= 256))

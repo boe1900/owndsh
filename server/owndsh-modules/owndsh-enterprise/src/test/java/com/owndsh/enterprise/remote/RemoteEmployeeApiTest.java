@@ -16,6 +16,7 @@ import com.owndsh.enterprise.crypto.SecretCipher;
 import com.owndsh.enterprise.device.application.DeviceCallContext;
 import com.owndsh.enterprise.device.domain.DeviceStatus;
 import com.owndsh.enterprise.remote.application.RemoteControlService;
+import com.owndsh.enterprise.remote.persistence.RemoteAuditTrail;
 import com.owndsh.enterprise.remote.domain.RemoteDeviceSnapshot;
 import com.owndsh.enterprise.remote.persistence.RemoteDeviceStore;
 import com.owndsh.enterprise.remote.web.EmployeeRemoteController;
@@ -62,9 +63,9 @@ class RemoteEmployeeApiTest {
     void setup() {
         devices = mock(RemoteDeviceStore.class);
         RemoteRedisStateStore redis = mock(RemoteRedisStateStore.class);
-        when(redis.issueTicket(anyString(), anyString(), anyString(), anyString(), anyString(), any())).thenAnswer(invocation -> invocation.getArgument(4));
+        when(redis.issueTicket(anyString(), anyString(), anyString(), anyString(), anyString(), any(), any())).thenAnswer(invocation -> invocation.getArgument(4));
         when(redis.read("remote:presence:2")).thenReturn(Optional.of("{\"state\":\"READY\",\"remoteEnabled\":true,\"hostPublicKey\":\"" + KEY + "\"}"));
-        RemoteControlService remote = new RemoteControlService(devices, redis, JSON, new RemoteNettyProperties());
+        RemoteControlService remote = new RemoteControlService(devices, redis, JSON, new RemoteNettyProperties(), mock(RemoteAuditTrail.class));
         EnterpriseCursorCodec cursors = new EnterpriseCursorCodec(new SecretCipher(new byte[32]));
         context = employee(OWNER, INSTALLATION);
         when(devices.findByInstallation(eq(TENANT), eq(INSTALLATION), any())).thenReturn(Optional.of(device(1, OWNER, INSTALLATION, DeviceStatus.ACTIVE)));
@@ -73,7 +74,7 @@ class RemoteEmployeeApiTest {
         when(devices.listOwned(eq(TENANT), eq(OWNER), eq(INSTALLATION), anyLong(), anyInt(), any()))
             .thenReturn(List.of(device(2, OWNER, UUID.randomUUID(), DeviceStatus.ACTIVE), device(3, OWNER, UUID.randomUUID(), DeviceStatus.ACTIVE)));
         mvc = standaloneSetup(new EmployeeRemoteController(remote, request -> context, cursors),
-            new RemoteController(remote, request -> new EnterpriseRequestContext(TENANT, OWNER, "req_remote_http", null, null), cursors))
+            new RemoteController(remote, new RemoteGateway(JSON, RemoteGatewayAuthorizer.rejecting()), request -> new EnterpriseRequestContext(TENANT, OWNER, "req_remote_http", null, null), cursors))
             .setControllerAdvice(new EnterpriseExceptionHandler()).addFilters(new EnterpriseRequestIdFilter()).build();
     }
 

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖真实 PostgreSQL、Redis、员工安装/Console 登录上下文与 V57 身份公钥字段。
- * [OUTPUT]: 验证本人目录排除撤销设备的分页、本人设备授权、跨来源/跨登录拒绝、并发首次 pin、ticket 单次消费及续租/撤销的原子状态。
+ * [OUTPUT]: 验证目录离线刷新、幂等票据失效、并发 Host pin、租约版本撤销与审计持久化。
  * [POS]: remote/application 跨存储验收，不用 fake 替代数据库所有权或 Redis TTL。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -15,9 +15,12 @@ import com.owndsh.enterprise.device.domain.DeviceStatus;
 import com.owndsh.enterprise.remote.application.RemoteControlService;
 import com.owndsh.enterprise.remote.application.RemoteTicketRequest;
 import com.owndsh.enterprise.remote.persistence.JdbcRemoteDeviceStore;
+import com.owndsh.enterprise.remote.persistence.RemoteAuditTrail;
+import com.owndsh.enterprise.revision.RevisionConflictException;
 import com.owndsh.enterprise.remote.domain.RemoteControlException;
 import com.owndsh.enterprise.test.PostgresTestDatabase;
 import com.owndsh.enterprise.test.RedisTestServer;
+import io.netty.channel.embedded.EmbeddedChannel;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -34,7 +37,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicLong;
 
+import static com.owndsh.enterprise.remote.RemoteGatewayFixture.handshake;
+import static com.owndsh.enterprise.remote.RemoteGatewayFixture.hello;
+import static com.owndsh.enterprise.remote.RemoteGatewayFixture.read;
+import static com.owndsh.enterprise.remote.RemoteGatewayFixture.send;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -55,6 +63,7 @@ class RemoteControlServiceIntegrationTest {
     private static final String CONTROLLER_KEY = key((byte) 2);
     private static final String LEASE = "lease_01ARZ3NDEKTSV4RR";
     private static final RedissonClient REDIS = RedisTestServer.client();
+    private static final AtomicLong AUDIT_IDS = new AtomicLong();
     private static final JsonMapper JSON = JsonMapper.builder().findAndAddModules().build();
 
     @AfterAll static void closeRedis() { REDIS.shutdown(); }
@@ -107,6 +116,8 @@ class RemoteControlServiceIntegrationTest {
         assertThat(f.service.consumeTicket(ticket.ticket(), ticket.linkId(), ticket.deviceId(), CONTROLLER, HOST_KEY, peer(OWNER, SOURCE_INSTALL))).isEmpty();
         assertThat(f.service.consumeTicket(ticket.ticket(), ticket.linkId(), ticket.deviceId(), CONTROLLER, CONTROLLER_KEY, peer(OWNER, HOST_INSTALL))).isEmpty();
         assertThat(f.service.consumeTicket(ticket.ticket(), ticket.linkId(), ticket.deviceId(), CONTROLLER, CONTROLLER_KEY, peer(OWNER, SOURCE_INSTALL))).isPresent();
+        assertThatThrownBy(() -> f.service.createEmployeeTicket(employee(), HOST, idempotency, request()))
+            .isInstanceOfSatisfying(RemoteControlException.class, e -> assertThat(e.code()).isEqualTo("ENT_REMOTE_TICKET_EXPIRED"));
         assertThat(f.service.consumeTicket(ticket.ticket(), ticket.linkId(), ticket.deviceId(), CONTROLLER, CONTROLLER_KEY, peer(OWNER, SOURCE_INSTALL))).isEmpty();
         assertThat(f.service.acquireLease(ticket.linkId(), LEASE, 60)).isPresent();
         assertThat(f.service.isLeaseActive(ticket.linkId(), LEASE)).isTrue();
@@ -115,8 +126,14 @@ class RemoteControlServiceIntegrationTest {
         assertThat(f.service.renewLease(ticket.linkId(), LEASE, 60)).isTrue();
         assertThat(REDIS.getBucket("remote:link:" + ticket.linkId()).remainTimeToLive()).isGreaterThan(60_000L);
         assertThat(REDIS.getBucket("remote:consumed:" + ticket.linkId()).remainTimeToLive()).isGreaterThan(60_000L);
-        assertThatThrownBy(() -> f.service.revokeLease(admin(OTHER), ticket.linkId())).isInstanceOf(RemoteControlException.class);
-        assertThat(f.service.revokeLease(admin(OWNER), ticket.linkId()).epoch()).isEqualTo(1);
+        assertThatThrownBy(() -> f.service.revokeLease(admin(OTHER), ticket.linkId(), 0)).isInstanceOf(RemoteControlException.class);
+        assertThatThrownBy(() -> f.service.revokeLease(admin(OWNER), ticket.linkId(), 1))
+            .isInstanceOfSatisfying(RevisionConflictException.class, e -> assertThat(e.currentRevision()).isZero());
+        assertThat(f.service.isLeaseActive(ticket.linkId(), LEASE)).isTrue();
+        assertThat(f.service.revokeLease(admin(OWNER), ticket.linkId(), 0).epoch()).isEqualTo(1);
+        assertThat(f.database.jdbc().queryForList(
+            "select action from ent_remote_audit_event where link_id = ? order by id", String.class, ticket.linkId()))
+            .containsExactly("TICKET_ISSUED", "LEASE_REVOKED");
         assertThat(f.service.renewLease(ticket.linkId(), LEASE, 60)).isFalse();
         assertThat(f.service.isLeaseActive(ticket.linkId(), LEASE)).isFalse();
         assertThat(f.service.acquireLease(ticket.linkId(), LEASE, 60)).isEmpty();
@@ -128,7 +145,7 @@ class RemoteControlServiceIntegrationTest {
     void persistsExactlyOneKeyDuringConcurrentFirstUseAndAcrossNewService() throws Exception {
         Fixture f = fixture("remote_pin");
         UUID installation = f.store.find(TENANT, UNPINNED, Instant.now()).orElseThrow().installationId();
-        assertThat(f.service.authorizePeer(peer(OWNER, installation), "host", Long.toString(UNPINNED), null)).isTrue();
+        assertThat(f.service.authorizePeer(peer(OWNER, installation), "host", Long.toString(UNPINNED), null)).isFalse();
         CountDownLatch start = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
             var first = executor.submit(() -> { start.await(); return f.service.authorizePeer(peer(OWNER, installation), "host", Long.toString(UNPINNED), HOST_KEY); });
@@ -137,7 +154,7 @@ class RemoteControlServiceIntegrationTest {
             assertThat(List.of(first.get(), second.get())).containsExactlyInAnyOrder(true, false);
         }
         String pinned = f.store.identityPublicKey(TENANT, UNPINNED).orElseThrow();
-        RemoteControlService restarted = service(f.store);
+        RemoteControlService restarted = service(f.store, f.database);
         assertThat(restarted.authorizePeer(peer(OWNER, installation), "host", Long.toString(UNPINNED), pinned)).isTrue();
         assertThat(restarted.authorizePeer(peer(OWNER, installation), "host", Long.toString(UNPINNED), pinned.equals(HOST_KEY) ? CONTROLLER_KEY : HOST_KEY)).isFalse();
         assertThat(f.database.jdbc().queryForObject("select identity_key_revision from ent_remote_device_config where device_id = ?", Long.class, UNPINNED)).isEqualTo(1);
@@ -164,7 +181,7 @@ class RemoteControlServiceIntegrationTest {
     void revokedUnconsumedTicketCannotBeConsumedAndExpiredLeaseCannotReturn() throws InterruptedException {
         Fixture f = fixture("remote_expire");
         var ticket = f.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
-        f.service.revokeLease(admin(OWNER), ticket.linkId());
+        f.service.revokeLease(admin(OWNER), ticket.linkId(), 0);
         assertThat(f.service.consumeTicket(ticket.ticket(), ticket.linkId(), ticket.deviceId(), CONTROLLER, CONTROLLER_KEY, peer(OWNER, SOURCE_INSTALL))).isEmpty();
         var active = f.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
         f.service.consumeTicket(active.ticket(), active.linkId(), active.deviceId(), CONTROLLER, CONTROLLER_KEY, peer(OWNER, SOURCE_INSTALL));
@@ -184,7 +201,7 @@ class RemoteControlServiceIntegrationTest {
             .isInstanceOfSatisfying(RemoteControlException.class, e -> assertThat(e.code()).isEqualTo("ENT_REMOTE_UNAVAILABLE"));
         f.service.updatePresence(Long.toString(HOST), HOST_KEY, "READY", true, "[\"remote.connect\"]", 0);
         assertThat(f.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request()).hostPublicKey()).isEqualTo(HOST_KEY);
-        f.service.removePresence(Long.toString(HOST));
+        f.service.removePresence(Long.toString(HOST), false);
         assertThatThrownBy(() -> f.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request())).isInstanceOf(RemoteControlException.class);
     }
 
@@ -266,6 +283,84 @@ class RemoteControlServiceIntegrationTest {
         assertThat(f.service.isPeerActive(peer(OWNER, HOST_INSTALL), "host", Long.toString(HOST), HOST_KEY)).isTrue();
     }
 
+    @Test
+    void disconnectUpdatesDirectoryAndReconnectRestoresPresence() {
+        Fixture fixture = fixture("remote_disconnect_presence");
+        var authorizer = new RemoteControlGatewayAuthorizer(fixture.service);
+        authorizer.onPeerClosed("host", Long.toString(HOST), true);
+        assertThat(fixture.service.get(admin(OWNER), HOST).online()).isTrue();
+        assertThatThrownBy(() -> fixture.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request()))
+            .isInstanceOfSatisfying(RemoteControlException.class,
+                error -> assertThat(error.code()).isEqualTo("ENT_REMOTE_UNAVAILABLE"));
+
+        authorizer.onPeerClosed("host", Long.toString(HOST), false);
+        var disconnected = fixture.service.get(admin(OWNER), HOST);
+        assertThat(disconnected.online()).isFalse();
+        assertThat(disconnected.remoteEnabled()).isTrue();
+        assertThatThrownBy(() -> fixture.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request()))
+            .isInstanceOfSatisfying(RemoteControlException.class,
+                error -> assertThat(error.code()).isEqualTo("ENT_REMOTE_UNAVAILABLE"));
+        fixture.service.updatePresence(Long.toString(HOST), HOST_KEY, "READY", true, "[\"remote.connect\"]", 0);
+        assertThat(fixture.service.get(admin(OWNER), HOST).online()).isTrue();
+    }
+
+    @Test
+    void retryAfterTicketExpiryRequiresNewIdempotencyKey() throws InterruptedException {
+        Fixture fixture = fixture("remote_expired_ticket_retry");
+        UUID key = UUID.randomUUID();
+        var ticket = fixture.service.createEmployeeTicket(employee(), HOST, key, request());
+        long waitMillis = Duration.between(Instant.now(), ticket.expiresAt()).toMillis();
+        Thread.sleep(Math.max(0, waitMillis) + 100);
+        assertThatThrownBy(() -> fixture.service.createEmployeeTicket(employee(), HOST, key, request()))
+            .isInstanceOfSatisfying(RemoteControlException.class,
+                error -> assertThat(error.code()).isEqualTo("ENT_REMOTE_TICKET_EXPIRED"));
+        assertThat(fixture.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request()).linkId())
+            .isNotEqualTo(ticket.linkId());
+    }
+
+    @Test
+    void gatewayAuditsLeaseEstablishmentAndTakeover() {
+        Fixture fixture = fixture("remote_link_audit");
+        var ticket = fixture.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
+        var gateway = new RemoteGateway(JSON, new RemoteControlGatewayAuthorizer(fixture.service));
+        EmbeddedChannel host = remotePeer(gateway, peer(OWNER, HOST_INSTALL), "host", Long.toString(HOST), HOST_KEY);
+        EmbeddedChannel controller = remotePeer(gateway, peer(OWNER, SOURCE_INSTALL), "controller", CONTROLLER, CONTROLLER_KEY);
+        try {
+            String link = "\"linkId\":\"" + ticket.linkId() + "\"";
+            send(controller, "connect.request", link + ",\"deviceId\":\"" + HOST + "\",\"controllerId\":\"" + CONTROLLER
+                + "\",\"ticket\":\"" + ticket.ticket() + "\",\"iceServers\":[]");
+            assertThat(read(host).path("type").asText()).isEqualTo("connect.request");
+            send(host, "connect.accept", link + ",\"expiresAt\":0");
+            read(controller);
+            send(controller, "transport.selected", link + ",\"kind\":\"relay\"");
+            read(host);
+            send(controller, "secure.handshake", handshake(0).replace(RemoteGatewayFixture.LINK_ID, ticket.linkId()));
+            read(host);
+            send(host, "secure.handshake", handshake(1).replace(RemoteGatewayFixture.LINK_ID, ticket.linkId()));
+            read(controller);
+            send(controller, "connection.lease.acquire", link + ",\"leaseId\":\"" + LEASE + "\"");
+            read(host);
+            read(controller);
+
+            gateway.disconnect(Long.toString(HOST), ticket.linkId());
+            assertThat(fixture.database.jdbc().queryForList(
+                "select action from ent_remote_audit_event where link_id = ? order by id", String.class, ticket.linkId()))
+                .containsExactly("TICKET_ISSUED", "LINK_ESTABLISHED", "LINK_TAKEN_OVER");
+        } finally {
+            controller.finishAndReleaseAll();
+            host.finishAndReleaseAll();
+        }
+    }
+
+    private static EmbeddedChannel remotePeer(RemoteGateway gateway, RemotePeerIdentity identity, String role, String peerId, String key) {
+        var channel = new EmbeddedChannel(new RemoteWebSocketHandler(JSON, RemoteProtocol.MAX_FRAME_BYTES, gateway));
+        channel.attr(RemoteUpgradeAuthHandler.PEER_IDENTITY).set(identity);
+        channel.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> true);
+        send(channel, "hello", hello(role, peerId).replace(RemoteGatewayFixture.KEY, key));
+        assertThat(read(channel).path("type").asText()).isEqualTo("hello.ack");
+        return channel;
+    }
+
     private static Fixture fixture(String label) {
         var db = PostgresTestDatabase.create(label);
         PostgresTestDatabase.migrate(db, null);
@@ -277,14 +372,15 @@ class RemoteControlServiceIntegrationTest {
         insert(db, "tenant-b", OWNER, OTHER_TENANT, UUID.randomUUID());
         insert(db, TENANT, OWNER, UNPINNED, UUID.randomUUID());
         JdbcRemoteDeviceStore store = new JdbcRemoteDeviceStore(db.jdbc(), JSON);
-        RemoteControlService service = service(store);
+        RemoteControlService service = service(store, db);
         assertThat(service.authorizePeer(peer(OWNER, HOST_INSTALL), "host", Long.toString(HOST), HOST_KEY)).isTrue();
         service.updatePresence(Long.toString(HOST), HOST_KEY, "READY", true, "[\"remote.connect\"]", 0);
         return new Fixture(db, store, service);
     }
 
-    private static RemoteControlService service(JdbcRemoteDeviceStore store) {
-        return new RemoteControlService(store, new RemoteRedisStateStore(REDIS), JSON, new RemoteNettyProperties());
+    private static RemoteControlService service(JdbcRemoteDeviceStore store, PostgresTestDatabase.Database db) {
+        return new RemoteControlService(store, new RemoteRedisStateStore(REDIS), JSON, new RemoteNettyProperties(),
+            new RemoteAuditTrail(db.jdbc(), AUDIT_IDS::incrementAndGet));
     }
 
     private static void insert(PostgresTestDatabase.Database db, String tenant, long owner, long device, UUID installation) {

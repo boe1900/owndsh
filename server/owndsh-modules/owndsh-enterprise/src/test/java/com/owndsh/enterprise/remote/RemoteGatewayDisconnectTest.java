@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖真实 Gateway、共享 EmbeddedChannel/授权夹具与并发 HTTP 等价调用。
- * [OUTPUT]: 验证准确连接 CAS、撤销、重复/并发断开、Host 在线与旧帧不能误伤替代连接。
+ * [OUTPUT]: 验证连接 CAS、撤租、并发断开、等待授权期间的撤租与旧 Host 清理故障隔离。
  * [POS]: remote 的接管行为回归；不新增 wire 帧，也不依赖插件升级。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -11,9 +11,12 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,6 +26,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
     private static final String NEW_LINK = "rln_01ARZ3NDEKTSV4RRFFQ69G5FAW";
     private static final String NEW_CONTROLLER = "ctl_01ARZ3NDEKTSV4RRFFQ69G5FAW";
+
+    @Test
+    void adminRevocationClosesBothEndsWithoutWaitingForDataOrHeartbeat() {
+        try (var pair = new Pair()) {
+            pair.connect(); pair.handshake(); pair.acquire();
+            pair.gateway.closeRevokedLink(LINK_ID);
+            assertClose(pair.host, "ENT_REMOTE_LEASE_EXPIRED");
+            assertClose(pair.controller, "ENT_REMOTE_LEASE_EXPIRED");
+            assertThat(pair.gateway.currentConnection(HOST_ID)).isEmpty();
+            assertThat(pair.host.isActive()).isTrue();
+        }
+    }
 
     @Test
     void exactDisconnectRevokesBeforeReturnAndPreservesHostPresence() {
@@ -112,6 +127,61 @@ class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
             assertClose(pair.host, "ENT_REMOTE_TAKEN_OVER"); assertClose(pair.controller, "ENT_REMOTE_TAKEN_OVER");
             assertThat((Object) pair.host.readOutbound()).isNull();
             assertThat((Object) pair.controller.readOutbound()).isNull();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void hostReplacementContinuesWhenOldCleanupFails(boolean releaseFails) {
+        try (var pair = new Pair()) {
+            pair.connect(); pair.handshake(); pair.acquire();
+            pair.authorizer.releaseFails = releaseFails;
+            pair.authorizer.presenceCleanupFails = !releaseFails;
+            try {
+                var replacement = pair.channel("host", HOST_ID, new AtomicBoolean(true));
+                try {
+                    assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
+                    assertThat(pair.host.isActive()).isFalse();
+                    assertThat(replacement.isActive()).isTrue();
+                    assertThat(pair.gateway.currentConnection(HOST_ID)).isEmpty();
+                } finally {
+                    pair.authorizer.presenceCleanupFails = false;
+                    replacement.finishAndReleaseAll();
+                }
+            } finally {
+                pair.authorizer.presenceCleanupFails = false;
+            }
+        }
+    }
+
+    @Test
+    void revokedLinkIsRemovedWhileFrameAuthorizationWaits() throws Exception {
+        try (var pair = new Pair(); var executor = Executors.newFixedThreadPool(2)) {
+            pair.connect(); pair.handshake(); pair.acquire();
+            CountDownLatch authorizing = new CountDownLatch(1);
+            CountDownLatch finishAuthorization = new CountDownLatch(1);
+            pair.authorizer.leaseCheck = () -> {
+                authorizing.countDown();
+                try {
+                    if (!finishAuthorization.await(10, TimeUnit.SECONDS)) throw new AssertionError("authorization did not resume");
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError(exception);
+                }
+            };
+            var pendingRelay = executor.submit(() -> pair.controller.writeInbound(new TextWebSocketFrame(relay(0))));
+            try {
+                assertThat(authorizing.await(5, TimeUnit.SECONDS)).isTrue();
+                executor.submit(() -> pair.gateway.closeRevokedLink(LINK_ID)).get(2, TimeUnit.SECONDS);
+            } finally {
+                finishAuthorization.countDown();
+            }
+            pendingRelay.get(5, TimeUnit.SECONDS);
+            pair.host.runPendingTasks();
+            pair.controller.runPendingTasks();
+            assertClose(pair.host, "ENT_REMOTE_LEASE_EXPIRED");
+            assertClose(pair.controller, "ENT_REMOTE_LEASE_EXPIRED");
+            assertThat((Object) pair.host.readOutbound()).isNull();
         }
     }
 }

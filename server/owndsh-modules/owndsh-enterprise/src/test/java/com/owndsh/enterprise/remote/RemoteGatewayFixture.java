@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 RemoteGateway、真实协议 JSON、EmbeddedChannel 和可控授权/时钟端口。
- * [OUTPUT]: 提供共享 Pair、握手/租约驱动与出站帧读取，供协议和发送生命周期回归复用。
+ * [OUTPUT]: 提供共享 Pair、握手/租约驱动、出站帧读取和授权存储故障注入。
  * [POS]: remote 测试的协议夹具；只模拟授权存储，发送走实际 Gateway 与 Netty pipeline。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -101,11 +101,16 @@ abstract class RemoteGatewayFixture {
 
         EmbeddedChannel channel(String role, String peerId, AtomicBoolean session) {
             EmbeddedChannel channel = new EmbeddedChannel(new RemoteWebSocketHandler(JSON, RemoteProtocol.MAX_FRAME_BYTES, gateway));
-            channel.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(session::get);
-            channel.attr(RemoteUpgradeAuthHandler.PEER_IDENTITY).set(new RemotePeerIdentity("tenant", 1, "harness", "installation"));
-            send(channel, "hello", hello(role, peerId));
-            assertThat(read(channel).path("type").asText()).isEqualTo("hello.ack");
-            return channel;
+            try {
+                channel.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(session::get);
+                channel.attr(RemoteUpgradeAuthHandler.PEER_IDENTITY).set(new RemotePeerIdentity("tenant", 1, "harness", "installation"));
+                send(channel, "hello", hello(role, peerId));
+                assertThat(read(channel).path("type").asText()).isEqualTo("hello.ack");
+                return channel;
+            } catch (RuntimeException | AssertionError exception) {
+                channel.finishAndReleaseAll();
+                throw exception;
+            }
         }
 
         void request() {
@@ -146,6 +151,9 @@ abstract class RemoteGatewayFixture {
         final Clock clock;
         boolean leaseActive = true;
         boolean revokeFails;
+        boolean releaseFails;
+        boolean presenceCleanupFails;
+        Runnable leaseCheck = () -> {};
         final java.util.Set<String> revoked = new java.util.HashSet<>();
         int renewals;
         int releases;
@@ -155,18 +163,30 @@ abstract class RemoteGatewayFixture {
         @Override public boolean authorizePeer(RemotePeerIdentity identity, String role, String peerId, String publicKey) { return true; }
         @Override public boolean isPeerActive(RemotePeerIdentity identity, String role, String peerId, String publicKey) { return true; }
         @Override public boolean isLinkActive(String linkId) { return !revoked.contains(linkId); }
-        @Override public boolean isLeaseActive(String linkId, String leaseId) { return leaseActive && !revoked.contains(linkId); }
+        @Override public boolean isLeaseActive(String linkId, String leaseId) {
+            boolean active = leaseActive && !revoked.contains(linkId);
+            leaseCheck.run();
+            return active;
+        }
         @Override public Optional<RemoteTicketState> consumeTicket(String ticket, String linkId, String deviceId, String controllerId, String key, RemotePeerIdentity identity) {
             return Optional.of(new RemoteTicketState("tenant", 1, deviceId, linkId, controllerId, key, "installation", ticketKey, List.of("remote.connect"), clock.instant().plusSeconds(10)));
         }
         @Override public Optional<Instant> acquireLease(String linkId, String leaseId, int ttlSeconds) { return Optional.of(clock.instant().plusSeconds(ttlSeconds)); }
         @Override public boolean renewLease(String linkId, String leaseId, int ttlSeconds) { renewals++; return true; }
-        @Override public void releaseLease(String linkId, String leaseId) { releases++; }
+        @Override public void releaseLease(String linkId, String leaseId) {
+            releases++;
+            if (releaseFails) throw new IllegalStateException("lease storage unavailable");
+        }
         @Override public void revokeLink(String linkId) {
             if (revokeFails) throw new IllegalStateException("authorization unavailable");
             revoked.add(linkId);
         }
-        @Override public void onPeerClosed(String role, String peerId) {}
-        @Override public void onPresence(String deviceId, String key, String state, boolean enabled, String capabilities, long time) { presenceTime = time; }
+        @Override public void onPeerClosed(String role, String peerId, boolean replaced) {
+            if ("host".equals(role) && presenceCleanupFails) throw new IllegalStateException("presence storage unavailable");
+        }
+        @Override public boolean onPresence(String deviceId, String key, String state, boolean enabled, String capabilities, long time) {
+            presenceTime = time;
+            return true;
+        }
     }
 }

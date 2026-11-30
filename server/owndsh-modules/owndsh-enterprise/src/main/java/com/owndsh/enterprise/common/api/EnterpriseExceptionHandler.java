@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖企业业务（含 MCP）/revision 异常、Sa-Token、MVC 绑定与当前 requestId。
- * [OUTPUT]: 对外提供详细设计第 17 节稳定错误 envelope，向用户返回受控的参数/业务原因并记录脱敏校验日志。
+ * [OUTPUT]: 提供稳定错误 envelope，含 Remote 票据失效后的重连提示，记录脱敏校验日志。
  * [POS]: common/api 的企业 Controller 专用异常边界，优先于 Host 通用 R 响应处理器。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -139,6 +139,7 @@ public final class EnterpriseExceptionHandler {
             case "ENT_REMOTE_FEATURE_NOT_SUPPORTED" -> "设备不支持请求的远控能力";
             case "ENT_REMOTE_TURN_NOT_CONFIGURED" -> "远程中继服务尚未配置";
             case "ENT_REMOTE_LINK_NOT_FOUND" -> "远控连接不存在或已过期";
+            case "ENT_REMOTE_TICKET_EXPIRED" -> "远控票据已使用或失效，请重新连接";
             case "ENT_IDEMPOTENCY_CONFLICT" -> "幂等键已经用于其他请求";
             default -> "远控请求被拒绝";
         };

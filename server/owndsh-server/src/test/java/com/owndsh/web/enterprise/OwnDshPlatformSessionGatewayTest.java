@@ -294,7 +294,7 @@ class OwnDshPlatformSessionGatewayTest {
         assertThat(authenticator.authenticate(browser)).contains(new RemotePeerIdentity(properties.getTenantId(), USER_ID, "console", sessionId));
         String origin = properties.getPublicBaseUrl().toString();
         EmbeddedChannel carrier = new EmbeddedChannel(new RemoteUpgradeAuthHandler(
-            new RemoteNettyProperties(), authenticator, Set.of(origin)));
+            new RemoteNettyProperties(), authenticator, Set.of(origin), AdminSessionCookie.name(properties.getPublicBaseUrl())));
         var upgrade = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/remote/ws");
         upgrade.headers().set("Cookie", AdminSessionCookie.name(properties.getPublicBaseUrl()) + "=" + browser);
         upgrade.headers().set("Origin", origin);

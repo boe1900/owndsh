@@ -11,6 +11,8 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.handler.codec.http.DefaultFullHttpRequest;
 import io.netty.handler.codec.http.DefaultHttpRequest;
 import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.FullHttpResponse;
+import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
@@ -36,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("dev")
 class RemoteWebSocketHandlerTest {
-    private static final String HELLO = "{\"v\":1,\"type\":\"hello\",\"id\":\"rf_01J8K8M4QJ9K4Y5W8R1T2P3N4M\",\"ts\":1794045600000,\"payload\":{\"role\":\"host\",\"deviceId\":\"9001\",\"capabilities\":[\"remote.connect\",\"host.describe\"],\"protocolSha256\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}}";
+    private static final String HELLO = "{\"v\":1,\"type\":\"hello\",\"id\":\"rf_01J8K8M4QJ9K4Y5W8R1T2P3N4M\",\"ts\":1794045600000,\"payload\":{\"role\":\"host\",\"deviceId\":\"9001\",\"capabilities\":[\"remote.connect\",\"host.describe\"],\"protocolSha256\":\"" + RemoteProtocol.PROTOCOL_SHA256 + "\"}}";
 
     @Test
     void returnsProtocolBoundHelloAck() {
@@ -46,6 +48,19 @@ class RemoteWebSocketHandlerTest {
         assertTrue(response.text().contains(RemoteProtocol.PROTOCOL_SHA256));
         response.release();
         channel.finishAndReleaseAll();
+    }
+
+    @Test
+    void rejectsIncompatibleProtocolHash() {
+        EmbeddedChannel channel = new EmbeddedChannel(new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
+        try {
+            channel.writeInbound(new TextWebSocketFrame(HELLO.replace(RemoteProtocol.PROTOCOL_SHA256, "0".repeat(64))));
+            CloseWebSocketFrame frame = channel.readOutbound();
+            try { assertEquals(RemoteProtocol.CLOSE_PROTOCOL_ERROR, frame.statusCode()); }
+            finally { frame.release(); }
+        } finally {
+            channel.finishAndReleaseAll();
+        }
     }
 
     @Test
@@ -101,6 +116,28 @@ class RemoteWebSocketHandlerTest {
             assertNull(channel.attr(RemoteUpgradeAuthHandler.PEER_IDENTITY).get());
             assertNull(channel.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).get());
             assertEquals(0, request.refCnt());
+            FullHttpResponse response = channel.readOutbound();
+            try {
+                assertEquals(HttpResponseStatus.FORBIDDEN, response.status());
+            } finally { response.release(); }
+        } finally {
+            channel.finishAndReleaseAll();
+        }
+    }
+
+    @Test
+    void rejectsCookieNameFromAnotherDeploymentScheme() {
+        EmbeddedChannel channel = cookieUpgradeChannel();
+        try {
+            DefaultFullHttpRequest request = cookieUpgrade();
+            request.headers().set(HttpHeaderNames.ORIGIN, "https://console.example.test");
+            request.headers().set(HttpHeaderNames.COOKIE, "enterprise-admin=cookie-token");
+            assertFalse(channel.writeInbound(request));
+            FullHttpResponse response = channel.readOutbound();
+            try {
+                assertEquals(HttpResponseStatus.UNAUTHORIZED, response.status());
+                assertEquals(0, request.refCnt());
+            } finally { response.release(); }
         } finally {
             channel.finishAndReleaseAll();
         }
@@ -140,7 +177,7 @@ class RemoteWebSocketHandlerTest {
     void storesAuthenticatedPeerIdentityAtUpgradeBoundary() {
         RemoteNettyProperties properties = new RemoteNettyProperties();
         RemotePeerIdentity expected = new RemotePeerIdentity("tenant", 7, "harness", "installation");
-        EmbeddedChannel channel = new EmbeddedChannel(new RemoteUpgradeAuthHandler(properties, token -> Optional.of(expected), Set.of()));
+        EmbeddedChannel channel = new EmbeddedChannel(new RemoteUpgradeAuthHandler(properties, token -> Optional.of(expected), Set.of(), "enterprise-admin"));
         DefaultHttpRequest request = new DefaultHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, RemoteProtocol.WEBSOCKET_PATH);
         request.headers().set(HttpHeaderNames.AUTHORIZATION, "Bearer access-token");
         channel.writeInbound(request);
@@ -160,7 +197,7 @@ class RemoteWebSocketHandlerTest {
             ? Optional.of(new RemotePeerIdentity("tenant", 7, "console", "session"))
             : Optional.empty();
         return new EmbeddedChannel(new RemoteUpgradeAuthHandler(
-            properties, authenticator, EnterpriseRemoteConfiguration.consoleOrigins(identity)));
+            properties, authenticator, EnterpriseRemoteConfiguration.consoleOrigins(identity), "__Host-enterprise-admin"));
     }
 
     private static DefaultFullHttpRequest cookieUpgrade() {

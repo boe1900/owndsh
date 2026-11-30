@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 RemoteNettyServerLifecycle、JDK WebSocket client 和测试用 RemotePeerAuthenticator。
- * [OUTPUT]: 验证真实 TCP/HTTP Upgrade、Bearer 与同源 Cookie 鉴权，以及 WebSocket hello.ack。
+ * [OUTPUT]: 验证真实 TCP/HTTP Upgrade、Bearer 与同源 Cookie 鉴权、hello.ack 和业务线程有序接收。
  * [POS]: remote/ carrier 真实 loopback 网络级门禁；不启动 Redis、PostgreSQL、WebRTC 或业务 RPC。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -27,22 +27,26 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @Tag("dev")
 class RemoteNettyServerLifecycleTest {
-    private static final String HASH = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    private static final String HASH = RemoteProtocol.PROTOCOL_SHA256;
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
@@ -53,15 +57,25 @@ class RemoteNettyServerLifecycleTest {
         properties.setPort(freePort());
         String origin = "http://127.0.0.1:" + properties.getPort();
 
-        RemotePeerAuthenticator authenticator = token -> "host-token".equals(token)
-            ? Optional.of(new RemotePeerIdentity("tenant-a", 42L, "PLUGIN", "9001"))
-            : Optional.empty();
+        RemotePeerAuthenticator authenticator = token -> {
+            assertTrue(Thread.currentThread().getName().startsWith("owndsh-remote-application-"));
+            return "host-token".equals(token)
+                ? Optional.of(new RemotePeerIdentity("tenant-a", 42L, browser ? "console" : "harness", "9001"))
+                : Optional.empty();
+        };
+        var presence = new LinkedBlockingQueue<String>();
+        var authorizer = authenticatedPeers();
+        when(authorizer.onPresence(anyString(), nullable(String.class), anyString(), anyBoolean(), anyString(), anyLong())).thenAnswer(call -> {
+            assertTrue(Thread.currentThread().getName().startsWith("owndsh-remote-application-"));
+            presence.add(call.getArgument(2));
+            return true;
+        });
         RemoteNettyServerLifecycle lifecycle = new RemoteNettyServerLifecycle(
             properties,
             JsonMapper.builder().build(),
             authenticator,
-            new RemoteGateway(JsonMapper.builder().build(), authenticatedPeers()),
-            Set.of(origin)
+            new RemoteGateway(JsonMapper.builder().build(), authorizer),
+            Set.of(origin), "enterprise-admin"
         );
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
         CompletableFuture<String> response = new CompletableFuture<>();
@@ -83,6 +97,12 @@ class RemoteNettyServerLifecycleTest {
             String ack = response.get(5, TimeUnit.SECONDS);
             assertTrue(ack.contains("\"type\":\"hello.ack\""));
             assertTrue(ack.contains(RemoteProtocol.PROTOCOL_SHA256));
+            if (!browser) {
+                socket.sendText(presenceFrame("REFRESHING"), true).get(5, TimeUnit.SECONDS);
+                socket.sendText(presenceFrame("READY"), true).get(5, TimeUnit.SECONDS);
+                assertEquals("REFRESHING", presence.poll(5, TimeUnit.SECONDS));
+                assertEquals("READY", presence.poll(5, TimeUnit.SECONDS));
+            }
         } finally {
             if (socket != null) socket.sendClose(WebSocket.NORMAL_CLOSURE, "test").orTimeout(2, TimeUnit.SECONDS).exceptionally(ignored -> null).join();
             lifecycle.stop();
@@ -110,7 +130,7 @@ class RemoteNettyServerLifecycleTest {
             JsonMapper.builder().build(),
             authenticator,
             new RemoteGateway(JsonMapper.builder().build(), authenticatedPeers()),
-            Set.of()
+            Set.of(), "enterprise-admin"
         );
         HttpClient client = insecureTestClient();
         CompletableFuture<String> response = new CompletableFuture<>();
@@ -160,7 +180,7 @@ class RemoteNettyServerLifecycleTest {
             JsonMapper.builder().build(),
             authenticator,
             new RemoteGateway(JsonMapper.builder().build(), authenticatedPeers()),
-            Set.of()
+            Set.of(), "enterprise-admin"
         );
         Process probe = null;
         try {
@@ -225,6 +245,11 @@ class RemoteNettyServerLifecycleTest {
         return "{\"v\":1,\"type\":\"hello\",\"id\":\"rf_01J8K8M4QJ9K4Y5W8R1T2P3N4M\",\"ts\":1794045600000,\"payload\":{"
             + "\"role\":\"host\",\"deviceId\":\"9001\",\"capabilities\":[\"remote.connect\",\"host.describe\"],"
             + "\"protocolSha256\":\"" + HASH + "\"}}";
+    }
+
+    private static String presenceFrame(String state) {
+        return RemoteGatewayFixture.control("presence.update",
+            "\"state\":\"" + state + "\",\"remoteEnabled\":true,\"capabilities\":[\"remote.connect\"]");
     }
 
     private static final class HelloListener implements WebSocket.Listener {

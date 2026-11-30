@@ -18,6 +18,7 @@ import com.owndsh.enterprise.common.api.EnterpriseRequestIdFilter;
 import com.owndsh.enterprise.crypto.SecretCipher;
 import com.owndsh.enterprise.device.domain.DeviceStatus;
 import com.owndsh.enterprise.remote.application.RemoteControlService;
+import com.owndsh.enterprise.remote.persistence.RemoteAuditTrail;
 import com.owndsh.enterprise.remote.domain.RemoteDeviceSnapshot;
 import com.owndsh.enterprise.remote.persistence.RemoteDeviceStore;
 import com.owndsh.enterprise.remote.web.ConsoleRemoteController;
@@ -70,7 +71,7 @@ class RemoteConsoleApiTest {
         when(sessions.current()).thenReturn(console(OWNER, SESSION));
         devices = mock(RemoteDeviceStore.class);
         RemoteRedisStateStore redis = mock(RemoteRedisStateStore.class);
-        when(redis.issueTicket(anyString(), anyString(), anyString(), anyString(), anyString(), any()))
+        when(redis.issueTicket(anyString(), anyString(), anyString(), anyString(), anyString(), any(), any()))
             .thenAnswer(invocation -> invocation.getArgument(4));
         when(redis.read("remote:presence:2")).thenReturn(Optional.of("{\"state\":\"READY\",\"remoteEnabled\":true,\"hostPublicKey\":\"" + KEY + "\"}"));
         when(devices.find(eq(TENANT), eq(2L), any())).thenReturn(Optional.of(device(2, OWNER)));
@@ -80,7 +81,7 @@ class RemoteConsoleApiTest {
             .thenReturn(List.of(device(2, OWNER), device(3, OWNER)));
         EnterpriseIdentityProperties properties = new EnterpriseIdentityProperties();
         properties.setTenantId(TENANT);
-        RemoteControlService remote = new RemoteControlService(devices, redis, JSON, new RemoteNettyProperties());
+        RemoteControlService remote = new RemoteControlService(devices, redis, JSON, new RemoteNettyProperties(), mock(RemoteAuditTrail.class));
         gateway = mock(RemoteGateway.class);
         when(gateway.currentConnection("2")).thenReturn(Optional.empty());
         mvc = standaloneSetup(new ConsoleRemoteController(remote, sessions,

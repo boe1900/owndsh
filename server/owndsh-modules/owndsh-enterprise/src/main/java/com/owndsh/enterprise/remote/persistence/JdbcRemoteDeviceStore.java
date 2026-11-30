@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 JdbcOperations、ent_device、ent_remote_device_config 和 JSONB capability 快照。
- * [OUTPUT]: 提供保留撤销历史的管理摘要、仅 ACTIVE 的本人设备目录、可选源安装排除、90 秒在线判断与首次认证公钥原子 pin。
+ * [OUTPUT]: 提供设备目录、在线和离线快照、单查询 Host 身份重验与首次公钥原子 pin。
  * [POS]: remote/persistence 的 PostgreSQL adapter；不把业务正文或私钥投影到控制面。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -100,6 +100,18 @@ public final class JdbcRemoteDeviceStore implements RemoteDeviceStore {
     }
 
     @Override
+    public boolean matchesActiveHost(String tenantId, long userId, UUID installationId, long deviceId, String publicKey) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            select exists (
+                select 1 from ent_device d join ent_remote_device_config c
+                  on c.tenant_id = d.tenant_id and c.device_id = d.id
+                where d.tenant_id = ? and d.user_id = ? and d.installation_id = ?
+                  and d.id = ? and d.status = 'ACTIVE' and c.identity_public_key = ?
+            )
+            """, Boolean.class, tenantId, userId, installationId, deviceId, Base64.getUrlDecoder().decode(publicKey)));
+    }
+
+    @Override
     public Optional<String> identityPublicKey(String tenantId, long deviceId) {
         return jdbc.query("select identity_public_key from ent_remote_device_config where tenant_id = ? and device_id = ?",
             (row, number) -> row.getBytes(1), tenantId, deviceId).stream().filter(Objects::nonNull)
@@ -119,6 +131,15 @@ public final class JdbcRemoteDeviceStore implements RemoteDeviceStore {
     @Override
     public Optional<RemoteDeviceSnapshot> findByDeviceId(long deviceId, Instant now) {
         return jdbc.query(FIND_BY_ID, mapper(now), deviceId).stream().findFirst();
+    }
+
+    @Override
+    public void markOffline(long deviceId) {
+        jdbc.update("""
+            update ent_remote_device_config
+            set presence_state = 'OFFLINE', updated_at = now()
+            where device_id = ? and presence_state in ('READY', 'REFRESHING')
+            """, deviceId);
     }
 
     @Override

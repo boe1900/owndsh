@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 接收租户、keyset cursor 和当前时间，读取 ent_device 与 Remote 配置快照。
- * [OUTPUT]: 提供本人设备列表、详情和不可静默轮换的公钥端口；excludedInstallation 为空时返回本人全部设备，隐藏 SQL 与 presence TTL。
+ * [OUTPUT]: 提供设备目录、在线和离线状态及 Host 身份原子 pin 与重验，屏蔽 JDBC 行结构。
  * [POS]: remote/persistence 的 DIP 边界，授权编排不依赖 JDBC 行结构。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -20,6 +20,8 @@ public interface RemoteDeviceStore {
 
     Optional<RemoteDeviceSnapshot> findByInstallation(String tenantId, UUID installationId, Instant now);
 
+    boolean matchesActiveHost(String tenantId, long userId, UUID installationId, long deviceId, String publicKey);
+
     Optional<String> identityPublicKey(String tenantId, long deviceId);
 
     boolean pinIdentityPublicKey(String tenantId, long userId, UUID installationId, long deviceId, String publicKey);
@@ -27,6 +29,8 @@ public interface RemoteDeviceStore {
     Optional<RemoteDeviceSnapshot> find(String tenantId, long deviceId, Instant now);
 
     Optional<RemoteDeviceSnapshot> findByDeviceId(long deviceId, Instant now);
+
+    void markOffline(long deviceId);
 
     void updatePresence(
         String tenantId,

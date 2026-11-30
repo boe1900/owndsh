@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 Console Cookie 对应的平台会话、同源请求上下文、RemoteControlService 与加密 cursor。
+ * [INPUT]: 依赖先执行同源写校验的身份上下文、Console Cookie 会话、RemoteControlService、Gateway 和游标。
  * [OUTPUT]: 提供本人设备分页、连接快照/准确断开与绑定本次登录、带 Host pin 的 ticket，不授予管理权限。
  * [POS]: remote/web 的浏览器控制入口；浏览器没有 installation，只能作为 controller。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -121,11 +121,12 @@ public final class ConsoleRemoteController {
     }
 
     private ConsoleContext context(HttpServletRequest request) {
+        EnterpriseRequestContext actor = contexts.resolve(request);
         PlatformSession session = sessions.current();
         if (session.client() != PlatformClient.ENTERPRISE_ADMIN || !"console".equals(session.deviceType())) {
             throw new AuthFlowException("ENT_AUTH_REQUIRED");
         }
-        return new ConsoleContext(contexts.resolve(request), session);
+        return new ConsoleContext(actor, session);
     }
 
     private record ConsoleContext(EnterpriseRequestContext actor, PlatformSession session) {}
