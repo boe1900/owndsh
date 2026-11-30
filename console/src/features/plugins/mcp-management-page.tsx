@@ -690,7 +690,6 @@ export function McpManagementPage() {
             toolbarAction={canGrant ? <Button size="sm" onClick={() => { saveGrant.reset(); setGrantDialog(true); }}><Plus aria-hidden />添加授权</Button> : undefined}
           />
         )}
-        <p className="m-0 shrink-0 text-xs text-muted-foreground">API Key、OAuth access token 等用户秘密只在端侧配置和保存。</p>
       </div>
       {serverEditor ? (
         <McpServerDialog
