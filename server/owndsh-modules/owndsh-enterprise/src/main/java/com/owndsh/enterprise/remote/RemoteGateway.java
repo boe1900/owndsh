@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 Remote frame、已认证 Netty Channel、write promise 和当前设备与租约授权端口。
- * [OUTPUT]: 串行执行握手/lease、准确连接撤销与密文准入，每 Channel 在提交前限制 4 MiB/256 个未完成 JSON 写入。
+ * [OUTPUT]: 串行执行握手/lease、准确连接撤销与密文准入；每次转发重验双端和租约，每 Channel 限制未完成的 JSON 写入。
  * [POS]: remote carrier 状态机；Netty 持有在途帧，future 结算预算，暂时不可写不撤销 Link，发送故障只关闭准确 Channel。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -112,19 +112,19 @@ public final class RemoteGateway {
     }
 
     public synchronized void relay(ChannelHandlerContext context, JsonNode root) {
-        Peer peer = currentPeer(context.channel());
+        Peer peer = registeredPeer(context.channel());
         if (peer == null) return;
-        Link link = ownedLink(peer, root.path("linkId").asText());
-        if (link == null) return;
+        String linkId = root.path("linkId").asText();
+        Link link = links.get(linkId);
         String kind = root.path("kind").asText();
-        if ("close".equals(kind)) {
-            closeLink(link, "ENT_REMOTE_CLOSED");
+        boolean closing = "close".equals(kind);
+        if (link == null || !link.has(peer.peerId()) || closing || link.state != LinkState.LEASED) {
+            if (!activePeer(peer)) return;
+            Link owned = ownedLink(peer, linkId);
+            if (owned != null) closeLink(owned, closing ? "ENT_REMOTE_CLOSED" : "ENT_REMOTE_LEASE_EXPIRED");
             return;
         }
-        if (link.state != LinkState.LEASED || !validateLink(link)) {
-            closeLink(link, "ENT_REMOTE_LEASE_EXPIRED");
-            return;
-        }
+        if (!validateLink(link)) return;
         long sequence = root.path("seq").asLong(-1);
         if (sequence != link.nextSequence.get(peer.peerId())) {
             closeLink(link, "ENT_REMOTE_PROTOCOL_ERROR");
@@ -302,12 +302,17 @@ public final class RemoteGateway {
     }
 
     private Peer currentPeer(Channel channel) {
+        Peer peer = registeredPeer(channel);
+        return peer != null && activePeer(peer) ? peer : null;
+    }
+
+    private Peer registeredPeer(Channel channel) {
         Peer peer = peers.get(channel.attr(RemoteWebSocketHandler.PEER_ID).get());
         if (peer == null || peer.channel() != channel) {
             reject(channel, RemoteProtocol.CLOSE_AUTH_REQUIRED, "hello is required");
             return null;
         }
-        return activePeer(peer) ? peer : null;
+        return peer;
     }
 
     private boolean activePeer(Peer peer) {

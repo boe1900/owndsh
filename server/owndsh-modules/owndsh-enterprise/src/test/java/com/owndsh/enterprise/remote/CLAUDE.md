@@ -8,7 +8,7 @@ RemoteDeviceSnapshotTest.java: 验证设备状态、远控开关和 presence TTL
 RemoteTicketRequestTest.java: 验证控制端 ID、公钥和 capability 输入边界。
 RemoteTicketStateTest.java: 验证升级前十字段 Redis JSON 默认 Harness 来源，以及 Console 状态拒绝伪造 installation。
 RemoteWebSocketHandlerTest.java: 验证 carrier 的 hello 和帧边界，覆盖 Cookie Upgrade 的公开来源、调试来源、非法来源和拒绝后的请求回收。
-RemoteGatewayTest.java: 验证已认证密钥覆盖、角色/握手步骤、双端 lease ACK、空闲到期、续租、撤销、暂时不可写时有序转发与仅关闭 Link。
+RemoteGatewayTest.java: 验证已认证密钥覆盖、角色/握手步骤、双端 lease ACK、空闲到期、续租、逐帧双端各一次授权、转发校验期间撤销、暂时不可写时有序转发与仅关闭 Link。
 RemoteGatewayDisconnectTest.java: 准确连接 CAS、重复/并发断开、Redis 撤销故障时阻断、Host 持续在线与旧帧/陈旧确认不能误伤新连接。
 RemoteGatewayFixture.java: 协议帧、认证 Pair、可推进时钟与授权存储夹具，由协议、预算与 eventloop 测试共享，发送经过实际 Gateway。
 RemotePendingWrites.java: 慢消费者测试 handler，持有 frame/promise 并控制完成、失败和关闭回收，明确测试端 ByteBuf 所有权。

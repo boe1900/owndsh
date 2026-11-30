@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖共享 RemoteGatewayFixture、EmbeddedChannel 与协议帧。
- * [OUTPUT]: 验证双端密钥绑定、握手顺序、租约 ACK、撤权、暂时不可写仍有序转发和仅关闭 Link 的隔离语义。
+ * [OUTPUT]: 验证双端密钥绑定、握手顺序、租约 ACK、逐帧授权与撤权、暂时不可写仍有序转发和仅关闭 Link 的隔离语义。
  * [POS]: remote carrier 的行为回归，独立于数据库测试验证 Netty 可观察帧和实际 channel 存活。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -17,6 +17,7 @@ import tools.jackson.databind.JsonNode;
 
 import java.util.Base64;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -131,6 +132,49 @@ class RemoteGatewayTest extends RemoteGatewayFixture {
             }
             pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
             assertThat(read(pair.host).path("kind").asText()).isEqualTo("data");
+        }
+    }
+
+    @Test
+    void relayChecksEachSessionOncePerFrameInBothDirections() {
+        try (var pair = new Pair()) {
+            pair.connect(); pair.handshake(); pair.acquire();
+            AtomicInteger hostChecks = new AtomicInteger();
+            AtomicInteger controllerChecks = new AtomicInteger();
+            pair.host.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> {
+                hostChecks.incrementAndGet();
+                return true;
+            });
+            pair.controller.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> {
+                controllerChecks.incrementAndGet();
+                return true;
+            });
+
+            pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
+            assertThat(read(pair.host).path("kind").asText()).isEqualTo("data");
+            assertThat(hostChecks.get()).isEqualTo(1);
+            assertThat(controllerChecks.get()).isEqualTo(1);
+
+            pair.host.writeInbound(new TextWebSocketFrame(relay(0)));
+            assertThat(read(pair.controller).path("kind").asText()).isEqualTo("data");
+            assertThat(hostChecks.get()).isEqualTo(2);
+            assertThat(controllerChecks.get()).isEqualTo(2);
+        }
+    }
+
+    @Test
+    void relayRejectsControllerSessionRevokedDuringHostValidation() {
+        try (var pair = new Pair()) {
+            pair.connect(); pair.handshake(); pair.acquire();
+            pair.host.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> {
+                pair.controllerSession.set(false);
+                return true;
+            });
+
+            pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
+            assertClose(pair.host, "ENT_REMOTE_UNAVAILABLE");
+            assertThat(pair.controller.isActive()).isFalse();
+            assertThat(pair.host.isActive()).isTrue();
         }
     }
 
