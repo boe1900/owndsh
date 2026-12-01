@@ -18,6 +18,8 @@ import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
+import io.netty.handler.timeout.IdleStateEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -63,18 +65,44 @@ class RemoteWebSocketHandlerTest {
         }
     }
 
-    @Test
-    void rejectsUnknownFieldsAndBinaryFrames() {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void rejectsInvalidFramesAndClosesChannel(boolean binary) {
         EmbeddedChannel channel = new EmbeddedChannel(new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
-        channel.writeInbound(new TextWebSocketFrame(HELLO.replace("\"ts\":1794045600000", "\"ts\":1794045600000,\"extra\":true")));
-        CloseWebSocketFrame invalid = channel.readOutbound();
-        assertEquals(RemoteProtocol.CLOSE_PROTOCOL_ERROR, invalid.statusCode());
-        invalid.release();
-        channel.writeInbound(new BinaryWebSocketFrame(io.netty.buffer.Unpooled.wrappedBuffer(new byte[] {1})));
-        CloseWebSocketFrame binary = channel.readOutbound();
-        assertEquals(RemoteProtocol.CLOSE_PROTOCOL_ERROR, binary.statusCode());
-        binary.release();
-        channel.finishAndReleaseAll();
+        try {
+            channel.writeInbound(binary
+                ? new BinaryWebSocketFrame(io.netty.buffer.Unpooled.wrappedBuffer(new byte[] {1}))
+                : new TextWebSocketFrame(HELLO.replace("\"ts\":1794045600000", "\"ts\":1794045600000,\"extra\":true")));
+            CloseWebSocketFrame invalid = channel.readOutbound();
+            try { assertEquals(RemoteProtocol.CLOSE_PROTOCOL_ERROR, invalid.statusCode()); }
+            finally { invalid.release(); }
+            assertFalse(channel.isActive());
+        } finally {
+            channel.finishAndReleaseAll();
+        }
+    }
+
+    @Test
+    void readIdleClosesEvenAfterSendingPing() {
+        EmbeddedChannel channel = protocolChannel();
+        try {
+            channel.pipeline().fireUserEventTriggered(IdleStateEvent.FIRST_WRITER_IDLE_STATE_EVENT);
+            io.netty.util.ReferenceCountUtil.release(channel.readOutbound());
+            channel.pipeline().fireUserEventTriggered(IdleStateEvent.FIRST_READER_IDLE_STATE_EVENT);
+            CloseWebSocketFrame close = channel.readOutbound();
+            assertTrue(close != null, "missing heartbeat close");
+            try { assertEquals(RemoteProtocol.CLOSE_LEASE_EXPIRED, close.statusCode()); }
+            finally { close.release(); }
+            assertFalse(channel.isActive());
+        } finally {
+            channel.finishAndReleaseAll();
+        }
+    }
+
+    private static EmbeddedChannel protocolChannel() {
+        return new EmbeddedChannel(
+            new WebSocketServerProtocolHandler(RemoteProtocol.WEBSOCKET_PATH, null, true, RemoteProtocol.MAX_FRAME_BYTES),
+            new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
     }
 
     @Test

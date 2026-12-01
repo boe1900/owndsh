@@ -43,8 +43,8 @@ Spring MVC 负责 REST。Netty 负责 Remote WebSocket 生命周期。Gateway �
   → HttpServerCodec
   → HttpObjectAggregator（仅 Upgrade 请求，受限大小）
   → RemoteUpgradeAuthHandler（Bearer/Cookie、Origin）
+  → IdleStateHandler（先观察入站 Pong，再交由协议层处理）
   → WebSocketServerProtocolHandler(/remote/ws/v1)
-  → IdleStateHandler
   → RemoteWebSocketHandler（文本大小、JSON envelope、协议字段）
   → RemoteGateway（授权、Link 状态、发送预算）
 ```
@@ -53,13 +53,13 @@ Cookie 握手须在升级前提交唯一且受信任的 `Origin`。默认信任 
 
 Socket EventLoop 负责收发和解码。每个 Channel 在业务 executor 上按序处理 Upgrade 鉴权、WebSocket 帧、Peer 巡检和租约截止时间。读取采用手动推进，业务 handler 处理完一批后才请求继续读取。
 
-Gateway 的 monitor 串行提交 Link 状态和发送。正常中继帧在锁外重验双端和租约，回到锁内确认 Link 仍有效，再校验序号并写出。撤租、断开或替换可以先移除 Link，使在途授权结果失效。控制帧和定时巡检仍在 Gateway 锁内校验状态。
+Gateway 的锁串行提交 Link 状态和发送。正常中继帧和定时巡检在锁外查询授权，回到锁内核对相同的 Link 和租约。撤租、断开或替换使在途授权结果失效。租约截止任务只检查本地截止时间。握手、控制帧和存储清理仍可在锁内访问存储。中继 payload 在入站校验时解码一次。
 
-每个 Channel attribute 独立保存未完成写入的字节、帧数和 OPEN/STOPPED/CLOSE_SENT 状态。Gateway 按实际序列化 UTF-8 字节加 10 字节 WebSocket header 预留预算，上限为 4 MiB 和 256 帧，恰好上限可接纳。预算在 `writeAndFlush` 前预留，因此包含目标 eventloop 尚未执行的任务。Netty 维护出站顺序并允许暂时不可写的 Channel 继续排队。
+每个 Channel attribute 独立保存未完成写入的字节、帧数和发送准入状态。Gateway 按实际序列化 UTF-8 字节加 10 字节 WebSocket header 预留预算，上限为 4 MiB 和 256 帧，恰好上限可接纳。预算在 `writeAndFlush` 前预留，因此包含目标 eventloop 尚未执行的任务。Netty 维护出站顺序并允许暂时不可写的 Channel 继续排队。
 
 每次 write promise 完成后回收对应预算，包括成功、失败和取消。生产 listener 在业务 executor 上执行完成监听器，以便在写入失败时处理 Link 清理。已提交的 frame 归 Netty，尚未提交的超限 frame 由 Gateway 释放。
 
-超限或 write failure 先停止故障 Channel 的新准入，清理它当前所属的 Link/lease，并给健康对端原有 `ENT_REMOTE_UNAVAILABLE` 通知。故障 carrier 尝试一次 4503 WebSocket Close；该固定小终止帧是普通预算外唯一名额。Close 写入完成即关闭，并安排 1 秒强制关闭。调度被拒绝时直接尝试关闭。截止时间依赖 eventloop 正常推进，不能覆盖线程被阻塞的墙钟时间，对端不读取时也不保证收到 4503。撤权的 4003、协议错误的 4400 和替换的 1000 保留，旧 Channel 回调不操作替换后的 Peer。
+写空闲 25 秒发送 Ping，连续 75 秒没有收到入站数据则关闭。读空闲、协议拒绝、消息超限和 Gateway 主动关闭共用同一入口，每个 Channel 最多发一次 Close。写完后关闭连接，socket EventLoop 在 1 秒后兜底关闭。超限或写失败先停用故障 Channel 的新发送，清理它的 Link 和租约，并给健康对端发送 `ENT_REMOTE_UNAVAILABLE`。租约释放或在线状态清理失败时记录日志，本地 Link 仍从索引中移除。
 
 身份、公钥、lease 和序号仍在提交前裁决。已交给 Netty 的密文属于在途数据，撤权后不再接纳新帧，不承诺撤回已进入 TCP 的字节。普通 Link 关闭通知仍受预算限制，健康 Host carrier 可继续复用。租约广播在任何可能同步失败的写入前捕获两端，Link 被移除后停止剩余 ACK，也不重建 deadline。
 
@@ -72,6 +72,8 @@ Gateway 的 monitor 串行提交 Link 状态和发送。正常中继帧在锁外
 票据有效期为 10 秒，Redis 保留幂等记录 90 秒。同一幂等键只重放未消费的有效票据。已消费、已撤销或已过期的票据返回 HTTP 409 `ENT_REMOTE_TICKET_EXPIRED`，重新连接使用新的幂等键。
 
 当前 Host Channel 关闭后，Redis 在线记录被删除，PostgreSQL 将就绪或刷新中的快照标为离线。设备远控开关和最后心跳保留，新的有效心跳恢复在线。
+
+Host 心跳刷新在线时间，只有能力快照变化时才递增 `capability_revision`。租约检查在一次 PostgreSQL 查询中匹配目标快照和已固定的公钥。
 
 已认证的同设备 Host 替换旧 Channel 时，Gateway 移除旧 Link，并清理 Redis 在线记录。设备列表沿用 PostgreSQL 的最近快照，直到新上报更新快照或旧快照过期。若清理失败，Gateway 记录日志并继续新连接的 `hello.ack`。新 Channel 持久化自己的 `presence.update` 后才接收控制请求。
 

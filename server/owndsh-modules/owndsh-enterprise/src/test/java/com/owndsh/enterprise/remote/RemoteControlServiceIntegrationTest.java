@@ -305,6 +305,22 @@ class RemoteControlServiceIntegrationTest {
     }
 
     @Test
+    void repeatedPresenceRefreshesTimestampWithoutChangingCapabilityRevision() {
+        Fixture fixture = fixture("remote_capability_revision");
+        var oldHeartbeat = Instant.now().minusSeconds(10);
+        fixture.store.updatePresence(TENANT, HOST, "READY", true, List.of("remote.connect"), List.of("relay"), oldHeartbeat);
+        var previous = fixture.service.get(admin(OWNER), HOST);
+
+        fixture.service.updatePresence(Long.toString(HOST), HOST_KEY, "READY", true, "[\"remote.connect\"]", 0);
+        var refreshed = fixture.service.get(admin(OWNER), HOST);
+        assertThat(refreshed.lastPresenceAt()).isAfter(previous.lastPresenceAt());
+        assertThat(refreshed.capabilityRevision()).isEqualTo(previous.capabilityRevision());
+
+        fixture.service.updatePresence(Long.toString(HOST), HOST_KEY, "READY", true, "[]", 0);
+        assertThat(fixture.service.get(admin(OWNER), HOST).capabilityRevision()).isEqualTo(previous.capabilityRevision() + 1);
+    }
+
+    @Test
     void retryAfterTicketExpiryRequiresNewIdempotencyKey() throws InterruptedException {
         Fixture fixture = fixture("remote_expired_ticket_retry");
         UUID key = UUID.randomUUID();

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 JdbcOperations、ent_device、ent_remote_device_config 和 JSONB capability 快照。
- * [OUTPUT]: 提供设备目录、在线和离线快照、单查询 Host 身份重验与首次公钥原子 pin。
+ * [OUTPUT]: 提供绑定公钥的 Host 快照、在线状态和能力版本、设备目录及首次公钥原子 pin。
  * [POS]: remote/persistence 的 PostgreSQL adapter；不把业务正文或私钥投影到控制面。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -68,7 +68,11 @@ public final class JdbcRemoteDeviceStore implements RemoteDeviceStore {
             remote_enabled = excluded.remote_enabled,
             presence_state = excluded.presence_state,
             capability_snapshot = excluded.capability_snapshot,
-            capability_revision = ent_remote_device_config.capability_revision + 1,
+            capability_revision = case
+                when ent_remote_device_config.capability_snapshot is distinct from excluded.capability_snapshot
+                then ent_remote_device_config.capability_revision + 1
+                else ent_remote_device_config.capability_revision
+            end,
             last_presence_at = excluded.last_presence_at,
             updated_at = now()
         where ent_remote_device_config.tenant_id = excluded.tenant_id
@@ -126,6 +130,12 @@ public final class JdbcRemoteDeviceStore implements RemoteDeviceStore {
     @Override
     public Optional<RemoteDeviceSnapshot> find(String tenantId, long deviceId, Instant now) {
         return jdbc.query(FIND, mapper(now), tenantId, deviceId).stream().findFirst();
+    }
+
+    @Override
+    public Optional<RemoteDeviceSnapshot> findWithIdentityKey(String tenantId, long deviceId, String publicKey, Instant now) {
+        return jdbc.query(FIND + " and c.identity_public_key = ?", mapper(now),
+            tenantId, deviceId, Base64.getUrlDecoder().decode(publicKey)).stream().findFirst();
     }
 
     @Override

@@ -154,8 +154,9 @@ class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
         }
     }
 
-    @Test
-    void revokedLinkIsRemovedWhileFrameAuthorizationWaits() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void revokedLinkIsRemovedWhileAuthorizationWaits(boolean periodicCheck) throws Exception {
         try (var pair = new Pair(); var executor = Executors.newFixedThreadPool(2)) {
             pair.connect(); pair.handshake(); pair.acquire();
             CountDownLatch authorizing = new CountDownLatch(1);
@@ -169,19 +170,44 @@ class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
                     throw new AssertionError(exception);
                 }
             };
-            var pendingRelay = executor.submit(() -> pair.controller.writeInbound(new TextWebSocketFrame(relay(0))));
+            var pendingCheck = executor.submit(() -> {
+                if (periodicCheck) {
+                    pair.controller.advanceTimeBy(1, TimeUnit.SECONDS);
+                    pair.controller.runScheduledPendingTasks();
+                } else {
+                    pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
+                }
+            });
             try {
                 assertThat(authorizing.await(5, TimeUnit.SECONDS)).isTrue();
                 executor.submit(() -> pair.gateway.closeRevokedLink(LINK_ID)).get(2, TimeUnit.SECONDS);
             } finally {
                 finishAuthorization.countDown();
             }
-            pendingRelay.get(5, TimeUnit.SECONDS);
+            pendingCheck.get(5, TimeUnit.SECONDS);
             pair.host.runPendingTasks();
             pair.controller.runPendingTasks();
             assertClose(pair.host, "ENT_REMOTE_LEASE_EXPIRED");
             assertClose(pair.controller, "ENT_REMOTE_LEASE_EXPIRED");
             assertThat((Object) pair.host.readOutbound()).isNull();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void failedHostCleanupLeavesHealthyControllerConnected(boolean releaseFails) {
+        try (var pair = new Pair()) {
+            pair.connect(); pair.handshake(); pair.acquire();
+            pair.authorizer.releaseFails = releaseFails;
+            pair.authorizer.presenceCleanupFails = !releaseFails;
+            pair.host.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> false);
+
+            pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
+
+            assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
+            assertThat(pair.host.isActive()).isFalse();
+            assertThat(pair.controller.isActive()).isTrue();
+            assertThat(pair.gateway.currentConnection(HOST_ID)).isEmpty();
         }
     }
 }

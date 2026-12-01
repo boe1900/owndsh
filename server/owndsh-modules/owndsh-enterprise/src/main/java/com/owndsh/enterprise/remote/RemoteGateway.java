@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 Remote frame、已认证 Netty Channel、write promise 和当前设备与租约授权端口。
- * [OUTPUT]: 串行提交握手与密文转发，锁外逐帧重验双端和租约，撤租后丢弃在途授权结果，每 Channel 限制待完成写入。
- * [POS]: remote carrier 状态机；Host 替换隔离旧连接清理失败并等待新 presence，Netty 持有在途帧，future 结算预算。
+ * [OUTPUT]: 串行提交握手与密文转发，普通中继和巡检锁外重验，撤租后丢弃在途授权结果。
+ * [POS]: remote carrier 状态机。隔离断线清理故障，Host 替换等待新 presence，write future 结算发送预算。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 package com.owndsh.enterprise.remote;
@@ -9,10 +9,8 @@ package com.owndsh.enterprise.remote;
 import com.owndsh.enterprise.remote.domain.RemoteTicketState;
 import com.owndsh.enterprise.remote.domain.RemoteControlException;
 import io.netty.channel.Channel;
-import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.DefaultChannelPromise;
-import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import io.netty.util.AttributeKey;
 import io.netty.util.concurrent.EventExecutor;
@@ -33,7 +31,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.RejectedExecutionException;
 
 public final class RemoteGateway {
     private static final Logger LOG = LoggerFactory.getLogger(RemoteGateway.class);
@@ -100,11 +97,7 @@ public final class RemoteGateway {
         Peer previous = peers.get(peerId);
         if (previous != null) {
             if ("host".equals(role)) channel.attr(AWAITING_PRESENCE).set(true);
-            try {
-                closePeer(previous, RemoteProtocol.CLOSE_NORMAL, "peer replaced", true);
-            } catch (RuntimeException exception) {
-                LOG.warn("Remote replaced peer cleanup failed role={} type={}", previous.role(), exception.getClass().getSimpleName());
-            }
+            closePeer(previous, RemoteProtocol.CLOSE_NORMAL, "peer replaced", true);
         }
         Peer peer = new Peer(peerId, role, channel, context.executor(), publicKey, identity);
         peers.put(peerId, peer);
@@ -136,14 +129,12 @@ public final class RemoteGateway {
         }
     }
 
-    public void relay(ChannelHandlerContext context, JsonNode root) {
+    void relay(ChannelHandlerContext context, JsonNode root) {
         String linkId = root.path("linkId").asText();
         String kind = root.path("kind").asText();
         Link link;
         Peer peer;
-        Peer host;
-        Peer controller;
-        String leaseId;
+        LinkCheck check;
         synchronized (this) {
             peer = registeredPeer(context.channel());
             if (peer == null) return;
@@ -156,23 +147,16 @@ public final class RemoteGateway {
                 if (owned != null) closeLink(owned, closing ? "ENT_REMOTE_CLOSED" : "ENT_REMOTE_LEASE_EXPIRED");
                 return;
             }
-            host = peers.get(link.hostId);
-            controller = peers.get(link.controllerId);
-            if (host == null || controller == null) {
-                closeLink(link, "ENT_REMOTE_UNAVAILABLE");
-                return;
-            }
-            leaseId = link.leaseId;
+            check = linkCheck(link);
+            if (check == null) return;
         }
 
-        Peer unauthorized;
-        boolean leaseActive;
+        LinkAuthorization authorization;
         try {
-            unauthorized = !authorizedPeer(host) ? host : !authorizedPeer(controller) ? controller : null;
-            leaseActive = unauthorized == null && authorizer.isLeaseActive(linkId, leaseId);
+            authorization = authorizeLink(check);
         } catch (RuntimeException exception) {
             synchronized (this) {
-                if (links.get(linkId) == link) {
+                if (current(check)) {
                     LOG.warn("Remote relay authorization failed type={}", exception.getClass().getSimpleName());
                     closePeer(peer, RemoteProtocol.CLOSE_SERVER_DRAINING, "authorization unavailable");
                 }
@@ -180,27 +164,14 @@ public final class RemoteGateway {
             return;
         }
         synchronized (this) {
-            // 撤租、断开和替换可以在授权等待期间移除旧链路。
-            if (links.get(linkId) != link) return;
-            if (unauthorized != null) {
-                closePeer(unauthorized, RemoteProtocol.CLOSE_DEVICE_REVOKED, "peer authorization expired");
-                return;
-            }
-            if (!open(host) || !open(controller)) {
-                closeLink(link, "ENT_REMOTE_UNAVAILABLE");
-                return;
-            }
-            if (!leaseActive || !link.leaseExpiresAt.isAfter(clock.instant())) {
-                closeLink(link, "ENT_REMOTE_LEASE_EXPIRED");
-                return;
-            }
+            if (!applyAuthorization(check, authorization)) return;
             long sequence = root.path("seq").asLong(-1);
             if (sequence != link.nextSequence.get(peer.peerId())
-                || ("data".equals(kind) && !validPayload(root.path("payload").asText(null), RemoteProtocol.MAX_RELAY_PAYLOAD_BYTES))) {
+                || ("data".equals(kind) && root.path("payload").asText().isEmpty())) {
                 closeLink(link, "ENT_REMOTE_PROTOCOL_ERROR");
                 return;
             }
-            Peer target = peer == host ? controller : host;
+            Peer target = peer == check.host() ? check.controller() : check.host();
             link.nextSequence.put(peer.peerId(), sequence + 1);
             send(target.channel(), root);
         }
@@ -216,7 +187,7 @@ public final class RemoteGateway {
             try {
                 closeLinks(peerId, "ENT_REMOTE_CLOSED");
             } finally {
-                authorizer.onPeerClosed(current.role(), current.peerId(), false);
+                cleanupPresence(current, false);
             }
         }
     }
@@ -391,7 +362,8 @@ public final class RemoteGateway {
     }
 
     private boolean open(Peer peer) {
-        return peer.channel().isActive() && outbound(peer.channel()).phase == OutboundPhase.OPEN;
+        return peer.channel().isActive() && !RemoteWebSocketHandler.closing(peer.channel())
+            && outbound(peer.channel()).phase == OutboundPhase.OPEN;
     }
 
     private boolean authorizedPeer(Peer peer) {
@@ -425,16 +397,45 @@ public final class RemoteGateway {
     }
 
     private boolean validateLink(Link link) {
+        LinkCheck check = linkCheck(link);
+        return check != null && applyAuthorization(check, authorizeLink(check));
+    }
+
+    private LinkCheck linkCheck(Link link) {
         Peer host = peers.get(link.hostId);
         Peer controller = peers.get(link.controllerId);
-        if (host == null || controller == null || !activePeer(host) || !activePeer(controller)) {
+        if (host == null || controller == null || !open(host) || !open(controller)) {
+            closeLink(link, "ENT_REMOTE_UNAVAILABLE");
+            return null;
+        }
+        return new LinkCheck(link, host, controller, link.leaseId);
+    }
+
+    private LinkAuthorization authorizeLink(LinkCheck check) {
+        if (!authorizedPeer(check.host())) return new LinkAuthorization(check.host(), false);
+        if (!authorizedPeer(check.controller())) return new LinkAuthorization(check.controller(), false);
+        String linkId = check.link().linkId;
+        boolean active = check.leaseId() == null ? authorizer.isLinkActive(linkId) : authorizer.isLeaseActive(linkId, check.leaseId());
+        return new LinkAuthorization(null, active);
+    }
+
+    private boolean current(LinkCheck check) {
+        Link link = check.link();
+        return links.get(link.linkId) == link && Objects.equals(link.leaseId, check.leaseId());
+    }
+
+    private boolean applyAuthorization(LinkCheck check, LinkAuthorization authorization) {
+        if (!current(check)) return false;
+        if (authorization.unauthorized() != null) {
+            closePeer(authorization.unauthorized(), RemoteProtocol.CLOSE_DEVICE_REVOKED, "peer authorization expired");
+            return false;
+        }
+        Link link = check.link();
+        if (!open(check.host()) || !open(check.controller())) {
             closeLink(link, "ENT_REMOTE_UNAVAILABLE");
             return false;
         }
-        Instant deadline = link.state == LinkState.LEASED ? link.leaseExpiresAt : link.ticketExpiresAt;
-        boolean authorized = link.state == LinkState.LEASED
-            ? authorizer.isLeaseActive(link.linkId, link.leaseId) : authorizer.isLinkActive(link.linkId);
-        if (!deadline.isAfter(clock.instant()) || !authorized) {
+        if (!authorization.active() || !link.deadline().isAfter(clock.instant())) {
             closeLink(link, "ENT_REMOTE_LEASE_EXPIRED");
             return false;
         }
@@ -446,19 +447,35 @@ public final class RemoteGateway {
         peer.executor().schedule(() -> checkPeer(peer), 1, TimeUnit.SECONDS);
     }
 
-    private synchronized void checkPeer(Peer peer) {
-        if (peers.get(peer.peerId()) != peer) return;
-        try {
+    private void checkPeer(Peer peer) {
+        LinkCheck check;
+        synchronized (this) {
+            if (peers.get(peer.peerId()) != peer) return;
             Link link = links.values().stream()
                 .filter(candidate -> candidate.controllerId.equals(peer.peerId())).findFirst().orElse(null);
-            if (link != null) {
-                validateLink(link);
-            } else if (!activePeer(peer)) {
-                return;
+            check = link == null ? null : linkCheck(link);
+        }
+        try {
+            if (check != null) {
+                LinkAuthorization authorization = authorizeLink(check);
+                synchronized (this) {
+                    applyAuthorization(check, authorization);
+                    scheduleCheck(peer);
+                }
+            } else {
+                boolean authorized = authorizedPeer(peer);
+                synchronized (this) {
+                    if (peers.get(peer.peerId()) != peer) return;
+                    if (open(peer) && authorized) scheduleCheck(peer);
+                    else closePeer(peer, RemoteProtocol.CLOSE_DEVICE_REVOKED, "peer authorization expired");
+                }
             }
-            scheduleCheck(peer);
         } catch (RuntimeException exception) {
-            closePeer(peer, RemoteProtocol.CLOSE_SERVER_DRAINING, "authorization unavailable");
+            synchronized (this) {
+                if (peers.get(peer.peerId()) != peer) return;
+                if (check == null || current(check)) closePeer(peer, RemoteProtocol.CLOSE_SERVER_DRAINING, "authorization unavailable");
+                else scheduleCheck(peer);
+            }
         }
     }
 
@@ -473,7 +490,9 @@ public final class RemoteGateway {
 
     private synchronized void checkDeadline(Link link) {
         if (links.get(link.linkId) != link) return;
-        if (validateLink(link)) scheduleDeadline(link, link.state == LinkState.LEASED ? link.leaseExpiresAt : link.ticketExpiresAt);
+        Instant deadline = link.deadline();
+        if (deadline.isAfter(clock.instant())) scheduleDeadline(link, deadline);
+        else closeLink(link, "ENT_REMOTE_LEASE_EXPIRED");
     }
 
     private ObjectNode helloAck(JsonNode root) {
@@ -495,7 +514,7 @@ public final class RemoteGateway {
 
     private void send(Channel channel, JsonNode value) {
         OutboundState outbound = outbound(channel);
-        if (!channel.isActive() || outbound.phase != OutboundPhase.OPEN) return;
+        if (!channel.isActive() || RemoteWebSocketHandler.closing(channel) || outbound.phase != OutboundPhase.OPEN) return;
         var handler = channel.pipeline().context(RemoteWebSocketHandler.class);
         EventExecutor executor = handler == null || handler.executor() == channel.eventLoop()
             ? ImmediateEventExecutor.INSTANCE : handler.executor();
@@ -546,28 +565,8 @@ public final class RemoteGateway {
     }
 
     private void reject(Channel channel, int code, String reason) {
-        OutboundState outbound = outbound(channel);
-        if (outbound.phase == OutboundPhase.CLOSE_SENT) return;
-        outbound.phase = OutboundPhase.CLOSE_SENT;
-        if (!channel.isActive()) {
-            channel.close();
-            return;
-        }
-        final ScheduledFuture<?> deadline;
-        try {
-            deadline = channel.eventLoop().schedule(() -> channel.close(), 1, TimeUnit.SECONDS);
-        } catch (RejectedExecutionException exception) {
-            channel.close();
-            return;
-        }
-        var promise = new DefaultChannelPromise(channel, ImmediateEventExecutor.INSTANCE);
-        promise.addListener(future -> deadline.cancel(false));
-        promise.addListener(ChannelFutureListener.CLOSE);
-        try {
-            channel.writeAndFlush(new CloseWebSocketFrame(code, reason), promise);
-        } catch (RuntimeException exception) {
-            promise.tryFailure(exception);
-        }
+        outbound(channel).phase = OutboundPhase.STOPPED;
+        RemoteWebSocketHandler.close(channel, code, reason);
     }
 
     private void closePeer(Peer peer, int code, String reason) {
@@ -582,10 +581,18 @@ public final class RemoteGateway {
             closeLinks(peer.peerId(), "ENT_REMOTE_UNAVAILABLE");
         } finally {
             try {
-                authorizer.onPeerClosed(peer.role(), peer.peerId(), replaced);
+                cleanupPresence(peer, replaced);
             } finally {
                 reject(peer.channel(), code, reason);
             }
+        }
+    }
+
+    private void cleanupPresence(Peer peer, boolean replaced) {
+        try {
+            authorizer.onPeerClosed(peer.role(), peer.peerId(), replaced);
+        } catch (RuntimeException exception) {
+            LOG.warn("Remote presence cleanup failed role={} type={}", peer.role(), exception.getClass().getSimpleName());
         }
     }
 
@@ -598,6 +605,8 @@ public final class RemoteGateway {
         if (link.deadlineTask != null) link.deadlineTask.cancel(false);
         try {
             if (link.leaseId != null) authorizer.releaseLease(link.linkId, link.leaseId);
+        } catch (RuntimeException exception) {
+            LOG.warn("Remote lease cleanup failed linkId={} type={}", link.linkId, exception.getClass().getSimpleName());
         } finally {
             for (String peerId : new String[]{link.hostId, link.controllerId}) {
                 Peer peer = peers.get(peerId);
@@ -610,7 +619,7 @@ public final class RemoteGateway {
 
     private enum LinkState { CONNECTING, ACCEPTED, RELAY, CONTROLLER_HANDSHAKE, HANDSHAKE_EXCHANGED, LEASED }
 
-    private enum OutboundPhase { OPEN, STOPPED, CLOSE_SENT }
+    private enum OutboundPhase { OPEN, STOPPED }
 
     private static final class OutboundState {
         private int pendingBytes;
@@ -620,6 +629,10 @@ public final class RemoteGateway {
 
     private record Peer(String peerId, String role, Channel channel, EventExecutor executor,
                         String publicKey, RemotePeerIdentity identity) {}
+
+    private record LinkCheck(Link link, Peer host, Peer controller, String leaseId) {}
+
+    private record LinkAuthorization(Peer unauthorized, boolean active) {}
 
     private static final class Link {
         private final String linkId;
@@ -645,6 +658,7 @@ public final class RemoteGateway {
 
         private boolean has(String peerId) { return hostId.equals(peerId) || controllerId.equals(peerId); }
         private String otherId(String peerId) { return hostId.equals(peerId) ? controllerId : hostId; }
+        private Instant deadline() { return state == LinkState.LEASED ? leaseExpiresAt : ticketExpiresAt; }
     }
 
     private static String frameId() {

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖可信员工/Console 会话及管理员上下文、RemoteDeviceStore、Redis ticket/link 状态、JsonMapper 和 coturn 配置。
- * [OUTPUT]: 提供本人设备授权、票据重放、在线状态写入确认、Host 替换清理、撤租版本比较与审计。
+ * [OUTPUT]: 提供本人设备授权、票据重放、绑定已 pin Host 快照的租约重验、在线状态与审计。
  * [POS]: remote/application 的唯一控制面编排；Controller 不直接拼 SQL、Redis key 或加密凭据。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -318,11 +318,12 @@ public final class RemoteControlService {
             source = installation(state.tenantId(), state.actorId(), state.controllerInstallationId());
             if (source == null) return false;
         } else if (!consoleSession("console", state.controllerSessionId())) return false;
-        RemoteDeviceSnapshot target = devices.find(state.tenantId(), Long.parseLong(state.deviceId()), clock.instant()).orElse(null);
+        if (!RemoteProtocol.isPublicKey(state.hostPublicKey())) return false;
+        Instant now = clock.instant();
+        RemoteDeviceSnapshot target = devices.findWithIdentityKey(state.tenantId(), Long.parseLong(state.deviceId()),
+            state.hostPublicKey(), now).orElse(null);
         return target != null && target.userId() == state.actorId() && (source == null || target.deviceId() != source.deviceId())
             && target.connectable(clock.instant()) && target.capabilities().containsAll(state.requestedCapabilities())
-            && RemoteProtocol.isPublicKey(state.hostPublicKey())
-            && devices.identityPublicKey(state.tenantId(), target.deviceId()).filter(state.hostPublicKey()::equals).isPresent()
             && activeHostKey(state.deviceId(), state.hostPublicKey());
     }
 

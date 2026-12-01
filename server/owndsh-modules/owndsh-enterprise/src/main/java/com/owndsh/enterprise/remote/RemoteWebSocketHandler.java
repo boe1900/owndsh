@@ -1,12 +1,15 @@
 /**
  * [INPUT]: 依赖 Netty TextWebSocketFrame、Jackson JsonMapper 和 Remote control frame envelope。
- * [OUTPUT]: 校验 WS envelope、固定协议 hash 和帧边界，将事件派给 Gateway，处理完成后继续读。
+ * [OUTPUT]: 校验 WS envelope、固定协议 hash 和帧边界，维护读空闲超时和带截止时间的主动关闭。
  * [POS]: remote 的 carrier handler；不解密密文、不调用 Typert、不落正文。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 package com.owndsh.enterprise.remote;
 
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.DefaultChannelPromise;
 import io.netty.util.AttributeKey;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
@@ -17,14 +20,19 @@ import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.WebSocketFrame;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
+import io.netty.util.concurrent.ImmediateEventExecutor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<WebSocketFrame> {
     public static final AttributeKey<String> PEER_ID = AttributeKey.valueOf("owndsh.remote.peerId");
+    private static final AttributeKey<Boolean> CLOSING = AttributeKey.valueOf(RemoteWebSocketHandler.class, "closing");
     private final JsonMapper json;
     private final int maxFrameBytes;
     private final RemoteGateway gateway;
@@ -48,11 +56,12 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
     @Override
     public void channelReadComplete(ChannelHandlerContext context) {
         context.fireChannelReadComplete();
-        if (context.channel().isActive() && !context.channel().config().isAutoRead()) context.read();
+        if (context.channel().isActive() && !closing(context.channel()) && !context.channel().config().isAutoRead()) context.read();
     }
 
     @Override
     protected void channelRead0(ChannelHandlerContext context, WebSocketFrame frame) {
+        if (closing(context.channel())) return;
         if (frame instanceof PingWebSocketFrame ping) {
             context.writeAndFlush(new PongWebSocketFrame(ping.content().retain()));
             return;
@@ -68,7 +77,7 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
         }
         String text = textFrame.text();
         if (text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > maxFrameBytes) {
-            context.writeAndFlush(new CloseWebSocketFrame(RemoteProtocol.CLOSE_FRAME_TOO_LARGE, "frame too large"));
+            close(context.channel(), RemoteProtocol.CLOSE_FRAME_TOO_LARGE, "frame too large");
             return;
         }
         final JsonNode root;
@@ -115,12 +124,13 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
     @Override
     public void userEventTriggered(ChannelHandlerContext context, Object event) {
         if (event instanceof IdleStateEvent idle) {
+            if (closing(context.channel())) return;
             if (idle.state() == IdleState.WRITER_IDLE) {
                 context.writeAndFlush(new PingWebSocketFrame());
                 return;
             }
-            if (idle.state() == IdleState.ALL_IDLE) {
-                context.writeAndFlush(new CloseWebSocketFrame(RemoteProtocol.CLOSE_LEASE_EXPIRED, "remote heartbeat expired"));
+            if (idle.state() == IdleState.READER_IDLE) {
+                close(context.channel(), RemoteProtocol.CLOSE_LEASE_EXPIRED, "remote heartbeat expired");
                 return;
             }
         }
@@ -199,6 +209,34 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
     }
 
     private static void reject(ChannelHandlerContext context, String reason) {
-        context.writeAndFlush(new CloseWebSocketFrame(RemoteProtocol.CLOSE_PROTOCOL_ERROR, reason));
+        close(context.channel(), RemoteProtocol.CLOSE_PROTOCOL_ERROR, reason);
+    }
+
+    static boolean closing(Channel channel) {
+        return Boolean.TRUE.equals(channel.attr(CLOSING).get());
+    }
+
+    static void close(Channel channel, int code, String reason) {
+        if (!channel.attr(CLOSING).compareAndSet(null, true)) return;
+        if (!channel.isActive()) {
+            channel.close();
+            return;
+        }
+        final ScheduledFuture<?> deadline;
+        try {
+            // 截止时间直接关闭 socket，避免排队等待仍在执行的业务 handler。
+            deadline = channel.eventLoop().schedule(() -> channel.unsafe().close(channel.newPromise()), 1, TimeUnit.SECONDS);
+        } catch (RejectedExecutionException exception) {
+            channel.close();
+            return;
+        }
+        channel.closeFuture().addListener(future -> deadline.cancel(false));
+        var promise = new DefaultChannelPromise(channel, ImmediateEventExecutor.INSTANCE);
+        promise.addListener(ChannelFutureListener.CLOSE);
+        try {
+            channel.writeAndFlush(new CloseWebSocketFrame(code, reason), promise);
+        } catch (RuntimeException exception) {
+            promise.tryFailure(exception);
+        }
     }
 }

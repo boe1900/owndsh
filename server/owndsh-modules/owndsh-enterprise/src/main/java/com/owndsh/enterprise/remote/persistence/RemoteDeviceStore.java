@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 接收租户、keyset cursor 和当前时间，读取 ent_device 与 Remote 配置快照。
- * [OUTPUT]: 提供设备目录、在线和离线状态及 Host 身份原子 pin 与重验，屏蔽 JDBC 行结构。
+ * [OUTPUT]: 提供设备目录、在线和离线状态、Host 公钥原子 pin 与绑定公钥的快照查询。
  * [POS]: remote/persistence 的 DIP 边界，授权编排不依赖 JDBC 行结构。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -27,6 +27,8 @@ public interface RemoteDeviceStore {
     boolean pinIdentityPublicKey(String tenantId, long userId, UUID installationId, long deviceId, String publicKey);
 
     Optional<RemoteDeviceSnapshot> find(String tenantId, long deviceId, Instant now);
+
+    Optional<RemoteDeviceSnapshot> findWithIdentityKey(String tenantId, long deviceId, String publicKey, Instant now);
 
     Optional<RemoteDeviceSnapshot> findByDeviceId(long deviceId, Instant now);
 

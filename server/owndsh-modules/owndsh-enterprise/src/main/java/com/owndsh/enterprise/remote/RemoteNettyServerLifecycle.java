@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 Netty、RemoteNettyProperties、部署选定的 Cookie 名与 Origin、认证器和 Gateway。
  * [OUTPUT]: 提供可优雅停止的 Netty WebSocket listener，将认证与 Gateway 回调分配给有序业务 executor。
- * [POS]: remote 的 transport composition root；socket 线程解码，业务线程完成当前批次后继续读。
+ * [POS]: remote 的 transport composition root。socket 线程解码并观察 Pong，业务线程完成当前批次后继续读。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 package com.owndsh.enterprise.remote;
@@ -89,8 +89,8 @@ public final class RemoteNettyServerLifecycle implements SmartLifecycle {
                         socket.pipeline().addLast(new HttpServerCodec());
                         socket.pipeline().addLast(new HttpObjectAggregator(properties.getMaxFrameBytes()));
                         socket.pipeline().addLast(application, new RemoteUpgradeAuthHandler(properties, peerAuthenticator, consoleOrigins, consoleCookieName));
+                        socket.pipeline().addLast(new IdleStateHandler(75, 25, 0));
                         socket.pipeline().addLast(application, new WebSocketServerProtocolHandler(RemoteProtocol.WEBSOCKET_PATH, null, true, properties.getMaxFrameBytes()));
-                        socket.pipeline().addLast(new IdleStateHandler(0, 25, 75));
                         socket.pipeline().addLast(application, new RemoteWebSocketHandler(json, properties.getMaxFrameBytes(), gateway));
                     }
                 });
