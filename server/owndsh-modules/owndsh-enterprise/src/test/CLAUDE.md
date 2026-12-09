@@ -20,7 +20,7 @@ java/com/owndsh/enterprise/model/gateway/DeepSeekUpstreamClientTest.java: 使用
 java/com/owndsh/enterprise/model/gateway/GatewayUsageInspectorTest.java: 验证缓存别名去重、缓存写入、最终 usage 提前确认、Anthropic 稀疏更新与非法计数拒绝。
 java/com/owndsh/enterprise/model/gateway/ModelGatewayServiceTest.java: 验证输出上限、发送前意图、响应头及阻塞心跳期间续租、静默上游取消的关闭顺序与幂等、usage 保留及三协议错误。
 java/com/owndsh/enterprise/model/gateway/ModelGatewayTransactionIntegrationTest.java: 真实 PostgreSQL 验证结算/usage 快照恢复；Jetty/MVC 与 JDK HTTP 重现静默上游，验证 SSE 心跳、断开/超时 10 秒内关闭与唯一结算。
-java/com/owndsh/enterprise/model/gateway/T10GatewayApiContractTest.java: 以 MockMvc/JSON Schema 验证 gateway SSE/JSON 内容协商、严格输入、体积和全部首字节前错误映射。
+java/com/owndsh/enterprise/model/gateway/T10GatewayApiContractTest.java: 以 MockMvc/JSON Schema 验证 gateway SSE/JSON 内容协商、认证失败不读体、严格输入、体积（含多图跨旧 10 MiB）和首字节前错误映射。
 java/com/owndsh/enterprise/quota/: 配额策略、预留/结算、真实 Redis 与时间/ID 倒序用量门禁；局部地图见 java/com/owndsh/enterprise/quota/CLAUDE.md。
 java/com/owndsh/enterprise/quota/QuotaWindowCalculatorTest.java: 验证策略锚点连续 5 小时、冻结部署时区自然日/周/月边界和 UTF-8 字节除三向上估算。
 java/com/owndsh/enterprise/quota/application/QuotaOrderingTest.java: 验证有效策略和预留/结算窗口共享 policy/type 固定锁序，阻止历史 window ID 造成反向加锁。

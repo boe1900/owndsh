@@ -931,7 +931,7 @@ Client 包通过 `settings.section` 注册一个 `enterprise` 设置页，通过
 | `REDIS_*` | Redis 地址、认证和 TLS 配置 |
 | `ENT_DEPLOYMENT_TIME_ZONE` | 日/月配额时区，初始化后冻结 |
 
-默认配置包括 Session 90 天、审计 365 天、bootstrap/heartbeat 60 秒、授权码 60 秒、登录事务 5 分钟、普通企业 JSON 2 MiB、模型请求体 10 MiB、Session batch 1 MiB。URL-encoded form 上限 1 MiB，multipart 单文件/总请求上限为 50/52 MiB；Server 使用 30 秒有界 graceful drain。部署可变值必须绑定到 `@ConfigurationProperties` 并在启动时校验。
+默认配置包括 Session 90 天、审计 365 天、bootstrap/heartbeat 60 秒、授权码 60 秒、登录事务 5 分钟、普通企业 JSON 2 MiB、模型请求体 32 MiB（Server 可用 `ENT_MODEL_REQUEST_MAX_BYTES` 覆盖，Host 本机模型代理也限制为 32 MiB）、Session batch 1 MiB。URL-encoded form 上限 1 MiB，multipart 单文件/总请求上限为 50/52 MiB；Server 使用 30 秒有界 graceful drain。部署可变值必须绑定到 `@ConfigurationProperties` 并在启动时校验。
 
 ### 18.2 Harness bundle Config
 

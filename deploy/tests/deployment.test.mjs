@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 deploy Compose/Nginx/脚本、单一 application.yml、Docker Compose v2 与测试环境变量。
- * [OUTPUT]: 验证内部数据服务加 HTTP Console/Server 拓扑、原生平台静态构建与目标平台运行镜像、发行 Harness 版本交叉校验、无外部 SQL 挂载与应用日志卷、GHCR/ACR 双仓库镜像和 GitHub 插件制品发布、默认免签名密钥与可选 key 归档、环境参数、幂等 bootstrap、API/SPA 路由与运维边界。
+ * [OUTPUT]: 验证内部数据服务加 HTTP Console/Server 拓扑、原生平台静态构建与目标平台运行镜像、发行 Harness 版本交叉校验、无外部 SQL 挂载与应用日志卷、GHCR/ACR 双仓库镜像和 GitHub 插件制品发布、默认免签名密钥与可选 key 归档、环境参数（含模型请求体上限）、幂等 bootstrap、API/SPA 路由与运维边界。
  * [POS]: T21/P2-08 部署与本地人工验收静态门禁，先于昂贵镜像构建发现配置漂移。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -31,6 +31,7 @@ function composeConfig(baseImageRegistry = undefined) {
     OWNDSH_CONSOLE_IMAGE: 'owndsh/console:test',
     ...(baseImageRegistry ? { OWNDSH_BASE_IMAGE_REGISTRY: baseImageRegistry } : {}),
     ENT_PUBLIC_BASE_URL: 'https://platform.example.test',
+    ENT_MODEL_REQUEST_MAX_BYTES: '16777216',
     ENT_POSTGRES_PASSWORD: 'postgres-fixture',
     ENT_REDIS_PASSWORD: 'redis-fixture',
     SA_TOKEN_JWT_SECRET_KEY: 'jwt-fixture',
@@ -63,6 +64,7 @@ test('compose publishes only the HTTP Console and pins all third-party images', 
   assert.equal(config.services.server.platform, undefined)
   assert.equal(config.services.console.platform, undefined)
   assert.equal(config.services.server.environment.ENT_ALLOW_INSECURE_OIDC, 'false')
+  assert.equal(config.services.server.environment.ENT_MODEL_REQUEST_MAX_BYTES, '16777216')
   assert.equal(config.services.server.environment.XDG_CACHE_HOME, '/tmp')
   assert.equal(config.services.server.read_only, true)
   assert.deepEqual(config.services.server.networks.backend.aliases, ['owndsh-server'])
@@ -102,6 +104,7 @@ test('root Compose has Aliyun ACR images and overridable test defaults', () => {
 test('root Compose starts without .env and derives public URLs from the published port', () => {
   const env = { ...process.env, OWNDSH_HTTP_PORT: '19090' }
   delete env.ENT_PUBLIC_BASE_URL
+  delete env.ENT_MODEL_REQUEST_MAX_BYTES
   delete env.OWNDSH_SERVER_IMAGE
   delete env.OWNDSH_CONSOLE_IMAGE
   delete env.OWNDSH_BASE_IMAGE_REGISTRY
@@ -113,6 +116,7 @@ test('root Compose starts without .env and derives public URLs from the publishe
   assert.ok(config.services.postgres.image.startsWith('docker.io/library/postgres:'))
   assert.ok(config.services.redis.image.startsWith('docker.io/library/redis:'))
   assert.equal(config.services.server.environment.ENT_PUBLIC_BASE_URL, 'http://localhost:19090')
+  assert.equal(config.services.server.environment.ENT_MODEL_REQUEST_MAX_BYTES, '33554432')
   assert.equal(config.services.server.environment.ENT_ADMIN_REDIRECT_URI, undefined)
   assert.equal(config.services.server.environment.ENT_BOOTSTRAP_ADMIN_USERNAME, 'admin')
   assert.equal(config.services.server.environment.ENT_BOOTSTRAP_ADMIN_PASSWORD, 'owndsh')

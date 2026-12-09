@@ -29,6 +29,8 @@ DeepSeek Harness 官方 `@deepseek-ai/dsh-llm-pi-ai` 的企业配置桥。本包
 平台声明为不可重试的 429 会在本机 provider 错误 envelope 中标记为终态 quota，使官方 pi-ai 分类为 `QUOTA`，
 而不是按通用 429 进入 `RATE_LIMIT` 重试。
 
+本机代理与 Server 模型网关默认限制整个请求体为 **32 MiB**，与官方适配器默认的 **20 MiB Base64 图片预算**分开。固定长度与 chunked 请求均受实际字节上限约束。本机超限立即返回 `413 ENT_REQUEST_TOO_LARGE`，同时最多用 5 秒丢弃剩余上传字节，再关闭连接。拒绝发生在向平台转发前，Harness 将 413 归为终态请求错误。
+
 ## 边界
 
 企业端只提供认证、授权、配额、审计、受管模型 ID 覆盖和上游密钥注入。新增模型协议能力必须先

@@ -12,6 +12,8 @@
 两种方式共用同一生产 Compose 拓扑。对外只有 Console 的 HTTP `8080`；Server、PostgreSQL 和 Redis 没有宿主端口。Console 与管理 API 同域。OwnDsh 不管理证书或终止 TLS；需要 HTTPS 时，由部署方现有的 Nginx、Ingress、负载均衡或零信任网关代理到该 HTTP 入口。
 
 
+模型网关默认接收不超过 32 MiB 的原生 JSON 请求。Compose 将 `.env` 或离线部署 `runtime.env` 中的 `ENT_MODEL_REQUEST_MAX_BYTES`（单位为字节）传给 Server。插件内的 Host 代理上限为 32 MiB，配套 Console Nginx 上限为 52 MiB。自管 Ingress 或反向代理也需对 `/enterprise/gateway/v1/` 三条模型路由放行所需大小的请求体。
+
 LDAP 传输由身份源 URL 控制：目录只提供明文时填写 `ldap://...`，TLS 目录填写 `ldaps://...`。
 
 

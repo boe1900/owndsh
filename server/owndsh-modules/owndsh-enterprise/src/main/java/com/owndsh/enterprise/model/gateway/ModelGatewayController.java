@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖可信设备 context、request parser、ModelGatewayService、Servlet 可刷出响应流与 byte 上限配置。
- * [OUTPUT]: 提供三种 Harness wire POST、建连前 JSON/流内原协议错误，以及异步错误、超时和完成时的上游清理。
+ * [OUTPUT]: 提供先验证设备会话再限量读体的三种 Harness wire POST、建连前 JSON/流内原协议错误，以及异步错误、超时和完成时的上游清理。
  * [POS]: model/gateway 的唯一 HTTP 入口；SSE 绕过 Spring 通用响应流的非 flush 包装，保留 Servlet 异步生命周期。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -97,8 +97,8 @@ public final class ModelGatewayController {
         ProviderApiProtocol protocol
     ) {
         EnterpriseApiValidation.requireUuidV4(idempotencyKey, "Idempotency-Key");
-        GatewayChatRequest request = parser.parse(readLimited(servletRequest), protocol);
         DeviceCallContext context = contexts.resolve(servletRequest);
+        GatewayChatRequest request = parser.parse(readLimited(servletRequest), protocol);
         ModelGatewayService.GatewayStream stream = gateway.open(
             context, request, protocol, forwardedHeaders(servletRequest), idempotencyKey
         );

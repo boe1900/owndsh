@@ -16,7 +16,7 @@ Harness 官方 adapter 生成的原生 JSON/SSE。
 
 ## 服务端边界
 
-- Controller 对三个精确路径执行 10 MiB 限量读取、UUID v4 幂等键校验和协议选择。
+- Controller 对三个精确路径选择协议，验证 UUID v4 幂等键和设备会话后限量读体。T10 验收上限为 10 MiB，现行 Server 默认上限为 32 MiB，超限返回 413。
 - Parser 只读取 `model`、`stream=true` 与协议输出上限；未知原生字段和多模态内容保持透明。
 - Route resolver 每请求重读 ACTIVE 设备、用户、grant、model 和 provider；bootstrap 不是授权事实。
 - 发送前只替换服务端受管模型 ID。Completions 强制 `stream_options.include_usage=true`，Responses

@@ -67,7 +67,7 @@ enterprise:
   quota:
     deployment-time-zone: ${ENT_DEPLOYMENT_TIME_ZONE:Asia/Shanghai}
   gateway:
-    max-request-bytes: ${ENT_MODEL_REQUEST_MAX_BYTES:10485760}
+    max-request-bytes: ${ENT_MODEL_REQUEST_MAX_BYTES:33554432}
     max-sse-event-bytes: ${ENT_MODEL_SSE_EVENT_MAX_BYTES:1048576}
   http:
     max-json-request-bytes: ${ENT_JSON_REQUEST_MAX_BYTES:2097152}

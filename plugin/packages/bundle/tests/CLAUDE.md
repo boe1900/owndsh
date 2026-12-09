@@ -6,7 +6,7 @@
 bundle.spec.ts: 验证安装配置、dsh.bundle/dsh.client、credentials/pi-ai/远控/systemPrompt 注入及构建产物一致性、兼容 peers 与设置/账号入口/门禁的 Client apply。
 mcp-oauth.spec.ts: 验证官方 StoredOAuth* 持久化、discovery/issuer/iss 绑定、失效与取消生命周期。
 mcp-pi-search.spec.ts: 验证英文 tokenizer、schema 文档、BM25 排名和曝光覆写优先级。
-mcp-runtime.spec.ts: 验证 Pi 风格曝光、英文 tool_search、Agent 隔离、下一轮 assembly、本步未声明与定义替换的拒执行分类、scoped executor，以及闲置租约同一步恢复和持续失效拒执行。
+mcp-runtime.spec.ts: 验证 Pi 风格曝光、英文 tool_search 的超限收敛、Agent 隔离、下一轮 assembly、本步未声明与定义替换的拒执行分类、scoped executor，以及闲置租约同一步恢复和持续失效拒执行。
 remote-carrier-fixture.ts: 用官方 Peer 提供可控的 Gateway 流与 Cookie 准入，供远程 HTTP 和订阅用例验证所有权与回收。
 remote-carrier.spec.ts: 验证跨帧二进制原样传输、取消与在途帧交错、有界流和文件路径准入。
 remote-ego.spec.ts: 验证能力三方门禁、watcher 私有化/限额/幂等回收、start 关闭竞态、输入释放及在途撤权。

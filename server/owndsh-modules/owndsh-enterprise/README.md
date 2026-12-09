@@ -145,7 +145,7 @@ runtime 入口位于 `/enterprise/api/v1/sessions`，管理入口位于 `/enterp
 
 ## 安全与故障边界
 
-- 普通 enterprise JSON 在 MVC 解序列化前有界读取，客户端不能用 chunked 绕过 2 MiB 限制；模型网关保留自己的 10 MiB 流式边界，插件 multipart 保留 50 MiB 制品精确计数。
+- 普通 enterprise JSON 在 MVC 解序列化前有界读取，chunked 同样受 2 MiB 限制。三条模型 POST 跳过通用请求体预读，由网关先验证设备会话，再按默认 32 MiB 限量读取（`ENT_MODEL_REQUEST_MAX_BYTES` 可覆盖）。超限返回 `413 ENT_REQUEST_TOO_LARGE`。插件 multipart 保留 50 MiB 制品精确计数。
 - 数据库、Redis 或磁盘的未知运行时故障返回 retryable `ENT_PLATFORM_UNAVAILABLE`；服务端日志只写 requestId 和异常类型，不写可能含凭据的 message 或 stack。
 - PostgreSQL、Redis 与 master key 的隔离备份恢复由仓库 T20 演练脚本验证；生产入口、TLS 与可信代理由 T21 部署交付承担。
 

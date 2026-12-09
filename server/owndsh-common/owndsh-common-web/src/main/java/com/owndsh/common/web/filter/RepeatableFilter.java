@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: 依赖 Servlet 请求路径、方法与 Content-Type。
+ * [OUTPUT]: 为普通 JSON 提供重复读取；模型网关保留原始请求流，由 Controller 限量读取。
+ * [POS]: common-web 的请求预读边界，不能在模型网关字节上限执行前把请求体缓存到内存。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 package com.owndsh.common.web.filter;
 
 import jakarta.servlet.*;
@@ -6,6 +12,7 @@ import com.owndsh.common.core.utils.StringUtils;
 import org.springframework.http.MediaType;
 
 import java.io.IOException;
+import java.util.Set;
 
 /**
  * 可重复读取请求体的过滤器，仅对 JSON 请求包装可重复消费的请求对象。
@@ -13,6 +20,11 @@ import java.io.IOException;
  * @author owndsh
  */
 public class RepeatableFilter implements Filter {
+    private static final Set<String> MODEL_GATEWAY_PATHS = Set.of(
+        "/enterprise/gateway/v1/chat/completions",
+        "/enterprise/gateway/v1/responses",
+        "/enterprise/gateway/v1/messages"
+    );
 
     /**
      * 过滤器初始化入口，当前无额外初始化逻辑。
@@ -38,9 +50,10 @@ public class RepeatableFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
         throws IOException, ServletException {
         ServletRequest requestWrapper = null;
-        if (request instanceof HttpServletRequest
+        if (request instanceof HttpServletRequest httpRequest
+            && !("POST".equals(httpRequest.getMethod()) && MODEL_GATEWAY_PATHS.contains(httpRequest.getServletPath()))
             && StringUtils.startsWithIgnoreCase(request.getContentType(), MediaType.APPLICATION_JSON_VALUE)) {
-            requestWrapper = new RepeatedlyRequestWrapper((HttpServletRequest) request, response);
+            requestWrapper = new RepeatedlyRequestWrapper(httpRequest, response);
         }
         if (null == requestWrapper) {
             chain.doFilter(request, response);

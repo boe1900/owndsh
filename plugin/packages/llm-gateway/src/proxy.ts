@@ -1,17 +1,19 @@
 /**
- * [INPUT]: 依赖 Node HTTP/crypto、EnterprisePlatformService 认证请求与三种官方 wire 路径
- * [OUTPUT]: 对外提供随机端口与随机 bearer 保护、SSE 透明 relay，以及平台状态/Retry-After 到 provider 错误的投影
+ * [INPUT]: 依赖 Node HTTP/stream/crypto、EnterprisePlatformService 认证请求与三种官方 wire 路径
+ * [OUTPUT]: 提供随机端口与 bearer 保护、32 MiB 请求体上限、先回 413 再限时排空上传、透明 SSE relay 与平台错误投影
  * [POS]: llm-gateway 的 Host 私有认证桥，绕开浏览器 carrier；成功请求与响应字节不解析、不改写
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import { finished } from 'node:stream/promises'
 import { EnterprisePlatformError } from '@owndsh/platform-client'
 
 export const ENTERPRISE_PROXY_PREFIX = '/v1'
 const PLATFORM_GATEWAY_PREFIX = '/enterprise/gateway/v1'
-const MAX_REQUEST_BYTES = 10 * 1024 * 1024
+const MAX_REQUEST_BYTES = 32 * 1024 * 1024
+const OVERSIZE_DRAIN_TIMEOUT_MS = 5_000
 const OPERATIONS = new Set(['/chat/completions', '/responses', '/messages'])
 const FORWARDED_HEADERS = [
   'accept',
@@ -49,13 +51,21 @@ function authorized(request: IncomingMessage, authorization: string): boolean {
     && timingSafeEqual(Buffer.from(actual), Buffer.from(authorization))
 }
 
-async function readLimited(request: IncomingMessage): Promise<Buffer> {
+class ModelRequestTooLargeError extends EnterprisePlatformError {
+  constructor() {
+    super('ENT_REQUEST_TOO_LARGE', `模型请求体超过 ${MAX_REQUEST_BYTES / (1024 * 1024)} MiB，请减少图片或开启新会话。`, false, 413)
+  }
+}
+
+async function readLimited(request: IncomingMessage): Promise<Buffer<ArrayBuffer>> {
   const chunks: Buffer[] = []
   let total = 0
-  for await (const chunk of request) {
+  if (Number(request.headers['content-length']) > MAX_REQUEST_BYTES) throw new ModelRequestTooLargeError()
+  // 超限时保留 HTTP 连接，交给响应端写完 413 再关闭；默认迭代器会提前销毁 socket。
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
     total += bytes.byteLength
-    if (total > MAX_REQUEST_BYTES) throw new RangeError('enterprise model request is too large')
+    if (total > MAX_REQUEST_BYTES) throw new ModelRequestTooLargeError()
     chunks.push(bytes)
   }
   return Buffer.concat(chunks)
@@ -80,14 +90,28 @@ function writeJson(
   value: unknown,
   requestId?: string,
   retryAfter?: string,
+  drainRejectedUpload = false,
 ): void {
+  const body = JSON.stringify(value)
   response.writeHead(status, {
     'cache-control': 'no-store',
     'content-type': 'application/json; charset=utf-8',
+    'content-length': Buffer.byteLength(body),
     ...(requestId === undefined ? {} : { 'x-request-id': requestId }),
     ...(retryAfter === undefined ? {} : { 'retry-after': retryAfter }),
+    ...(drainRejectedUpload ? { 'connection': 'close' } : {}),
   })
-  response.end(JSON.stringify(value))
+  const request = response.req
+  if (!drainRejectedUpload || request.readableEnded) {
+    response.end(body)
+    return
+  }
+  // 客户端按 Content-Length 读完 413，连接留到上传排空或超时再关闭。
+  response.write(body)
+  request.resume()
+  void finished(request, { cleanup: true, signal: AbortSignal.timeout(OVERSIZE_DRAIN_TIMEOUT_MS) })
+    .catch(() => undefined)
+    .then(() => response.end())
 }
 
 function writePlatformError(response: ServerResponse, error: unknown): void {
@@ -99,7 +123,7 @@ function writePlatformError(response: ServerResponse, error: unknown): void {
         ...error.httpStatus === 429 && !error.retryable ? { type: 'quota_exceeded' } : {},
         ...(error.requestId === undefined ? {} : { request_id: error.requestId }),
       },
-    }, error.requestId, error.retryAfter)
+    }, error.requestId, error.retryAfter, error instanceof ModelRequestTooLargeError)
     return
   }
   writeJson(response, 503, {
@@ -171,13 +195,16 @@ async function handleRequest(
     const upstream = await options.platform.request(`${PLATFORM_GATEWAY_PREFIX}${operation}`, {
       method: 'POST',
       headers: headersOf(request, options),
-      body: new Uint8Array(body),
+      body,
       signal: abort.signal,
     })
     await relay(upstream, response)
   } catch (error) {
-    if (!response.headersSent) writePlatformError(response, error)
-    else response.destroy(error instanceof Error ? error : undefined)
+    if (!response.headersSent) {
+      writePlatformError(response, error)
+    } else {
+      response.destroy(error instanceof Error ? error : undefined)
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 ModelGatewayController、统一异常边界、真实 parser、可信设备 context 与派生 JSON Schema。
- * [OUTPUT]: 验证三种原生 gateway SSE operation、透明请求 schema、UUID/体积与首字节前稳定错误映射。
+ * [OUTPUT]: 验证三种原生 gateway SSE operation、透明请求 schema、认证失败不读体、UUID/体积与首字节前稳定错误映射。
  * [POS]: 模型网关 Server/OpenAPI 同步门禁，生命周期服务使用 mock 以隔离 HTTP commit 边界。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -10,6 +10,7 @@ import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import com.owndsh.enterprise.auth.application.AuthFlowException;
 import com.owndsh.enterprise.auth.application.PlatformSession;
 import com.owndsh.enterprise.auth.domain.PlatformClient;
 import com.owndsh.enterprise.common.api.EnterpriseExceptionHandler;
@@ -33,11 +34,16 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -57,6 +63,7 @@ class T10GatewayApiContractTest {
 
     private ModelGatewayService gateway;
     private ModelGatewayService.GatewayStream stream;
+    private DeviceRequestContextResolver contexts;
     private MockMvc mvc;
 
     @BeforeEach
@@ -69,22 +76,43 @@ class T10GatewayApiContractTest {
             return null;
         }).when(stream).writeTo(any());
         when(gateway.open(any(), any(), any(), any(), any())).thenReturn(stream);
-        DeviceRequestContextResolver contexts = request -> new DeviceCallContext(
+        contexts = mock(DeviceRequestContextResolver.class);
+        when(contexts.resolve(any())).thenAnswer(invocation -> new DeviceCallContext(
             "000000", new PlatformSession(
                 101, PlatformClient.DSH_DESKTOP, "harness", "123e4567-e89b-42d3-a456-426614174010"
             ),
-            com.owndsh.enterprise.common.api.EnterpriseRequestIds.current(request),
+            com.owndsh.enterprise.common.api.EnterpriseRequestIds.current(invocation.getArgument(0)),
             "127.0.0.1", new byte[32]
-        );
-        EnterpriseGatewayProperties properties = new EnterpriseGatewayProperties();
+        ));
+        var properties = new EnterpriseGatewayProperties();
         properties.setMaxRequestBytes(256);
+        mvc = gatewayMvc(properties);
+    }
+
+    private MockMvc gatewayMvc(EnterpriseGatewayProperties properties) {
         ModelGatewayController controller = new ModelGatewayController(
             contexts, new GatewayChatRequestParser(JsonMapper.builder().build()), gateway, properties
         );
-        mvc = standaloneSetup(controller)
+        return standaloneSetup(controller)
             .setControllerAdvice(new EnterpriseExceptionHandler())
             .addFilters(new EnterpriseRequestIdFilter())
             .build();
+    }
+
+    @Test
+    void rejectsUnauthenticatedRequestWithoutReadingTheBody() throws Exception {
+        doThrow(new AuthFlowException("ENT_AUTH_REQUIRED")).when(contexts).resolve(any());
+        MvcResult result = mvc.perform(post("/enterprise/gateway/v1/chat/completions")
+                .header("Idempotency-Key", IDEMPOTENCY)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(validRequest())
+                .with(request -> spy(request)))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error.code").value("ENT_AUTH_REQUIRED"))
+            .andReturn();
+
+        verify(result.getRequest(), never()).getInputStream();
+        verifyNoInteractions(gateway);
     }
 
     @Test
@@ -117,6 +145,28 @@ class T10GatewayApiContractTest {
         );
         assertSchema(Files.readString(CONTRACT_ROOT.resolve("fixtures/gateway-request-success.json")),
             "NativeGatewayRequest");
+    }
+
+    @Test
+    void acceptsMultimodalBodyAboveTheFormerTenMiBLimit() throws Exception {
+        var json = JsonMapper.builder().build();
+        var body = json.createObjectNode().put("model", "managed").put("stream", true);
+        var content = body.putArray("messages").addObject().put("role", "user").putArray("content");
+        String image = "data:image/png;base64," + "A".repeat(1024 * 1024);
+        for (int i = 0; i < 12; i++) {
+            content.addObject().put("type", "image_url").putObject("image_url").put("url", image);
+        }
+        byte[] bytes = json.writeValueAsBytes(body);
+        MockMvc defaultGateway = gatewayMvc(new EnterpriseGatewayProperties());
+        MvcResult pending = defaultGateway.perform(post("/enterprise/gateway/v1/chat/completions")
+                .header("Idempotency-Key", IDEMPOTENCY)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(bytes))
+            .andExpect(request().asyncStarted())
+            .andReturn();
+        defaultGateway.perform(asyncDispatch(pending)).andExpect(status().isOk());
+        verify(gateway).open(any(), argThat(request -> request.visibleUtf8Bytes() == bytes.length),
+            eq(ProviderApiProtocol.OPENAI_COMPLETIONS), any(), any());
     }
 
     @Test

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖官方 ToolRuntime 注册表/guard、SystemPrompt assembly、TS/Python SDK renderer、Pi vendored 检索纯逻辑与 runtime 的有效授权租约。
- * [OUTPUT]: 提供 mountMcpTools 与 MCP 连接代次，按工具曝光档维护发现目录、下一轮选择状态、本步声明快照和执行守卫，区分实时失效与本步未声明，并支持掉线时暂时撤下呈现。
+ * [OUTPUT]: 提供 mountMcpTools 与 MCP 连接代次，按工具曝光档维护发现目录、单次检索上限、下一轮选择状态、本步声明快照和执行守卫，区分实时失效与本步未声明，并支持掉线时暂时撤下呈现。
  * [POS]: bundle 的 MCP 呈现与执行边界；委托官方 registry/executor 和本步 toolSet，按 Agent assembly/programFormat 投影，只管理 OwnDsh 保留的 namespaces。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -50,6 +50,7 @@ type Entry = {
 }
 
 const LIMITS = { definition: 16 * 1024, catalog: 512, catalogBytes: 1024 * 1024, result: 8 * 1024 }
+const MAX_SEARCH_RESULTS = 8
 const bytes = (value: unknown): number => Buffer.byteLength(typeof value === 'string' ? value : JSON.stringify(value), 'utf8')
 const prefix = (serverName: string): string => `mcp__${serverName}__`
 const compare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0
@@ -203,14 +204,14 @@ export function mountMcpTools(ctx: Context, access: { fresh(): boolean; refresh(
   if (ctx.tools.get('tool_search') !== undefined) throw new Error('MCP_NAMESPACE_CONFLICT')
   const search = ctx.tools.register(defineTool({
     name: 'tool_search',
-    description: 'Search deferred MCP capabilities with BM25. Matching tools become available on the next inference. Search only tools needed for the task; return from run_code after searching.',
+    description: 'Find callable MCP tools, including from servers with no listed resources. Matching tools become available on the next inference. Search only for tools needed for the task. Return from run_code after searching.',
     parameters: {
       query: { type: 'string', required: true, description: 'English search query for deferred tools.' },
-      limit: { type: 'integer', description: 'Maximum number of tools to return. Defaults to 8.' },
+      limit: { type: 'integer', description: `Positive result count. Defaults to ${MAX_SEARCH_RESULTS} and is capped at ${MAX_SEARCH_RESULTS}.` },
     },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
-    async execute({ query, limit = 8 }, exec) {
-      if (typeof query !== 'string' || query.trim() === '' || !Number.isInteger(limit) || limit <= 0 || limit > 8) {
+    async execute({ query, limit = MAX_SEARCH_RESULTS }, exec) {
+      if (typeof query !== 'string' || query.trim() === '' || !Number.isInteger(limit) || limit <= 0) {
         throw new Error('MCP_SEARCH_INVALID')
       }
       if (exec.agent === undefined) return { loaded: [], matches: [], reason: 'AUTH_REQUIRED' }
@@ -233,7 +234,7 @@ export function mountMcpTools(ctx: Context, access: { fresh(): boolean; refresh(
         name: item.connection.displayName,
         description: item.connection.description,
       }))
-      const ranked = new Bm25Ranker().rank(query, documents, limit)
+      const ranked = new Bm25Ranker().rank(query, documents, Math.min(limit, MAX_SEARCH_RESULTS))
       const next = new Map(current)
       const matches: Array<{ name: string; description: string }> = []
       for (const match of ranked) {

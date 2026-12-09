@@ -263,7 +263,8 @@ exposure 不是安全策略。企业若将来需要禁止某些高风险工具�
 本方案契约：
 
 - schema：{ query: string, limit?: number }；
-- 默认上限：8；
+- limit 接受正整数，默认返回最多 8 个结果，超出 8 的请求按 8 执行；
+- `tool_search` 发现可调用工具；官方 `list_mcp_resources` 读取指定 MCP 服务的资源目录，资源为空时仍可搜索该服务的工具；
 - 候选来自当前 Agent 可用通道中的 codemode 和 deferred；
 - 已在当前通道提供完整调用说明的工具不重复推荐，单纯“可调用”不等于“已提供说明”；
 - direct、hidden 及 DSH 策略不可用的工具不进入候选；

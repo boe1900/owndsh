@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 owndsh-server 经 Maven 过滤后的 application.yml、Spring YAML loader、真实 Servlet 过滤器与 Logback 配置运行时。
- * [OUTPUT]: 验证模型网关原生 JSON 不被 HTML 清洗，以及 Flyway/JDBC、graceful drain、请求上限、CORS、环境入口、插件签名、JWT 与 stdout 默认值。
+ * [OUTPUT]: 验证模型网关原生 JSON 不被清洗或预读、32 MiB 默认生效，以及 Flyway/JDBC、graceful drain、CORS、环境入口、JWT 与 stdout 默认值。
  * [POS]: owndsh-server 的 T20 部署默认值回归，防止配置退化绕过业务层边界。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -16,9 +16,10 @@ import ch.qos.logback.core.status.Status;
 import com.owndsh.common.web.config.FilterConfig;
 import com.owndsh.common.web.config.properties.CorsProperties;
 import com.owndsh.common.web.config.properties.XssProperties;
-import com.owndsh.common.web.filter.RepeatableFilter;
+import com.owndsh.common.web.filter.RepeatedlyRequestWrapper;
 import com.owndsh.common.web.filter.XssFilter;
 import com.owndsh.common.web.filter.XssHttpServletRequestWrapper;
+import com.owndsh.enterprise.model.gateway.EnterpriseGatewayProperties;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -40,6 +41,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 @Tag("dev")
 class EnterpriseSafetyDefaultsTest {
@@ -61,13 +65,15 @@ class EnterpriseSafetyDefaultsTest {
         var filter = configuredXssFilter();
         for (String operation : List.of("chat/completions", "responses", "messages")) {
             String path = "/enterprise/gateway/v1/" + operation;
-            var request = new MockHttpServletRequest("POST", path);
+            var request = spy(new MockHttpServletRequest("POST", path));
             request.setServletPath(path);
             request.setContentType("application/json");
             request.setContent(original);
             filter.doFilter(request, new MockHttpServletResponse(), (filtered, response) ->
-                new RepeatableFilter().doFilter(filtered, response, (cached, ignored) -> {
-                    byte[] actual = cached.getInputStream().readAllBytes();
+                new FilterConfig().repeatableFilter().doFilter(filtered, response, (uncached, ignored) -> {
+                    assertThat(uncached).isSameAs(request);
+                    verify(request, never()).getInputStream();
+                    byte[] actual = uncached.getInputStream().readAllBytes();
                     assertThat(actual).as("%s 原生字节必须保持完整", path).isEqualTo(original);
                     assertThat(json.readTree(actual)).isEqualTo(body);
                 }));
@@ -88,6 +94,20 @@ class EnterpriseSafetyDefaultsTest {
         });
     }
 
+    @Test
+    void keepsOrdinaryJsonRepeatable() throws Exception {
+        var request = new MockHttpServletRequest("POST", "/system/user");
+        request.setServletPath("/system/user");
+        request.setContentType("application/json");
+        byte[] body = "{\"name\":\"user\"}".getBytes(StandardCharsets.UTF_8);
+        request.setContent(body);
+        new FilterConfig().repeatableFilter().doFilter(request, new MockHttpServletResponse(), (cached, ignored) -> {
+            assertThat(cached).isInstanceOf(RepeatedlyRequestWrapper.class);
+            assertThat(cached.getInputStream().readAllBytes()).isEqualTo(body);
+            assertThat(cached.getInputStream().readAllBytes()).isEqualTo(body);
+        });
+    }
+
     private XssFilter configuredXssFilter() throws Exception {
         var properties = new MutablePropertySources();
         sources.forEach(properties::addLast);
@@ -105,6 +125,9 @@ class EnterpriseSafetyDefaultsTest {
         assertThat(property("server.jetty.max-http-form-post-size")).isEqualTo("1MB");
         assertThat(property("spring.servlet.multipart.max-file-size")).isEqualTo("50MB");
         assertThat(property("spring.servlet.multipart.max-request-size")).isEqualTo("52MB");
+        assertThat(new EnterpriseGatewayProperties().getMaxRequestBytes()).isEqualTo(32 * 1024 * 1024);
+        assertThat(property("enterprise.gateway.max-request-bytes"))
+            .isEqualTo("${ENT_MODEL_REQUEST_MAX_BYTES:33554432}");
         assertThat(property("enterprise.http.max-json-request-bytes"))
             .isEqualTo("${ENT_JSON_REQUEST_MAX_BYTES:2097152}");
         assertThat(property("enterprise.session.max-batch-bytes"))

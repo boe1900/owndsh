@@ -22,7 +22,7 @@ T20 已完成，且没有进入 T21。平台现在以默认拒绝跨域、强制
 ## 核心实现
 
 - `application.yml` 开启 `server.shutdown=graceful` 和 30 秒 shutdown phase，将 Jetty form 限制为 1 MiB，multipart 单文件/总请求限制为 50/52 MiB，Session batch 修正为 1 MiB。
-- `EnterpriseJsonBodyLimitFilter` 只预读普通 enterprise JSON，精确上限内用 cached request 交给 MVC，超限返回带 requestId 的 `ENT_REQUEST_TOO_LARGE` / 413。模型网关继续手动流式限制 10 MiB，multipart 由 Servlet 和 artifact store 双层限制。
+- `EnterpriseJsonBodyLimitFilter` 只预读普通 enterprise JSON，精确上限内用 cached request 交给 MVC，超限返回带 requestId 的 `ENT_REQUEST_TOO_LARGE` / 413。模型网关继续手动流式限量读取（T20 为 10 MiB，现行默认 32 MiB），multipart 由 Servlet 和 artifact store 双层限制。
 - CORS 默认 `allowCredentials=false` 且 origin 列表为空。无 `Origin` 的同源请求正常通过，跨域请求默认 403，只有显式精确 origin 才会产生 CORS 许可头。
 - `SA_TOKEN_JWT_SECRET_KEY` 无仓库 fallback，缺失时 Spring placeholder 解析失败，不能再用上游已知样例密钥签发平台 Token。
 - `EnterpriseExceptionHandler` 和 `SaTokenExceptionHandler` 不记录异常 message/stack 或 raw Token；对外响应继续使用稳定安全文案。

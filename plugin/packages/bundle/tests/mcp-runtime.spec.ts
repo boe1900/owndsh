@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖真实 Cordis/tools/systemPrompt 与受控 PTC binding。
- * [OUTPUT]: 验证 Pi 风格曝光、英文 tool_search、Agent 隔离、下一轮 assembly，以及未声明与实时失效的拒执行分类。
+ * [OUTPUT]: 验证 Pi 风格曝光、英文 tool_search 的返回上限、Agent 隔离、下一轮 assembly，以及未声明与实时失效的拒执行分类。
  * [POS]: bundle MCP 工具表面回归；OAuth/transport 由官方 client 与独立 OAuth 测试覆盖。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -129,6 +129,25 @@ describe('MCP exposure and discovery', () => {
     expect(hot.tools.map(value => value.name)).toContain('mcp__docs__read_report')
     expect((await call(ctx, 'mcp__docs__read_report')).isError).toBe(false)
     expect(execute).toHaveBeenCalledTimes(1)
+  })
+
+  it('caps an oversized search limit without failing discovery', async () => {
+    const ctx = await host()
+    const surface = mountMcpTools(ctx, { fresh: () => true, refresh: async () => {} })
+    disposals.push(() => surface.dispose())
+    const connection = surface.begin('docs', 'Docs')
+    for (let index = 0; index < 10; index++) {
+      surface.register(tool(`mcp__docs__read_${index}`, 'Read a financial report'))
+    }
+    surface.ready(connection)
+    await assemble(ctx)
+
+    const invalid = await call(ctx, 'tool_search', { query: 'financial report', limit: 0 })
+    expect(invalid).toMatchObject({ isError: true, content: [{ type: 'text', text: expect.stringContaining('MCP_SEARCH_INVALID') }] })
+    const result = await call(ctx, 'tool_search', { query: 'financial report', limit: 10 })
+    expect(result.isError).toBe(false)
+    expect(result.value).toHaveProperty('loaded.length', 8)
+    expect((await assemble(ctx)).tools.filter(value => value.name.startsWith('mcp__docs__'))).toHaveLength(8)
   })
 
   it('keeps a same-schema replacement during refresh classified as a generation change', async () => {
