@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 tenant 边界、ModelProvider 聚合与 expected revision。
- * [OUTPUT]: 对外提供 provider keyset/find/insert/update/status CAS 持久化端口。
- * [POS]: model/persistence 的 provider DIP 边界，application 不依赖 JDBC 细节。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.model.domain.ModelProvider;

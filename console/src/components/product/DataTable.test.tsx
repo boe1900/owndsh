@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Testing Library、Vitest 与 ProductDataTable 的 TanStack Table v9 + coss UI 行为。
- * [OUTPUT]: 验证业务默认筛选、搜索、精确筛选、行选择、列显隐和分页共享语义。
- * [POS]: components/product 的最小行为门禁，防止资源页面各自重复或破坏表格状态机。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {

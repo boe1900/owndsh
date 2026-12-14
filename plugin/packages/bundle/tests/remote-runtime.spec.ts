@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 RemoteRuntime 的平台状态订阅与 HostBridge 生命周期。
- * [OUTPUT]: 验证登录、刷新、退出、设备撤销和销毁都同步到 Remote presence。
- * [POS]: bundle/remote 的生命周期回归，避免远控开关停在过期状态。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it, vi } from 'vitest'
 import { RemoteRuntime } from '../src/remote/remote-runtime.js'
 import type { HostBridge } from '../src/remote/host-bridge.js'

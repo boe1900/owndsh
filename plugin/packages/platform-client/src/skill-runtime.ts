@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 DSH_HOME 下 OwnDsh 专用 skill 根目录、WorkBuddy frontmatter 和一个 provider 失效回调
- * [OUTPUT]: 提供全局 skill 的脱敏读取、按需制品校验/可回滚安装更新、启用/禁用、卸载及固定目录解析
- * [POS]: platform-client 的本地 skill 真相层；只接收平台已鉴权的制品字节，不直连 Server/GitLab，不扫描其他 Agent 目录，不把路径交给 Client
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createHash, randomUUID } from 'node:crypto'
 import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'

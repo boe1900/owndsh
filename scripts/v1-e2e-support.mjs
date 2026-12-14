@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node HTTP/Crypto/Child Process 标准库、真实 OwnDsh HTTP(S) 入口与运行中的 Compose 服务。
- * [OUTPUT]: 提供 V1 E2E 的真实验证码提交（从隔离 Redis 读取答案）、PKCE 登录、Cookie/Bearer 请求、断言记录和 PostgreSQL/Redis 查询原语。
- * [POS]: scripts 的 E2E 传输支撑层，只封装协议机械细节，不包含产品场景或测试数据决策。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';

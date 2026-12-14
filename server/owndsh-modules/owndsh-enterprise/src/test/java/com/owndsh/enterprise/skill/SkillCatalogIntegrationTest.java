@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL 17/Flyway 最新迁移、活动用户 fixture 与 skill JDBC/application 服务。
- * [OUTPUT]: 验证发布第二个 release 时 current 指针换位不触发 uq_ent_skill_current_release 唯一冲突，及撤销/恢复的指针语义。
- * [POS]: V50 current 指针换位的回归门禁；旧实现单条 UPDATE 同时晋升/降级，依赖堆扫描顺序间歇性撞索引，只有真实数据库能复现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.audit.JdbcAuditSink;

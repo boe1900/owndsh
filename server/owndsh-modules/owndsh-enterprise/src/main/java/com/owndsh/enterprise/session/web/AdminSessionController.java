@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SessionService、管理员可信上下文、认证 cursor 与三个冻结 `ent:session:*` 权限。
- * [OUTPUT]: 提供 metadata list、独立授权且审计的 content page 和 tombstone delete。
- * [POS]: session/web 的管理边界；列表永不解密正文，content 权限不能由 metadata read 隐式获得。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

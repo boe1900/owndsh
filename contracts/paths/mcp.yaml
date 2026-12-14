@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 mcp.yaml schemas 与根协议 cursor/limit/revision/idempotency/error 组件
-# [OUTPUT]: 提供 MCP 配置、授权 CRUD/CAS 及 runtime assignment/catalog Path Item
-# [POS]: contracts/paths 的 MCP 纵向分片；不实现 MCP tools/call 代理
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 McpServerCollection:
   get:
     operationId: listMcpServers

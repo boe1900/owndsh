@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 UserGovernanceAuditListener、脱敏 system 事件、真实 PostgreSQL 与 Spring 事务事件总线
- * [OUTPUT]: 验证角色/状态投影、严格 BEFORE_COMMIT、审计共同提交及失败共同回滚
- * [POS]: system 到 enterprise audit 事件接缝门禁，证明管理事实与只追加账本的原子性
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import com.owndsh.enterprise.auth.web.EnterpriseRequestContext;

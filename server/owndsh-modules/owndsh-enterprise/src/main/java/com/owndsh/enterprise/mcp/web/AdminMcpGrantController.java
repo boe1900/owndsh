@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 McpService、可信管理员上下文与 tenant 绑定的 cursor。
- * [OUTPUT]: 提供授权分页、原子批量创建和 If-Match 启停/删除；响应 ID 保持字符串精度。
- * [POS]: mcp/web 的授权管理入口，读配置与授予访问使用独立权限。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

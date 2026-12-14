@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖已授权设备名称、entry 的明确连接状态与当前 document 断开动作。
- * [OUTPUT]: 提供固定设备身份、连接状态、主动断开按钮与新标签管控台链接。
- * [POS]: workspace 的轻量 document 外壳，作为原生 #root 的兄弟分配高度，不修改原生品牌按钮。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 export type WorkspaceStatus = 'connecting' | 'connected' | 'disconnected';
 
 const statusLabels = { connecting: '正在连接', connected: '已连接', disconnected: '连接已断开' } satisfies Record<WorkspaceStatus, string>;

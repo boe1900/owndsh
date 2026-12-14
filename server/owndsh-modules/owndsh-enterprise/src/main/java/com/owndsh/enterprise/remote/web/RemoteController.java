@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖管理员 Cookie 会话、Remote 控制面请求 DTO、cursor 和 If-Match。
- * [OUTPUT]: 提供设备诊断与本人的票据签发，管理撤租比较 epoch 并立即关闭准确本地 Link。
- * [POS]: remote/web 的管理 HTTP 入口；授权与状态编排委托 RemoteControlService。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 DeviceService、可信 admin DeviceCallContext、认证 cursor 与 ent:device 权限码。
- * [OUTPUT]: 提供 /enterprise/admin/v1/devices 的 cursor list/get/revoke API。
- * [POS]: device/web 的管理入口，client 隔离与 RBAC 同时生效，revoke 使用 If-Match revision。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

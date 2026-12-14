@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ProviderService、可信 enterprise-admin 上下文、认证 cursor 与 ent:model 权限码。
- * [OUTPUT]: 提供 /enterprise/admin/v1/providers 的 list/get/create/update/test/enable/disable。
- * [POS]: model/web 的 provider 管理入口，只序列化 ProviderView 和脱敏 probe result。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

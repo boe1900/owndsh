@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ConsoleBootstrapController、可信测试上下文与 Host 查询端口 mock。
- * [OUTPUT]: 验证产品 bootstrap 只返回启用的固定角色和 ent:* 产品权限，并稳定投影当前账号与部署信息。
- * [POS]: auth 测试的 P2-03 最小 Server 门禁，防止菜单或任意自定义角色进入控制台协议。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.application.MemberDirectoryQueryService;

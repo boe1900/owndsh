@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JDBC/Jackson/事务、revision 与企业 ID supplier。
- * [OUTPUT]: 装配 MCP store/service beans。
- * [POS]: mcp 纵向模块 Spring composition root。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp;
 
 import com.owndsh.enterprise.audit.AuditSink;

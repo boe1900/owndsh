@@ -1,7 +1,3 @@
-# [INPUT]: 依赖 enterprise-openapi.yaml 的 RequestId、Revision 与 CursorPage 公共协议
-# [OUTPUT]: 提供身份源、LDAP 目录发现/导入、JIT/LINK_ONLY、扁平用户组、外部组映射和删除确认 schemas
-# [POS]: OpenAPI 逻辑真源的身份治理 schema 分片，保持认证、provisioning 与授权语义分离
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 IdentitySourceId:
   type: string
   pattern: '^[1-9][0-9]{0,18}$'

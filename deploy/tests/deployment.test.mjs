@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 deploy Compose/Nginx/脚本、单一 application.yml、Docker Compose v2 与测试环境变量。
- * [OUTPUT]: 验证内部数据服务加 HTTP Console/Server 拓扑、原生平台静态构建与目标平台运行镜像、发行 Harness 版本交叉校验、无外部 SQL 挂载与应用日志卷、GHCR/ACR 双仓库镜像和 GitHub 插件制品发布、默认免签名密钥与可选 key 归档、环境参数（含模型请求体上限）、幂等 bootstrap、API/SPA 路由与运维边界。
- * [POS]: T21/P2-08 部署与本地人工验收静态门禁，先于昂贵镜像构建发现配置漂移。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖员工本人设备目录、逐页 RemoteDshLink 和平台账号生命周期。
- * [OUTPUT]: 提供固定设备的远端 view 登记、代次隔离、手动重连及有界回收。
- * [POS]: remote 页面与加密连接的唯一所有者；刷新产生新 view，旧请求不会改绑新连接。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createHash, randomUUID } from 'node:crypto'
 import type { EnterprisePlatformService } from '@owndsh/platform-client'
 import type { RemoteWorkspaceRuntime, RemoteDshLink } from './workspace-runtime.js'

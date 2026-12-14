@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 gateway.yaml 原生请求、根协议 Idempotency-Key/requestId 与统一错误响应
-# [OUTPUT]: 提供 Harness 官方 adapter 使用的 Completions、Responses 与 Anthropic Messages 三个 SSE 入口
-# [POS]: contracts/paths 的透明模型网关分片，成功保留上游原生 SSE，首字节前失败保持 Enterprise JSON
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 ChatCompletions:
   post:
     operationId: streamEnterpriseChatCompletions

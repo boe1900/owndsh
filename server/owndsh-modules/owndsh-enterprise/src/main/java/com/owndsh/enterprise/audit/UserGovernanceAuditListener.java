@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Host UserGovernanceChangedEvent、可信 enterprise-admin 请求上下文、AuditSink 与 ID generator
- * [OUTPUT]: 在原用户事务 BEFORE_COMMIT 阶段追加 ROLE_ASSIGNED/USER_STATUS_CHANGED 审计
- * [POS]: enterprise 对基础 system 事件的 adapter，保持模块依赖单向且审计失败会回滚业务写入
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 使用官方 Gateway 的进程内 wireStream，同一 API Peer 和加密 carrier 的大小及分流契约。
- * [OUTPUT]: 提供有界原生 mux、终端 uplink 与按 link 绑定的一次性大消息字节流。
- * [POS]: bundle/remote 的 Host 订阅边界；HTTP 鉴权和 Peer 释放由 dsh-carrier 持有。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { randomUUID } from 'node:crypto'
 import type { TypertGatewayWireStream } from '@deepseek-ai/dsh-api-gateway'
 import {

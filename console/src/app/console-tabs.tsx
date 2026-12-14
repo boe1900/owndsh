@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 coss UI SidebarTrigger/Menu/Popover/Dialog/Button/InputGroup/Separator 与 ThemeToggle、product-routes 元数据。
- * [OUTPUT]: 提供白底极简底线风格的顶部控制台标签栏 ConsoleTabBar：支持固定标签置前、悬停显现关闭、右键菜单（固定/关闭其他/关闭右侧）、+ 模块菜单、已打开标签总览、⌘K 快速跳转与主题切换。
- * [POS]: app 的顶栏标签工作台呈现层，由 ConsoleShell 注入路由与标签状态。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { ChevronDown, Pin, Plus, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ThemeToggle } from '@/auth/auth-layout';

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖模型集编辑器导出的受管模型筛选函数与 Vitest。
- * [OUTPUT]: 锁定模型集维护按关键词匹配名称、别名、模型 ID、供应商，并保持供应商到连接的两层分组。
- * [POS]: features/models 的模型集筛选逻辑门禁，不渲染具体工作台。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it } from 'vitest';
 import type { ManagedModel } from '@/api/generated/types.gen';
 import { filterModelSetModels, groupModelSetMembers } from './model-set-management';

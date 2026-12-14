@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 pi-ai openai-completions 的 thinkingFormat 与 supportsReasoningEffort 覆盖。
- * [OUTPUT]: 对外提供严格兼容配置及无 null 的 JSON 投影。
- * [POS]: model/domain 的 completions 推理方言事实，省略时由网关按 provider/baseUrl 执行 pi-ai 同源探测。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import tools.jackson.databind.JsonNode;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 组合不可变 UsageLedger 与当前 Host 用户/部门、受管模型的只读显示语义。
- * [OUTPUT]: 对外提供管理端用量列表所需的 prompt-free 语义投影。
- * [POS]: quota/domain 的查询模型，不参与预留或结算，名称变化不改写历史计费事实。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.domain;
 
 import java.util.Objects;

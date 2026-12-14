@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node fetch、认证代理、可控平台 port 和锁定官方客户端的三种协议实现
- * [OUTPUT]: 验证认证、32 MiB 请求边界、上传未完成时可读的完整 413、SSE relay、Retry-After 及官方客户端流内失败
- * [POS]: llm-gateway 的认证代理回归，锁住 Desktop/Web 共用且不经浏览器 carrier 的模型长流
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createRequire, findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'

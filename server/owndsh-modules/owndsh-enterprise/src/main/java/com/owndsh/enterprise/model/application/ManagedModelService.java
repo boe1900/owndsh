@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、ManagedModelStore、ProviderConnectionStore、bootstrap revision、AuditSink 与 ID generator。
- * [OUTPUT]: 对外提供模型 CRUD/排序/启停与 CAS；新增模型自动生成稳定 alias。
- * [POS]: model/application 的受管模型用例编排，连接决定真实路由。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.audit.*;import com.owndsh.enterprise.model.domain.*;import com.owndsh.enterprise.model.persistence.*;import com.owndsh.enterprise.revision.*;import org.springframework.dao.DataIntegrityViolationException;import org.springframework.transaction.support.TransactionOperations;import java.time.*;import java.util.*;import java.util.function.LongSupplier;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖秘密所属 tenant、表、记录、字段与 key version 的稳定标识。
- * [OUTPUT]: 对外提供不可歧义的 AES-GCM AAD 编码。
- * [POS]: crypto 模块的数据绑定契约，阻止密文跨 tenant、表、记录或字段搬用。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.crypto;
 
 import java.nio.charset.StandardCharsets;

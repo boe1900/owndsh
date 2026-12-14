@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 DSH 版本兼容范围。
- * [OUTPUT]: 提供版本级 engines.dsh 值。
- * [POS]: plugin/domain 的运行时兼容性事实，缺省表示兼容任意 DSH。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.domain;
 
 import com.fasterxml.jackson.annotation.JsonInclude;

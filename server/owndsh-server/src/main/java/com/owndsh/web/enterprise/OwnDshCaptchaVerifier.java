@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Host CaptchaProperties、Redisson 默认 codec 原子 GETDEL、全局 captcha key 与 SysLoginService 失败记录。
- * [OUTPUT]: 对外提供 CaptchaVerifier Bean，以生成端相同 codec 消费验证码并记录不区分凭据细节的失败。
- * [POS]: owndsh-server composition adapter，使 owndsh-enterprise 的 LOCAL 登录不反向依赖 Host 静态 Redis 工具。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.web.enterprise;
 
 import lombok.RequiredArgsConstructor;

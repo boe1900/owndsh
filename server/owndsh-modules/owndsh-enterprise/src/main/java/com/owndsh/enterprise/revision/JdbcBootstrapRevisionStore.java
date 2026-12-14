@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 和 V5 seed 的 BOOTSTRAP revision 行。
- * [OUTPUT]: 对外提供 PostgreSQL 原子 increment 与 WHERE revision=? CAS 实现。
- * [POS]: revision 存储端口的 JDBC adapter，冲突稳定映射 RevisionConflictException。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.revision;
 
 import org.springframework.jdbc.core.JdbcOperations;

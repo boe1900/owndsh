@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收供应商显示名称与可选描述。
- * [OUTPUT]: 对外提供只含元信息的 provider 写 command。
- * [POS]: model/application 的供应商元信息校验边界；连接 endpoint 和 secret 由 ProviderConnectionSpec 负责。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import java.util.Objects;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖身份绑定的 MCP credentials、官方 MCP SDK v2 OAuth provider 与受控浏览器交接。
- * [OUTPUT]: 验证官方 StoredOAuth* 持久化、discovery/issuer/iss 绑定、失效与取消生命周期。
- * [POS]: bundle 的凭据适配回归；不复制 discovery、PKCE、token exchange 或 refresh 的协议测试。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import type { CredentialKey, CredentialProvider, CredentialRecord } from '@deepseek-ai/dsh-credentials'
 import { auth, type StoredOAuthClientInformation, type StoredOAuthTokens } from '@modelcontextprotocol/client'
 import { createServer } from 'node:http'

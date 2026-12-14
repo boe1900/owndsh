@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收管理端登记的 DSH market format 1 插件级展示资料。
- * [OUTPUT]: 提供经过边界校验的标题、作者、仓库、分类、标签和排序值。
- * [POS]: plugin/domain 的包级市场元数据；版本只保存安装来源与运行时兼容性。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.domain;
 
 import java.net.URI;

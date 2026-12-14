@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 汇集一次 bootstrap 配置变更的 CAS 期望值与脱敏审计上下文。
- * [OUTPUT]: 对外提供不可变、经过边界校验的 BootstrapRevisionChange command。
- * [POS]: Controller/领域写服务到 revision 事务编排的输入 DTO，不包含配置正文或秘密。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.revision;
 
 import com.owndsh.enterprise.audit.AuditActorType;

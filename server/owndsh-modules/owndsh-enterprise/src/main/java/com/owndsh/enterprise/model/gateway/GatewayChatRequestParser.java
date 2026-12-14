@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Jackson 与入口已裁决的 ProviderApiProtocol，接收限量原生 JSON bytes。
- * [OUTPUT]: 对外提供校验受管 model、stream 和互斥协议输出上限的 GatewayChatRequest；JSON 解析失败记录协议、长度、字节偏移与异常堆栈。
- * [POS]: model/gateway 的最小信任边界；协议字段合法性归 DeepSeek Harness 官方 adapter 与上游。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import lombok.extern.slf4j.Slf4j;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EffectiveModelResolver、ModelGrantStore mock 与已合并的全员/成员授权候选。
- * [OUTPUT]: 验证排序首项默认、重复模型去重及空候选安全返回。
- * [POS]: 模型访问策略的纯单元回归，隔离 JDBC 与 bootstrap 编排。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model;
 
 import com.owndsh.enterprise.model.application.EffectiveModelResolver;

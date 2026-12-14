@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合模型/模型集资源、全员/用户组/成员主体集合、状态、revision 与时间。
- * [OUTPUT]: 对外提供带创建/更新时间与主体集合的 ModelGrant 领域记录及 ModelGrantSubject 条目复用。
- * [POS]: model/domain 的显式授权事实，策略 = 资源 × 主体类型，主体名称是可信 join 投影而非授权依据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import java.time.Instant;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL 17、完整 migrations、显式活动用户 fixture、模型 JDBC adapters、事务、AES-GCM 与设备服务。
- * [OUTPUT]: 验证 CRUD/CAS/回滚、密文保持、连接敏感审计、协议/reasoning 配置往返、用户组/模型集授权展开、引用删除保护、排序默认、停用和 ACTIVE bootstrap。
- * [POS]: T08 主要数据库验收，跨越 service/store/revision/audit 边界但不进入 T09/T10。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model;
 
 import com.owndsh.enterprise.audit.JdbcAuditSink;

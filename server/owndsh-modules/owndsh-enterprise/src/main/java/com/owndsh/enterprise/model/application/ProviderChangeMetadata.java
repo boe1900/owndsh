@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 provider 操作、秘密是否替换及资源/bootstrap revisions。
- * [OUTPUT]: 对外提供 PROVIDER_CHANGED action 的固定审计 metadata。
- * [POS]: model/application 的 provider 审计白名单，不允许名称、URL、credential 或异常进入 JSON。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 quota type/subject/resource/status 枚举、窗口锚点与 nullable 独立限额约束。
- * [OUTPUT]: 对外提供经过类型互斥、主体、资源、限额和 revision 不变量校验的 QuotaPolicy。
- * [POS]: quota/domain 的受管策略聚合，TOKEN 与 RATE 共享作用域外壳但不共享限制字段。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.domain;
 
 import java.util.Objects;

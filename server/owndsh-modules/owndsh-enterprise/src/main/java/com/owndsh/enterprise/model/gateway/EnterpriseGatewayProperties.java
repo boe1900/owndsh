@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 enterprise.gateway 部署配置。
- * [OUTPUT]: 对外提供请求体与单个上游 SSE event 的正数 byte 上限。
- * [POS]: model/gateway 的资源边界配置，默认值对应详细设计的 32 MiB 请求限制。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;

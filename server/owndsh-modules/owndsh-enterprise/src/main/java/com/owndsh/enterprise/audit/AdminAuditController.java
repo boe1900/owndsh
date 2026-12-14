@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 AuditQueryService、enterprise-admin 可信上下文、认证 cursor 与 ent:audit:read
- * [OUTPUT]: 提供 GET `/enterprise/admin/v1/audit-events` 多维筛选和时间/ID 倒序 keyset page
- * [POS]: audit 管理只读入口；cursor AAD 绑定全部筛选且响应裁掉 IP/user-agent hash
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

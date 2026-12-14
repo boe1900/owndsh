@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收管理员配置的包管理器安装目标与插件展示信息。
- * [OUTPUT]: 提供经过结构校验的不可变 Host 安装目标，实际 npm/Git 来源由 PluginSource 绑定。
- * [POS]: plugin/domain 的引用安装边界；目录元数据不能变成任意命令参数。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.domain;
 
 import java.net.URI;

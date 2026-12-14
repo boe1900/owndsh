@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 DeviceService、可信 DeviceRequestContextResolver 与 enroll/heartbeat 请求 DTO。
- * [OUTPUT]: 提供 /enterprise/api/v1/devices/enroll 与 heartbeat Runtime API。
- * [POS]: device/web 的 Harness 入口，installation 授权只取 Sa-Token session，任何 X-Device-Id 均被忽略。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.web;
 
 import jakarta.servlet.http.HttpServletRequest;

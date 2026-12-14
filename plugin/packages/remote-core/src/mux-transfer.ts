@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖原生 mux 文本、同 link 的 HTTP 字节流和取消信号。
- * [OUTPUT]: 定义大消息描述、确认与读取路径，接收端还原原生消息并按订阅确认。
- * [POS]: remote-core 的 mux 接收边界；独立读取大消息，其他订阅继续交付。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { z } from 'zod'
 import { MAX_MUX_MESSAGE_BYTES, MAX_MUX_STREAMS } from './carrier.js'
 import type { RemoteDshMux } from './carrier-types.js'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与 V3/V9 replica/event/batch 表、sys_user 和 ent_device 显示事实。
- * [OUTPUT]: 实现 owner/admin 查询、replica 行锁、数据库幂等、加密事件 append、分页与正文清除。
- * [POS]: session/persistence 的 PostgreSQL adapter；append 的 hash 检查由同事务 application 在行锁后执行。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.persistence;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

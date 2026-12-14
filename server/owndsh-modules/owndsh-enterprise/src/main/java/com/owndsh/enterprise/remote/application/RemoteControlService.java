@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖可信员工/Console 会话及管理员上下文、RemoteDeviceStore、Redis ticket/link 状态、JsonMapper 和 coturn 配置。
- * [OUTPUT]: 提供本人设备授权、票据重放、绑定已 pin Host 快照的租约重验、在线状态与审计。
- * [POS]: remote/application 的唯一控制面编排；Controller 不直接拼 SQL、Redis key 或加密凭据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.application;
 
 import com.owndsh.enterprise.auth.web.EnterpriseRequestContext;

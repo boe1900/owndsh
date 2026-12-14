@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖用量、审计 operation，console 权限、TanStack Query、ProductDataTable（TableStackCell / TableStatusBadge）与 coss UI Tabs。
- * [OUTPUT]: 提供按 ent:* 权限裁剪的活动分段，用量和审计最新优先；实测 Token、配额扣额和未知用量独立展示。
- * [POS]: features/activity 的产品观测工作台；只呈现用量和审计。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';

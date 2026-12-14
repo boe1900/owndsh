@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations 与 ent_quota_window 按用户隔离的唯一窗口/非负计数约束。
- * [OUTPUT]: 对外提供按 (policy, user) 的 ON CONFLICT 创建、FOR UPDATE 锁定、原子计数 delta、单用户查询与跨主体合计。
- * [POS]: quota/persistence 的 Token 窗口 adapter，多主体策略下额度每人一份；数据库约束是最终防超卖与防负数边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import com.owndsh.enterprise.quota.domain.QuotaWindow;

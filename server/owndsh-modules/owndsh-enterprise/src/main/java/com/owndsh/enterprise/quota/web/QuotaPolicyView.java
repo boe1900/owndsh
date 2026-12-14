@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影带 TOKEN/RATE 判别的 QuotaPolicy 聚合及主体集合。
- * [OUTPUT]: 对外提供 OpenAPI QuotaPolicy 的类型、字符串 ID、nullable limits 和 revision。
- * [POS]: quota/web 的策略管理输出边界，以类型阻止控制台混淆累计量与瞬时流量。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.web;
 
 import com.owndsh.enterprise.quota.domain.QuotaPolicy;

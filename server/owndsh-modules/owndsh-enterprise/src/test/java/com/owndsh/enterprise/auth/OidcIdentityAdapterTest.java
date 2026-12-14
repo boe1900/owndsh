@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 WireMock OIDC Discovery/token/JWKS、Nimbus RSA 签名与真实 SecretCipher AAD。
- * [OUTPUT]: 验证 code+PKCE、授权 URI、Discovery 算法/issuer/aud/nonce、claim 白名单、JWKS 轮换与 HTTPS 策略。
- * [POS]: T04 OIDC adapter 协议验收，覆盖外部 IdP 不可信响应的关键负例。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.github.tomakehurst.wiremock.WireMockServer;

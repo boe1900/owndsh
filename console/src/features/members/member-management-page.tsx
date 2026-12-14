@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖成员/身份源 operation、用户组/身份接入管理器、console 权限、TanStack Query、产品表格/对话框、lib/crypto 与 coss UI Avatar/Badge/Button/Card/Checkbox/Empty/Field/Fieldset/Input/Select/Spinner/Tabs/Alert。
- * [OUTPUT]: 提供默认筛选启用成员的目录（首字母头像、角色徽章、登录方式与页头分区）、详情四区块卡片、LOCAL 创建、LDAP 单人导入、用户组、身份接入、角色/状态和身份绑定治理。
- * [POS]: features/members 的产品治理工作台；Server 独占 revision、身份源组同步、最后管理员和设备撤销裁决。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { Clock, Copy, KeyRound, Laptop, Link, Power, PowerOff, Save, Unlink, UserPlus } from 'lucide-react';

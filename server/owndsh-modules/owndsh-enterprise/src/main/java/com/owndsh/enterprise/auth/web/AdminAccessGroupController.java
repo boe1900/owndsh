@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 AccessGroupService、管理员上下文、cursor、Idempotency-Key 与 If-Match。
- * [OUTPUT]: 提供 `/enterprise/admin/v1/access-groups` 的 list/get/create/update/delete API。
- * [POS]: auth/web 的产品用户组管理入口，读写分别受成员权限保护。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

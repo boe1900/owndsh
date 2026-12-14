@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 ResourcesConfig/CorsFilter、CorsProperties 与 Spring mock Servlet。
- * [OUTPUT]: 验证默认跨域拒绝、同源放行和显式精确 origin 授权。
- * [POS]: common-web 的浏览器同源安全回归，不用 Controller mock 代替 CORS filter。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.web.config;
 
 import com.owndsh.common.web.config.properties.CorsProperties;

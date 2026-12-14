@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖控制台会话、QuotaUsageQueryService 与认证时间游标。
- * [OUTPUT]: 提供登录成员本人的用量汇总、分布、日趋势和调用明细分页。
- * [POS]: quota/web 的个人统计入口，以会话身份约束账本与审计查询。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.web;
 
 import com.owndsh.enterprise.auth.web.IdentityAdminRequestContextResolver;

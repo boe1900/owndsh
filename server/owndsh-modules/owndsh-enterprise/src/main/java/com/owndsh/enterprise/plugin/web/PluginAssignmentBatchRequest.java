@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收最多 200 条 version/subject/desiredState/required assignment 写项。
- * [OUTPUT]: 对外提供防御性复制并转换为 PluginCatalogService.AssignmentSpec 的列表。
- * [POS]: plugin/web 的 assignment 原子 replacement 边界，主体 nullability 由领域 spec 复核。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.web;
 
 import com.owndsh.enterprise.plugin.application.PluginCatalogService;

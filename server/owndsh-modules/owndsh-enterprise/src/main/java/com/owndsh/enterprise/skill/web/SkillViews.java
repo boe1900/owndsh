@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影 skill release catalog 与导入结果领域对象。
- * [OUTPUT]: 对外提供 bootstrap/runtime 与管理目录的统一脱敏 JSON view。
- * [POS]: skill/web 的唯一 DTO 投影；管理目录仅返回固定 commit 的源码仓库链接，不暴露凭据或正文。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.web;
 
 import com.owndsh.enterprise.skill.application.EffectiveSkillResolver;

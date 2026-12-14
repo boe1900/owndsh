@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合供应商连接的 endpoint、协议、模型发现路径、超时、加密凭据、状态与 revision。
- * [OUTPUT]: 对外提供模型路由所需的连接事实，并以 credentialConfigured 标识密钥是否存在。
- * [POS]: model/domain 的连接聚合；ModelProvider 只承载元信息。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

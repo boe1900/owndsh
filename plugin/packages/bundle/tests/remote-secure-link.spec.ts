@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Noise/link/connection 实现、冻结 Remote wire 身份和进程内认证控制帧路由。
- * [OUTPUT]: 验证握手+租约+同版 ready 前拒绝业务、完整加密HTTP/mux、撤权及过期关门、旧socket隔离。
- * [POS]: bundle/remote 的双端状态机测试；控制面路由夹具不替代密码实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { describe, it, expect, vi } from 'vitest'
 import { encodeKey, generateNoiseKeyPair, deferred, NoiseSession, decodeCarrierFrame, encodeCarrierFrame, DSH_CARRIER_VERSION } from '@owndsh/remote-core'
 import { remoteProtocolSha256, parseRemoteControlFrame, parseRemoteRelayFrame, type RemoteControlFrame } from '@owndsh/contracts'

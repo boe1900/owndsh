@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖可信 PlatformSession、DeviceStore 原子 heartbeat 审计闸门、数据库事务、AuditSink、Sa-Token gateway 与 ID generator。
- * [OUTPUT]: 提供 enroll/限频 heartbeat/active check、管理员 list/get/revoke 的设备用例。
- * [POS]: device application 的唯一状态编排，数据库状态与防洪审计同事务，单设备凭据撤销在提交后幂等执行。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖已校验 release、全新绝对状态目录、隔离 Compose project、HTTP(S) 外部地址、HTTP 发布端口与一次性管理员密码文件。
-# [OUTPUT]: 生成运行时 secret，加载镜像，通过环境变量初始化管理员并输出员工 profile 材料。
-# [POS]: T21 全新安装事务；已有 runtime.env 时 fail-closed，绝不覆盖既有数据库或 key。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$script_directory/common.sh"

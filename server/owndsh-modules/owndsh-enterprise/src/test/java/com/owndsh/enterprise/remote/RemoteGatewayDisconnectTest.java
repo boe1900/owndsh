@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Gateway、共享 EmbeddedChannel/授权夹具与并发 HTTP 等价调用。
- * [OUTPUT]: 验证连接 CAS、撤租、并发断开、等待授权期间的撤租与旧 Host 清理故障隔离。
- * [POS]: remote 的接管行为回归；不新增 wire 帧，也不依赖插件升级。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.domain.RemoteControlException;

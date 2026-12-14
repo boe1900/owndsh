@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已构建 Harness checkout 或 npm 运行树路径，加载其公开 tools/system-prompt/Cordis API。
- * [OUTPUT]: 验证 MCP 设计依赖的呈现过滤、会话隔离、执行 guard 与 SDK 重渲染行为。
- * [POS]: scripts 的无网络设计探针；不实现 MCP，不修改宿主配置，不调用 LLM。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';

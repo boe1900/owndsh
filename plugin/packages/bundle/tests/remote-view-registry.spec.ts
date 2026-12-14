@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 RemoteViewRegistry、本机 HTTP API、官方 owner Peer 与可控连接生命周期。
- * [OUTPUT]: 验证重连先释放旧链路、失败保留目标、新 view 不重用 URL，以及占用的固定 HTTP 错误投影。
- * [POS]: remote document 所有权回归，不替代实际 Harness 联调。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { it, expect, vi } from 'vitest'
 import { createServer } from 'node:http'
 import { Context } from '@deepseek-ai/cordis'

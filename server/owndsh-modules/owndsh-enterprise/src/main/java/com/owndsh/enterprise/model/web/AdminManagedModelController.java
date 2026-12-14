@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ManagedModelService、可信 enterprise-admin 上下文、认证 cursor 与 ent:model 权限码。
- * [OUTPUT]: 提供 /enterprise/admin/v1/models 的 CRUD、sortOrder 更新及 enable/disable。
- * [POS]: model/web 的模型管理入口，更新和状态动作统一要求 If-Match revision。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

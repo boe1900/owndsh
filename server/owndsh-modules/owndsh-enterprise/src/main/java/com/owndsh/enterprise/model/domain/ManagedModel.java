@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合连接归属、企业 alias、上游模型字段、输入模态、推理能力、排序、状态与 revision。
- * [OUTPUT]: 对外提供受管模型聚合，以及与 Harness 一致的名称、容量和推理 profile 字段。
- * [POS]: model/domain 的员工模型目录事实，runtime 只暴露受管 alias 而不暴露上游路由。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import java.util.List;

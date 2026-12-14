@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL 17、完整 migrations、显式活动用户 fixture、quota JDBC adapters、事务、审计与并发连接。
- * [OUTPUT]: 验证 TOKEN/RATE 互斥、策略叠加、并发预留、在途超额全额结算后拒绝新请求、恢复、时间/ID 倒序用量查询及可选模型名称回退。
- * [POS]: T09 主要数据库验收；Redis 原子/TTL 由独立真实 Redis 测试覆盖，T10 网关不在此实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota;
 
 import com.owndsh.enterprise.audit.JdbcAuditSink;

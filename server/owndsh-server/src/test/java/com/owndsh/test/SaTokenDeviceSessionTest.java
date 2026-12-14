@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Sa-Token 1.45.0 StpLogic、SaLoginParameter 与内存 SaTokenDaoDefaultImpl
- * [OUTPUT]: 验证同一用户按 deviceId 签发不共享 Token，且注销单 Token 不影响另一设备
- * [POS]: owndsh-server 的 T01 平台会话技术验收，锁定 T05 设备会话实现所依赖的真实框架语义
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.test;
 
 import cn.dev33.satoken.SaManager;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 WireMock HTTPS、固定 artifact 坐标、Deploy-Token 和 ZIP 字节。
- * [OUTPUT]: 验证 GitLab Generic Package Registry 的上传坐标、幂等冲突和下载摘要门禁。
- * [POS]: skill/application 的 GitLab artifact adapter 回归；不替代 GitLab CE 真机联调。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import com.github.tomakehurst.wiremock.WireMockServer;

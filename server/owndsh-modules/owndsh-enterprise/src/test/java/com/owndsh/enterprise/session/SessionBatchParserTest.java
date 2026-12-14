@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SessionBatchParser、Jackson 3 与独立 JCA SHA-256 期望值。
- * [OUTPUT]: 验证 canonical Base64、精确 payload/raw-line hash、v0 header、连续 envelope 与恶意输入拒绝。
- * [POS]: T16 字节协议的快速单元门禁，数据库并发和密文事实由 SessionServerIntegrationTest 覆盖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session;
 
 import com.owndsh.enterprise.session.application.SessionBatchParser;

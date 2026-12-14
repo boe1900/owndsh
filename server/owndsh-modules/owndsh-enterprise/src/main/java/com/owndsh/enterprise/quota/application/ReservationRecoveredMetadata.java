@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖过期 reservation 的原状态与恢复终态。
- * [OUTPUT]: 对外提供 RESERVATION_RECOVERED 审计允许的固定字段。
- * [POS]: quota/application 的恢复审计白名单，证明未发送释放、已有快照实测结算或未知用量扣额。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

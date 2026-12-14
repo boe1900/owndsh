@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖标准 Web Streams、Headers 与密文 carrier 的头部类型。
- * [OUTPUT]: 提供 Host/浏览器共用的 HTTP/mux 契约、路径与头部边界，以及标准 base64。
- * [POS]: remote-core 的平台适配契约；不触及 Host 文件权限或原生 WebSocket。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import type { CarrierHeaders } from './carrier.js'
 
 export interface DshFetchInit {

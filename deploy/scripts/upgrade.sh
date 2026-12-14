@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖已安装状态、新 release、备份根目录和兼容的前向数据库 migration。
-# [OUTPUT]: 在先生成数据/key 备份后切换新 Server/Console 镜像与待分发 Harness bundle，并保存上一组应用引用。
-# [POS]: T21 前向升级事务；数据库 migration 不回退，失败后的应用降级由 rollback.sh 显式执行。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$script_directory/common.sh"

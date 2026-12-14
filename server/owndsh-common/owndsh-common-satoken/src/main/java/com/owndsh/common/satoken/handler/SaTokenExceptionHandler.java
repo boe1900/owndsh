@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Sa-Token 登录/权限异常与当前 Servlet 请求路径。
- * [OUTPUT]: 对外提供无 Token 回显的统一 401/403 响应与安全失败类型日志。
- * [POS]: common-satoken 的全局认证失败边界，不信任可能携带原始 Token 的异常 message。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.satoken.handler;
 
 import cn.dev33.satoken.exception.NotLoginException;

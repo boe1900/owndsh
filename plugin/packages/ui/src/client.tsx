@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖官方 slots/remote/configForms/connection 生命周期事件、账号 store 与前置注入的非秘密远端 view 元数据
- * [OUTPUT]: 本机注册 OwnDsh 设置、账号/远程入口与访问门禁；独立远端页面仅注册持续目标条和断线阻断，避免本机控制面接入远端 settings
- * [POS]: dsh-ui 的浏览器组合根，只向 React 注入共享脱敏 store 和配置表单，不传递 Host Context
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type { ReactNode } from 'react'
 import { EnterpriseAccountStore } from './account-store.js'
 import { EnterpriseAccountLauncher } from './account-launcher.js'

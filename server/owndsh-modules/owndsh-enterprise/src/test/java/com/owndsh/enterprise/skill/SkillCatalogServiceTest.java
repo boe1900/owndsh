@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 mock SkillStore、revision、audit 和内存事务执行器。
- * [OUTPUT]: 验证 P1 catalog 的 draft 登记、CAS 发布和撤销状态机。
- * [POS]: skill/application 的管理状态回归，不替代 PostgreSQL migration/HTTP 集成验收。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.revision.BootstrapRevisionStore;

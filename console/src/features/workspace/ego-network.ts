@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖当前 document 的 RemoteDshLink、固定 Ego 契约和标准 SSE parser。
- * [OUTPUT]: 按远端能力安装局部 fetch/EventSource，画面失效时停止输入并明确提示，保留普通工作区。
- * [POS]: 固定 Ego factory 的唯一网络边界；不替换全局网络，不执行远端插件代码。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { EventSource } from 'eventsource';
 import { EGO_PREFIX, egoRoute, egoInputSchema, parseEgoBody, remoteClientCatalogSchema, type EgoCapability } from '@owndsh/contracts';
 import type { RemoteDshLink } from '@owndsh/remote-core';

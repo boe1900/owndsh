@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RemoteTicketRequest 的外部输入校验。
- * [OUTPUT]: 证明控制端 ID、公钥长度和能力集合在进入 Redis 前被拒绝或规范化。
- * [POS]: remote 的边界回归测试，覆盖安全输入而不依赖 Spring/Redis。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.application.RemoteTicketRequest;

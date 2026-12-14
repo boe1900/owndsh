@@ -1,9 +1,3 @@
-/*
-[INPUT]: 依赖 navigator.userAgentData / WebGL 渲染器做平台识别，api.github.com releases/latest 做最新版接管；HTML 钉住版本兜底。
-[OUTPUT]: 提供两处同构三平台下载菜单的开关、当前平台置顶推荐与 GitHub Releases 最新版接管。
-[POS]: 官网唯一脚本；无 JS 时按钮退化为 Releases 页外链。
-[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-*/
 /* 下载体验：hero 与员工卡两处同构的三平台弹出菜单（当前平台置顶推荐）+ GitHub Releases 最新版接管。
      HTML 钉住当前版本保底；无 JS 时按钮退化为 Releases 页外链，任何平台都能找到安装包。 */
 (function () {

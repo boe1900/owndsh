@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖可信代理处理后的 HttpServletRequest、ServletUtils、EnterpriseRequestIds 与 SHA-256。
- * [OUTPUT]: 对外提供 requestId/sourceIp/userAgentHash 的统一脱敏投影。
- * [POS]: common/api 的 HTTP 关联元数据边界，避免各纵向 Controller 重复处理或传递原始 user-agent。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import jakarta.servlet.http.HttpServletRequest;

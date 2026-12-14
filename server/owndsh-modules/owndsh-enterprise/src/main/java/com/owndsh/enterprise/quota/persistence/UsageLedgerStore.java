@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收终态 ledger、tenant 筛选、时间/ID 倒序 keyset 与时间范围。
- * [OUTPUT]: 提供 reservation 唯一账本、管理分页和按本人聚合的实测用量及调用结果。
- * [POS]: quota/application 的不可重复计费与只读用量查询抽象。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import com.owndsh.enterprise.common.api.EnterpriseCursorCodec.TimePosition;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseDevice 聚合根。
- * [OUTPUT]: 对外提供字符串 snowflake ID、UUID、版本、heartbeat 摘要、状态、时间与 revision 的设备协议投影。
- * [POS]: device/web 的唯一响应 DTO，隔离数据库命名与未来内部设备字段。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.web;
 
 import com.owndsh.enterprise.device.domain.DeviceStatus;

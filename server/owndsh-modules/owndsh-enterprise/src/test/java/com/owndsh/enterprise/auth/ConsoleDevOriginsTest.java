@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ConsoleDevOrigins 领域白名单与 JUnit 断言。
- * [OUTPUT]: 验证 loopback-only/显式端口/无路径 query fragment 的启动校验、回调派生精确匹配与 Origin 比较语义。
- * [POS]: auth 领域调试白名单的纯单元门禁；不触网、不依赖 Spring。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.domain.ConsoleDevOrigins;

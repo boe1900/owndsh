@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合 V3/V9 replica 行、owner/source device 显示事实与 header/title 密文。
- * [OUTPUT]: 对外提供 format v0、连续序列、32 字节 rolling hash 和 tombstone 不变量。
- * [POS]: session 领域聚合根；明文只在 application 临时解密，不进入列表持久化模型。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.domain;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖生成的 listMembers operation、TanStack Query 与 coss UI Select/Alert。
- * [OUTPUT]: 提供单页 loadMemberPage、完整目录 useMembers 和不允许手填 ID 的 MemberSelect。
- * [POS]: features 的产品成员选择边界，自动遍历 Server cursor 并只向业务表单返回稳定 Member ID。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useQuery } from '@tanstack/react-query';
 import { listMembers } from '@/api/generated/sdk.gen';
 import type { EnterpriseErrorResponse, MemberPageData, MemberSummary } from '@/api/generated/types.gen';

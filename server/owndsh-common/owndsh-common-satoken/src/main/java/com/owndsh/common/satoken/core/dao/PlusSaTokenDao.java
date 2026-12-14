@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Sa-Token DAO 契约、Redis 对象和 TTL 操作、Caffeine 本地缓存。
- * [OUTPUT]: 提供 Sa-Token 会话与键值持久化，会话读取直接查询 Redis。
- * [POS]: 认证存储边界，避免续期复用 Redis 中已过期的会话对象。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.satoken.core.dao;
 
 import cn.dev33.satoken.dao.auto.SaTokenDaoBySessionFollowObject;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合身份源主字段、provisioning mode、单一类型配置、可选 AES-GCM 密文与脱敏连接测试事实。
- * [OUTPUT]: 对外提供满足类型互斥、LOCAL 不 JIT 和测试结果完整性不变量的 IdentitySource。
- * [POS]: auth 领域的持久化无关聚合根，管理响应通过专用 view 隔离密文。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

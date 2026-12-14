@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 MCP 工具名称、英文描述、输入 schema 与 OwnDsh 的服务器/工具曝光配置。
- * [OUTPUT]: 提供 Pi vendored 的英文 tokenizer、schema 文档构造、BM25 排名与工具曝光解析。
- * [POS]: bundle 的 MCP 纯逻辑层；不依赖 Pi Agent、active set、loadout、Codemode 或传输运行时。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 /*
  * Vendored from https://github.com/earendil-works/pi
  * Upstream commit: 3dd803d7e780fb04b815261b510f76bff563d46d
@@ -32,6 +25,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+
+import type { McpExposure } from '@owndsh/contracts'
+export type { McpExposure } from '@owndsh/contracts'
 
 export interface ToolSearchDocument {
   name: string
@@ -150,8 +146,6 @@ export class Bm25Ranker implements ToolRanker {
   }
 }
 
-/** OwnDsh runtime exposure modes projected from Pi's five MCP exposure intents. */
-export type McpExposure = 'codemode' | 'deferred' | 'direct' | 'hidden'
 
 /** Pi's fifth MCP intent is accepted as a compatibility input and projected to codemode. */
 export type McpExposureInput = McpExposure | 'codemode-deferred'
@@ -165,12 +159,28 @@ export function normalizeMcpExposure(exposure: McpExposureInput | undefined): Mc
   return exposure === 'codemode-deferred' ? 'codemode' : exposure
 }
 
-function toolPatternRegExp(pattern: string): RegExp {
-  const source = pattern
-    .split('*')
-    .map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
-    .join('.*')
-  return new RegExp(`^${source}$`)
+// 只回退最近的星号，保留旧版 .* 不跨行的匹配语义。
+function matchesToolPattern(pattern: string, name: string): boolean {
+  let cursor = 0
+  let start = 0
+  let star = -1
+  let matched = 0
+  while (start < name.length) {
+    if (pattern[cursor] === '*') {
+      star = cursor++
+      matched = start
+    } else if (pattern[cursor] === name[start]) {
+      cursor++
+      start++
+    } else if (star >= 0 && !/[\r\n\u2028\u2029]/.test(name[matched]!)) {
+      cursor = star + 1
+      start = ++matched
+    } else {
+      return false
+    }
+  }
+  while (pattern[cursor] === '*') cursor++
+  return cursor === pattern.length
 }
 
 /** Resolve exact tool override, then the first wildcard, then the server default. */
@@ -183,7 +193,7 @@ function resolveMcpToolExposureWithFallback(
   const exact = overrides[toolName]
   if (exact !== undefined) return normalizeMcpExposure(exact) ?? fallback
   for (const [pattern, exposure] of Object.entries(overrides)) {
-    if (pattern.includes('*') && toolPatternRegExp(pattern).test(toolName)) return normalizeMcpExposure(exposure) ?? fallback
+    if (pattern.includes('*') && matchesToolPattern(pattern, toolName)) return normalizeMcpExposure(exposure) ?? fallback
   }
   return normalizeMcpExposure(config.exposure) ?? fallback
 }

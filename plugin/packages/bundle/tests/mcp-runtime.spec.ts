@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Cordis/tools/systemPrompt 与受控 PTC binding。
- * [OUTPUT]: 验证 Pi 风格曝光、英文 tool_search 的返回上限、Agent 隔离、下一轮 assembly，以及未声明与实时失效的拒执行分类。
- * [POS]: bundle MCP 工具表面回归；OAuth/transport 由官方 client 与独立 OAuth 测试覆盖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createScope } from '@deepseek-ai/dsh-scope'
 import { Context } from '@deepseek-ai/cordis'
 import ToolRuntime, { defineTool, type ResolvedToolSet, type ToolDefinition, type ToolExecution } from '@deepseek-ai/dsh-tools'

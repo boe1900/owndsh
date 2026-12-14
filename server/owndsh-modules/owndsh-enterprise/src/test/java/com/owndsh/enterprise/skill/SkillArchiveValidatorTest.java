@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 构造 GitHub/GitLab 风格 ZIP 归档与恶意路径样本。
- * [OUTPUT]: 验证固定 skill 根、WorkBuddy frontmatter、调用策略、大小和路径边界。
- * [POS]: skill/application 的 P1 导入信任门禁，不替代真实 GitLab CE 联调。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.skill.application.HttpSkillSourceClient;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实员工 Controller、应用授权、MockMvc 与加密 cursor，存储端口按已知身份提供事实。
- * [OUTPUT]: 验证 Bearer/员工/安装入口、用户 cursor 隔离和新旧 ticket JSON 形状。
- * [POS]: remote HTTP 边界测试，数据库所有权和原子性由 RemoteControlServiceIntegrationTest 覆盖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.auth.application.PlatformSession;

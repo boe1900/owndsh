@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收配额策略删除时确认的历史窗口数量。
- * [OUTPUT]: 对外提供稳定的配额策略资源占用异常和删除阻塞详情。
- * [POS]: quota/application 的历史数据保护边界，引导停用策略而非物理删除。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 /**

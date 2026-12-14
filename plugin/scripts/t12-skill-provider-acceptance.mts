@@ -1,10 +1,3 @@
-/**
- * [INPUT]: dsh-v0.2.1-rc.5 checkout，临时 DSH_HOME 和四组 WorkBuddy frontmatter。
- * [OUTPUT]: 验证 OwnDsh 专用 customSkillDirs 的隔离、Desktop 双 provider 组成、watcher 失效和四种调用策略。
- * [POS]: plugin/scripts 的 DSH skill 兼容门禁；不进入产品运行时，也不实现 custom provider。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'

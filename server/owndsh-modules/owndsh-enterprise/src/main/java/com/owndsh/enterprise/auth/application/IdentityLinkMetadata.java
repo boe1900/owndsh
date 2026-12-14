@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收身份绑定的源类型、新建标志和组映射计数。
- * [OUTPUT]: 对外提供不含 subject、username、email 或组名的 IdentityLinkMetadata。
- * [POS]: USER_LINKED 审计 metadata 白名单，记录未映射/冲突事实而不复制身份数据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

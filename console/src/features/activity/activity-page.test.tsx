@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Vitest、Testing Library、Query 与 ActivityPage，HTTP 使用可控响应。
- * [OUTPUT]: 验证用量/审计分段与权限边界，以及未知用量不被显示为实测零值或预估输出。
- * [POS]: features/activity 的最小授权门禁，补充 Server @SaCheckPermission 测试而不替代它。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

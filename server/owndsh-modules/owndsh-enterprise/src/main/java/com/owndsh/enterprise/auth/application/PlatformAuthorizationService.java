@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Redis 登录/challenge/OIDC/code 短期状态、身份源/adapter/验证码/绑定服务、Access/Refresh 会话、审计与 CSPRNG。
- * [OUTPUT]: 提供 authorize/sources/password 两阶段改密/OIDC/code exchange/refresh/logout/cancel、浏览器会话确认授权与新鲜成员身份绑定。
- * [POS]: auth application 的状态机，管理回调由唯一 public base 派生，部署 loopback 调试 origin 白名单可额外派生管理回调，登录/绑定/code/refresh 均绑定 client 与 installation。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

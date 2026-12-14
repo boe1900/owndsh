@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SessionService 结果、replica 元数据与统一 cursor page。
- * [OUTPUT]: 提供不含密文的 batch、本人列表、管理 metadata、导出、删除和恢复成功 DTO。
- * [POS]: session/web 的响应白名单；管理 metadata 不解密 header/title，正文只经独立 content 权限返回。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.web;
 
 import com.owndsh.enterprise.session.application.SessionService;

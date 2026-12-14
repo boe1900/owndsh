@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收服务端可信 tenant/actor/request 与脱敏 HTTP 关联元数据。
- * [OUTPUT]: 对外提供插件管理写事务的不可伪造审计上下文。
- * [POS]: plugin/application 的管理信任边界，客户端不能覆盖 actor、IP 或 user-agent hash。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.application;
 
 import java.util.Objects;

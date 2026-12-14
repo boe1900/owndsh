@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 Refresh Token family 的用户/client/installation、生命周期与绝对过期事实。
- * [OUTPUT]: 对外提供不含原始 Token 或摘要的 RefreshSession 领域记录及封闭状态/撤销原因。
- * [POS]: auth 领域的长期登录事实；持久层独占 Token 摘要，Sa-Token 独占 Access Session。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.time.Instant;

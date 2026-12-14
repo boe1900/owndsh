@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node crypto 生成 PKCE entropy，依赖 node:http 监听 127.0.0.1 回环 callback
- * [OUTPUT]: 提供 S256、可取消 loopback 与稳定失败码；保留 OAuth iss，调用方可选择无凭据的授权交接页
- * [POS]: platform-client 的浏览器登录事务原语，只管理 verifier/state/callback 生命周期，不接触平台 Token
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 

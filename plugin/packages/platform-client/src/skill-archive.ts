@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Server 返回的已校验大小和 SHA-256 的 ZIP 字节
- * [OUTPUT]: 提供受限 ZIP 解包，拒绝路径穿越、符号链接、重复文件和超限制品
- * [POS]: platform-client 的制品边界；不负责 frontmatter 或安装目录切换
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 const MAX_ARCHIVE_BYTES = 32 * 1024 * 1024
 const MAX_UNPACKED_BYTES = 64 * 1024 * 1024
 const MAX_FILE_BYTES = 8 * 1024 * 1024

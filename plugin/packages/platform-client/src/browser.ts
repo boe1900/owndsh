@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node child_process 以 argv 方式调用 macOS/Windows/Linux 系统 URL opener
- * [OUTPUT]: 对外提供 openSystemBrowser 可取消浏览器交接端口
- * [POS]: platform-client 的桌面能力适配器，不经 shell 拼接且不参与 OAuth 协议判断
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFile } from 'node:child_process'
 
 const systemOpener = (): { file: string; args: (path: string) => string[] } | undefined => process.platform === 'darwin'

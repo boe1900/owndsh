@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 MIT 授权 clatterjs 的完整 Noise IK 状态机及 noble X25519。
- * [OUTPUT]: 提供固定密码套件、双向身份绑定、两消息握手与严格顺序的加密会话。
- * [POS]: remote-core 的密码边界；业务载荷只有握手完成后才可进入 transport。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { NqHandshake, noiseIk, chachaPoly, sha256H, type TransportState } from '@lukeburns/clatterjs'
 import { x25519 } from '@noble/curves/ed25519.js'
 

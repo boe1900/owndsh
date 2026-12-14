@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖官方 credentials 原子modifyRecord契约及真实Host密钥生成。
- * [OUTPUT]: 验证重启复用、公钥与私钥一致、用户/平台/installation隔离和损坏记录拒绝。
- * [POS]: remote 的静态身份回归，避免新进程静默换钥破坏ticket绑定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { describe, it, expect } from 'vitest'
 import type { CredentialKey, CredentialProvider, CredentialRecord } from '@deepseek-ai/dsh-credentials'
 import { encodeKey } from '@owndsh/remote-core'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收网关可公开的失败分类与仅供服务端日志使用的封闭诊断事实。
- * [OUTPUT]: 对外提供稳定 code，并在关闭 stack trace 的同时保留脱敏失败阶段、HTTP 状态、request ID 和 Retry-After。
- * [POS]: model/gateway 到统一 HTTP/SSE 错误边界的脱敏契约，禁止接收上游正文、URL 或 credential。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import java.util.Objects;

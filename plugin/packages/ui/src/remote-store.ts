@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖已验证的 RemoteLocalApi、固定 RemoteView 与调用方整页导航
- * [OUTPUT]: 提供设备选择和远端页面状态控制器，取消卸载请求并锁定断线状态
- * [POS]: dsh-ui 的远控生命周期所有者；只有明确用户动作创建或重连 view，不重放业务操作
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { remoteDeviceUnavailable, remoteFailureMessage, type RemoteDevice, type RemoteLocalApi, type RemoteView } from './remote-api.js'
 
 type DeviceAction = { readonly kind: 'idle' } | { readonly kind: 'refreshing' }

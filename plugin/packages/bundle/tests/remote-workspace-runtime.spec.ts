@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖产品WorkspaceRuntime、真实密钥持久化、冻结 Remote wire 身份和异步hello控制面。
- * [OUTPUT]: 验证默认关闭、显式开启、稳定公钥、关闭只影响Host、分页完整性及建链拒绝原因保留。
- * [POS]: remote opt-in与presence生命周期回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { it, expect, vi } from 'vitest'
 import { remoteProtocolSha256, type RemoteDevice } from '@owndsh/contracts'
 import { encodeKey, generateNoiseKeyPair } from '@owndsh/remote-core'

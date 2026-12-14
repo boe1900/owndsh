@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、ProviderStore、bootstrap revision、AuditSink 与 ID generator。
- * [OUTPUT]: 对外提供供应商元信息 CRUD、状态 CAS 与后台生成 providerKey。
- * [POS]: model/application 的供应商元信息用例编排，连接密钥由 ProviderConnectionService 独立负责。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.audit.*;

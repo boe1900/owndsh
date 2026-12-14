@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 HTTP/WS、临时工作目录与 Node socket/原生 carrier。
- * [OUTPUT]: 验证平台 Origin/Bearer Upgrade、Markdown 只读查询、团队协作 RPC、文件与 Office 方法绑定和工作区范围。
- * [POS]: remote 的网络边界回归，覆盖真实双 Harness 联调发现的协议差异。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createServer } from 'node:http'
 import { mkdtemp, writeFile, rm, mkdir, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

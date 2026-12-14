@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收企业 API 的白名单 data DTO 与当前 requestId。
- * [OUTPUT]: 对外提供固定 data/requestId 成功 envelope。
- * [POS]: common/api 的成功协议根，Controller 不得返回 Host R 或裸领域对象。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import java.util.Objects;

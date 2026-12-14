@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 ticket 下发的 ICE server、浏览器 WebRTC API 和 Remote relay sender。
- * [OUTPUT]: 提供统一的 DataChannel/Relay transport adapter，保证路径选择不穿透业务层。
- * [POS]: bundle/remote 的 R5 传输层；不决定授权、不解码 Noise 业务正文。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { RelayFramer, selectRemoteTransport, type RemoteTransportKind } from '@owndsh/remote-core'
 import type { RemoteRelayFrame } from '@owndsh/contracts'
 import type { RemoteServerConnection } from './server-connection.js'

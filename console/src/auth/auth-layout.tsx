@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 React、OwnDsh 品牌资源与 coss UI Button/ToggleGroup 主题切换器。
- * [OUTPUT]: 提供登录、账号授权与返回应用页面共用的双栏品牌布局和原生 coss 深浅主题切换控件。
- * [POS]: auth 的纯呈现外壳，页面各自拥有认证状态，不复制凭据表单。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { Moon, Sun } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';

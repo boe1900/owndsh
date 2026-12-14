@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖生成的浏览器账号/客户端授权 API 与同源 HttpOnly Cookie。
- * [OUTPUT]: 提供无管理权限依赖的账号读取与一次性授权，只放行 IPv4 loopback 和固定移动回调。
- * [POS]: auth 的浏览器身份与客户端授权边界，供账号确认页和新鲜登录完成流程共用，不读取 Token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { decideBrowserAuthorization, getBrowserIdentity } from '@/api/generated/sdk.gen';
 import type { AuthSourcesData, BrowserMember } from '@/api/generated/types.gen';
 import { AuthRequiredError } from './session';

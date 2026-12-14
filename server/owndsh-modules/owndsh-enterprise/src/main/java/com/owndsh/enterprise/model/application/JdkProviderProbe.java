@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JDK HttpClient、Jackson、ProviderConnectionSpec endpoint 规则与 ProviderProbe 脱敏结果。
- * [OUTPUT]: 对外提供不跟随重定向、限量解析 `data[]` Harness 模型字段并按连接发现路径探测模型目录。
- * [POS]: model/application 的 OpenAI-compatible 模型发现探针，credential 只用于局部 Authorization header。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import tools.jackson.databind.JsonNode;

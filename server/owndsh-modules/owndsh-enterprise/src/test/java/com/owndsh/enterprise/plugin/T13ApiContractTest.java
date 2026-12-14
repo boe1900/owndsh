@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖插件管理/runtime Controller、MockMvc、权限注解与派生 OpenAPI schemas。
- * [OUTPUT]: 验证保留的插件 operation 及库存路由退役、发布升级与删除参数、完整 assignment 投影、稳定错误和权限码。
- * [POS]: T13 Server/OpenAPI 同步门禁，application services 使用 mock 以隔离 HTTP 翻译与安装配置。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

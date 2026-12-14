@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖三协议 SSE 数据、Jackson 与 UsageTokens，按协议解释最终 usage 和终止事件。
- * [OUTPUT]: 提供终态与已确认 usage；缓存别名按优先级取值，只有独立的缓存读写量相加。
- * [POS]: model/gateway 的计量观察器；不改写消息，最终 usage 可先于协议结束帧持久化。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.owndsh.enterprise.model.domain.ProviderApiProtocol;

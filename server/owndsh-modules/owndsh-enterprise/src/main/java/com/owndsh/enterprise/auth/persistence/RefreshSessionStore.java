@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 Refresh Session 领域事实、32 字节 Token 摘要与事务内轮换/吊销命令。
- * [OUTPUT]: 对外提供摘要锁定查询、初始签发、单次轮换和 installation/user/family 撤销端口。
- * [POS]: auth application 到 PostgreSQL Refresh Session 的 DIP 边界，绝不接收或返回原始 Token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.PlatformClient;

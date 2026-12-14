@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 LOCAL 用户名与仅驻留当前调用的候选密码字符。
- * [OUTPUT]: 提供 bootstrap 和首次改密共享的长度、字符类别、空白与用户名隔离校验。
- * [POS]: auth/domain 的单一 LOCAL 密码策略真源，避免部署初始化与认证更新出现规则漂移。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.util.Locale;

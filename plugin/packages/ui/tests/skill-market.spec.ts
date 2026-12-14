@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖技能市场的本地/目录技能行和分类投影函数
- * [OUTPUT]: 验证全部视图合并、已安装覆盖和分类标签的稳定结果
- * [POS]: dsh-ui 技能市场纯数据投影回归；不启动 React 或 Host
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it } from 'vitest'
 import { mergeSkillRows, skillCategories, skillCategory, ALL_SKILLS_CATEGORY, UNCATEGORIZED_SKILLS_CATEGORY } from '../src/skill-market-filters.js'
 

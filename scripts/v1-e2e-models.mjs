@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 V1 E2E 管理会话、真实 Harness runtime 会话、可控三协议上游、PostgreSQL 与 Redis。
- * [OUTPUT]: 执行 E23-E35 的 Provider/Connection/ManagedModel、模型集、授权、Token 窗口、模型级 RPM/并发和结算恢复验收。
- * [POS]: scripts 的模型治理纵向验收模块；只编排公开 API，并以精确运行 ID 查询持久化证据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFileSync } from 'node:child_process';
 import {
   ORIGIN,

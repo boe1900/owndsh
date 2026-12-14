@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 V4/V5 PostgreSQL、JdbcBootstrapRevisionStore、JdbcAuditSink 与事务服务。
- * [OUTPUT]: 验证 CAS 冲突码、显式 metadata、审计只追加和审计失败时整体回滚。
- * [POS]: T03 revision/审计事务退出门禁，直接观察同一 PostgreSQL 事务的最终状态。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.revision;
 
 import com.owndsh.enterprise.audit.AuditActorType;

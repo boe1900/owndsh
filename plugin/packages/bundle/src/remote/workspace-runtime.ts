@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖平台登录/认证请求、官方 credentials、固定原生 Host carrier 与 secure link。
- * [OUTPUT]: 提供有界本人设备发现、保留建链拒绝原因的逐视图 Controller link 与常驻 Host presence 生命周期。
- * [POS]: bundle/remote 的产品组合入口；账号切换先撤销全部远端能力，掉线只重连 presence。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createHash } from 'node:crypto'
 import { credentialKey, type CredentialProvider } from '@deepseek-ai/dsh-credentials'
 import { decodeKey, encodeKey, generateNoiseKeyPair, type NoiseKeyPair } from '@owndsh/remote-core'

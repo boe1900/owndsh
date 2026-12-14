@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已经通过 WebSocket Upgrade 的 Peer、一次性 ticket 和 lease 操作。
- * [OUTPUT]: 提供签票消费、Peer/lease 重验、presence 写入确认、Host 替换或离线与链路审计回调。
- * [POS]: remote transport 与 OwnDsh 身份/Redis 的 DIP 边界；生产 adapter 必须实现 Peer identity 校验。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.domain.RemoteTicketState;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖成员/身份 JDBC 事实、LOCAL 密码适配器、事务、审计、治理事件、平台会话与成员只读模型。
- * [OUTPUT]: 提供 LOCAL 成员创建/当前用户改密，以及 revision CAS 的角色、状态和外部身份治理。
- * [POS]: auth/application 的成员治理编排器，以行锁守住唯一账号、最后有效管理员和最后可用登录方式。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import cn.hutool.crypto.digest.BCrypt;

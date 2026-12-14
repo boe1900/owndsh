@@ -1,8 +1,3 @@
-# [INPUT]: 依赖带默认值的环境变量、PostgreSQL、Redis 两个持久卷、可写临时目录与锁定 Linux amd64/arm64 镜像。
-# [OUTPUT]: 提供默认拉取阿里云 ACR next 镜像、`admin/owndsh` 幂等初始化、HTTP Console、单 Server、PostgreSQL 17.6 和 Redis 7.4.5 拓扑，应用日志写入标准流，向 Server 传入模型请求体上限。
-# [POS]: T21 部署运行时事实源；OwnDsh 不终止 TLS，PostgreSQL 创建数据库与账号，Server 内 Flyway 执行 V0 基础初始化及后续版本。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 name: ${OWNDSH_COMPOSE_PROJECT_NAME:-owndsh}
 
 services:

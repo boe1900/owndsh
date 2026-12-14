@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖共享 RemoteGatewayFixture、EmbeddedChannel 与协议帧。
- * [OUTPUT]: 验证双端密钥绑定、握手顺序、租约 ACK、逐帧授权与撤权、暂时不可写仍有序转发和仅关闭 Link 的隔离语义。
- * [POS]: remote carrier 的行为回归，独立于数据库测试验证 Netty 可观察帧和实际 channel 存活。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import io.netty.channel.embedded.EmbeddedChannel;

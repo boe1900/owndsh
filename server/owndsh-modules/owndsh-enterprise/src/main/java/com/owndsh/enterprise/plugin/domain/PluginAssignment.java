@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合 package/version、ALL/DEPT/USER 主体、INSTALLED/ABSENT 期望态与 required 标志。
- * [OUTPUT]: 对外提供主体 nullability、ABSENT 非 required 和 revision 不变量的 assignment。
- * [POS]: plugin/domain 的中心期望事实，优先级由 EffectivePluginResolver 唯一裁决。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.domain;
 
 import java.util.Objects;

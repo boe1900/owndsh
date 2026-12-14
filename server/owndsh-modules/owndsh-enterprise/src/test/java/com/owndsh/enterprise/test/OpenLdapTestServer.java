@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Docker、osixia/openldap:1.5.0、classpath LDIF 与测试专用 trust-all TLS context。
- * [OUTPUT]: 为 LDAP 集成测试提供 StartTLS URL、manager DN/密码和 SSLSocketFactory。
- * [POS]: T04 测试基础设施，隔离容器/TLS 细节且 trust-all 能力绝不进入 main 源码。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.test;
 
 import org.testcontainers.containers.GenericContainer;

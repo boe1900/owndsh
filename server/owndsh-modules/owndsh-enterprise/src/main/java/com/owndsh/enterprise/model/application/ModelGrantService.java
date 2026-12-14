@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、Grant/Model stores、bootstrap revision、AuditSink 与 ID generator。
- * [OUTPUT]: 对外提供多主体授权 list/get/create/update/delete，主体集合在单条 grant 内原子增删。
- * [POS]: model/application 的授权用例编排，策略 = 资源 × 主体类型，主体存在性、重复约束、revision 和审计统一在事务内裁决。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

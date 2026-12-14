@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 由 Token window 或 Redis rate lease 拒绝时提供类别、policy 与 reset time。
- * [OUTPUT]: 对外提供六个稳定 ENT_QUOTA_*_EXCEEDED 错误事实。
- * [POS]: quota/application 到统一 HTTP 429 与 T10 SSE 错误映射的领域边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import java.time.Instant;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖员工 Bearer installation 会话、RemoteControlService 与加密 cursor。
- * [OUTPUT]: 提供本人其他设备列表和带已认证 Host 公钥的一次性 ticket。
- * [POS]: remote/web 的员工入口；列表沿用管理端投影，cursor 绑定用户及发起 installation。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.web;
 
 import com.owndsh.enterprise.auth.application.AuthFlowException;

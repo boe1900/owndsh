@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 deploy profile、JDBC/事务、enterprise ID supplier 与 bootstrap 强类型配置。
- * [OUTPUT]: 提供在 Spring Boot readiness 前完成一次性管理员初始化的 ApplicationRunner。
- * [POS]: deployment 的 Spring composition root，非部署 profile 不创建或消费初始化 secret。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.deployment;
 
 import org.springframework.beans.factory.annotation.Qualifier;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖生成的授权/配额/用户组/模型集 operation、console 权限、TanStack Query、产品表格、策略编辑器、lib/crypto 与 coss UI Tabs/Badge/Avatar/Button/Select/Alert。
- * [OUTPUT]: 提供模型访问、互斥 TOKEN/RATE 三视图与幂等/CAS 管理动作；额度列以启用窗口胶囊呈现，编辑器获成员/用户组目录，删除失败只在当前确认弹窗呈现。
- * [POS]: features/access 的产品策略工作台；按 Server 策略类型分表分表单，不在浏览器计算有效规则。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { Building2, Cpu, Globe, Layers, Pencil, Plus, Power, Sparkles, Trash2 } from 'lucide-react';

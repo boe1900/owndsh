@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖产品源码、bundle/native-runtime 精确 DSH 版本、历史源码机器锁、锁定 digest 的 Linux amd64 Docker base、可选受验本地镜像缓存、pnpm workspace 与许可证。
-# [OUTPUT]: 生成含 Server/Console 镜像、Flyway 迁移、企业 bundle、Compose、许可证、实际 Harness 版本、独立历史夹具信息和 SHA-256 清单的发布 tarball。
-# [POS]: T21 源码到离线交付包的唯一构建入口，不写入安装状态或生产 secret。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$script_directory/common.sh"

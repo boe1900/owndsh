@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、ent_external_group_mapping 与产品用户组/来源成员关系。
- * [OUTPUT]: 对外提供组映射 SQL、delete CAS、批量解析及登录/映射变更触发的来源成员关系同步。
- * [POS]: 外部组映射 PostgreSQL adapter，登录热路径一次查询解析全部候选组。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.ExternalGroupMapping;

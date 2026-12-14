@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Testing Library、Vitest、TanStack Query、coss UI Menu 原生组件与 WorkspaceDevicesMenuGroup / useWorkspaceDevicesQuery。
- * [OUTPUT]: 验证远程设备菜单分组在有在线设备、全离线、空列表、失败重试与刷新交互下的汇总统计、排序直连与降级呈现。
- * [POS]: workspace 的 Console 账号菜单远程连接分组行为门禁，防止空态隐藏或离线设备误导。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

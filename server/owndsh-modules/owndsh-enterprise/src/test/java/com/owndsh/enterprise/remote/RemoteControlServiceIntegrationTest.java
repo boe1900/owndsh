@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL、Redis、员工安装/Console 登录上下文与 V57 身份公钥字段。
- * [OUTPUT]: 验证目录离线刷新、幂等票据失效、并发 Host pin、租约版本撤销与审计持久化。
- * [POS]: remote/application 跨存储验收，不用 fake 替代数据库所有权或 Redis TTL。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.auth.application.PlatformSession;

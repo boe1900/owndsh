@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖逐页 view registry、官方本机页面 assembly 与 owner admission、远端加密 HTTP/mux carrier。
- * [OUTPUT]: 提供固定 authority 的原生 UI document、显式本机静态资源路由和远端业务 HTTP/WS 路由。
- * [POS]: remote 的页面传输适配器；本机只供应页面代码和启动元数据，未知业务不会回落到本机。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { once } from 'node:events'
 import { request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http'
 import { request as httpsRequest } from 'node:https'

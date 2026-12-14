@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 HTTP server、双端 CarrierTunnel、实际文件系统与原生路径规则。
- * [OUTPUT]: 验证跨帧二进制原样传输、取消与在途帧交错、有界流和文件路径准入。
- * [POS]: bundle/remote 的 carrier 行为验收；不以 JSON 自洽替代字节流证据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createServer } from 'node:http'
 import { mkdtemp, mkdir, writeFile, symlink, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

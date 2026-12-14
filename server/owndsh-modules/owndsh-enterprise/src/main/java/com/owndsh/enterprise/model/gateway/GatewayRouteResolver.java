@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ACTIVE DeviceService、BootstrapUserStore、EffectiveModelResolver 与 model/provider stores。
- * [OUTPUT]: 对外提供当前请求重新裁决后的用户、设备、受管模型和固定 provider route。
- * [POS]: model/gateway 的授权真源；bootstrap 缓存、客户端 route/header 与 alias 猜测均不能授权。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.owndsh.enterprise.device.application.DeviceAccessException;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 Remote Netty upgrade 的 Bearer/Cookie Token，读取 Sa-Token 当前终端事实。
- * [OUTPUT]: 提供租户、成员及 Harness installation/Console 登录身份，Console 必须属于 enterprise-admin client，不泄露 Token。
- * [POS]: owndsh-server 的平台会话 adapter，把 Sa-Token 具体 API 隔离在 server 入口模块。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.web.enterprise;
 
 import cn.dev33.satoken.stp.StpLogic;

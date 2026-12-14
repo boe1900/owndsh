@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖远控状态控制器、可控异步 API 与 Vitest 时钟
- * [OUTPUT]: 验证整页切换、卸载取消、断线锁定、打开和重连占用提示，以及返回本机不等待网络
- * [POS]: dsh-ui 远控生命周期行为回归，不依赖 Host 或真实用户账号
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RemoteLocalApiError, type RemoteDevice, type RemoteLocalApi } from '../src/remote-api.js'
 import { RemoteDeviceStore, RemoteWorkspaceStore } from '../src/remote-store.js'

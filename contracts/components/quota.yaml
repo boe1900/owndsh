@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的资源 ID、revision、cursor、requestId 与严格成功 envelope
-# [OUTPUT]: 提供 TOKEN/RATE 互斥策略、模型级速率范围、四类 Token 窗口、bootstrap/本人用量及脱敏 ledger schema
-# [POS]: contracts/components 的配额与速率真源；速率限制只绑定模型资源
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 QuotaPolicyId:
   type: string
   pattern: '^[1-9][0-9]{0,18}$'

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Harness CredentialProvider、installation、T02 Token 契约、时钟与 Refresh Token 交换函数
- * [OUTPUT]: 提供 Host GrantRecord、按需单次轮换及会话代次隔离，阻止退出后旧异步任务复活凭据
- * [POS]: platform-client 的认证凭据内核，Service 只观察 Access Token，不接触持久化记录格式
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import {
   credentialKey,
   type CredentialProvider,

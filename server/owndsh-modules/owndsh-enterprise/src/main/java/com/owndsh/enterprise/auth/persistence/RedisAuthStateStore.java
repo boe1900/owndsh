@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RedissonClient、StringCodec、Jackson JsonMapper 与固定登录/授权码 TTL。
- * [OUTPUT]: 对外提供登录事务、改密 challenge、授权码与 OIDC state 的真实 Redis 实现。
- * [POS]: auth/persistence 的短期状态 adapter，使用 SET NX + TTL 和 GETDEL 保证随机键唯一与原子一次性消费。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.LoginTransaction;

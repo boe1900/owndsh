@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JDBC/Jackson/事务、ACTIVE 设备、SecretCipher、AuditSink、企业 tenant 与 ID generator。
- * [OUTPUT]: 装配 Session parser/store/service 和每日 retention job Beans。
- * [POS]: session 纵向模块的 Spring composition root，业务层不读取环境或静态容器。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session;
 
 import com.owndsh.enterprise.audit.AuditSink;

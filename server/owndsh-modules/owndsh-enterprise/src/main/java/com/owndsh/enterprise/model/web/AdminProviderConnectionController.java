@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ProviderConnectionService、admin 上下文与权限边界。
- * [OUTPUT]: 提供供应商连接 list/get/create/update；连接测试由独立入口负责。
- * [POS]: model/web 的连接管理入口，密钥只进入短生命周期 command。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 import cn.dev33.satoken.annotation.SaCheckPermission;import jakarta.servlet.http.HttpServletRequest;import com.owndsh.enterprise.auth.web.*;import com.owndsh.enterprise.common.api.*;import com.owndsh.enterprise.model.application.*;import com.owndsh.enterprise.model.domain.*;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import java.util.*;
 @RestController @RequestMapping("/enterprise/admin/v1/providers/{providerId}/connections") public final class AdminProviderConnectionController{

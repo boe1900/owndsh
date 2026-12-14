@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SkillStore 的已发布目录查询与全局 BOOTSTRAP revision。
- * [OUTPUT]: 对外提供当前租户可见的已发布 skill 集合及单调 revision。
- * [POS]: skill/application 的目录读取入口，bootstrap 与 runtime 下载共同复用；不执行用户或设备授权。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import com.owndsh.enterprise.revision.BootstrapRevisionStore;

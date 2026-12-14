@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 MCP 管理操作、资源 revision 与 tenant bootstrap revision。
- * [OUTPUT]: 提供 CONFIG_CHANGED action 的脱敏 MCP 审计 metadata。
- * [POS]: mcp/application 的审计白名单；不携带 URL、headers、请求体或凭据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

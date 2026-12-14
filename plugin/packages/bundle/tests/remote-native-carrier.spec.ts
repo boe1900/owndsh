@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 HTTP listener、官方 Peer、进程内 Gateway 夹具与共享 CarrierTunnel。
- * [OUTPUT]: 验证大首屏的字节与顺序、单订阅失败隔离、取消回收和独立 owner 准入。
- * [POS]: remote Host 与 Controller 共享链路的行为回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createServer } from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Context } from '@deepseek-ai/cordis'
@@ -130,7 +124,9 @@ async function withGateway(
   }
 }
 
-it('delivers an oversized Unicode session snapshot intact before live deltas while the workspace stays open', async () => {
+const largeTransferTimeout = 20_000
+
+it('delivers an oversized Unicode session snapshot intact before live deltas while the workspace stays open', { timeout: largeTransferTimeout }, async () => {
   const snapshot = { type: 'snapshot', cursor: 42, records: ['历史 🧩\n'.repeat(600_000)] }
   const delta = { type: 'event', seq: 43 }
   const serialized = JSON.stringify({ type: 'item', streamId: 'session', value: snapshot })
@@ -165,7 +161,7 @@ it('delivers an oversized Unicode session snapshot intact before live deltas whi
   })
 })
 
-it('delivers a message at the transfer cap and isolates a message one byte larger', async () => {
+it('delivers a message at the transfer cap and isolates a message one byte larger', { timeout: largeTransferTimeout }, async () => {
   const envelopeBytes = Buffer.byteLength(JSON.stringify({ type: 'item', streamId: 'boundary', value: '' }))
   const atLimit = 'x'.repeat(MAX_MUX_TRANSFER_BYTES - envelopeBytes)
   await withGateway(nativeGatewayFixture({

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收一次 keyset 查询的 limit、hasMore 与可选后继 cursor。
- * [OUTPUT]: 对外提供 OpenAPI CursorPage 对应的不可变分页元数据。
- * [POS]: common/api 的列表协议值对象，约束 hasMore 与 nextCursor 必须表达同一事实。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 /**

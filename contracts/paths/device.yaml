@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的 cursor/revision/error 响应与 device schema，依赖 T05 Runtime/Admin Controllers
-# [OUTPUT]: 提供 enroll/heartbeat 与管理员 list/get/revoke 五个 OpenAPI Path Item
-# [POS]: contracts/paths 的设备纵向协议分片，授权 installation 始终来自 Token terminal
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 Enroll:
   post:
     operationId: enrollCurrentDevice

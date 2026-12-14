@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 由 LocalAccountStore 从 sys_user 投影登录与首次改密所需最小字段。
- * [OUTPUT]: 对外提供包含不可序列化密码 hash 和改密标记的内部 LocalAccount。
- * [POS]: LOCAL adapter 的持久化投影，不作为 Controller DTO 或审计 metadata。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.adapter;
 
 import java.util.Objects;

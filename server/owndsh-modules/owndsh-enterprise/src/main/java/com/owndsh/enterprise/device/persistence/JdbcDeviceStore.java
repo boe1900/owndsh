@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、V1/V7/V11 ent_device 与 Host sys_user。
- * [OUTPUT]: 对外提供 owner join、heartbeat 摘要/审计限频、keyset list、ACTIVE 更新和 revision CAS 的 DeviceStore。
- * [POS]: device/persistence 的 PostgreSQL adapter，用行锁原子合并 heartbeat 更新与审计闸门判定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.persistence;
 
 import com.owndsh.enterprise.device.application.DeviceEnrollment;

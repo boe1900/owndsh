@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 V1 验收矩阵、真实 HTTP(S) 部署、临时 LDAPS、可控 OIDC/模型 fixture 与环境注入管理员凭据。
- * [OUTPUT]: 执行 E01-E48 的表驱动真实链路验收，输出不含秘密的 JSON 证据并记录精确测试资源。
- * [POS]: scripts 的 V1 发布验收主执行器；复用产品 API 和锁定 Harness，不复制业务判断或放宽生产校验。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFileSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import process from 'node:process';

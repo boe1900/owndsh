@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations、ent_quota_policy/ent_quota_policy_subject、用户组/供应商/模型/模型集与固定部署 Host sys_user。
- * [OUTPUT]: 对外提供 quota policy CRUD/CAS、主体集合 jsonb_agg 投影、主体/资源存在性和按模型有效策略查询。
- * [POS]: quota/persistence 的策略 adapter，tenant 只约束 ent_* 企业事实；主体集合整组替换写入。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import com.owndsh.enterprise.quota.domain.QuotaPolicy;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 OpenAPI Session 正文 DTO 与浏览器 TextDecoder。
- * [OUTPUT]: 提供严格 Base64、UTF-8、JSONL 和连续序号校验后的最小 Session 事件投影。
- * [POS]: features/activity 的正文信任边界，在 React 状态前丢弃 payload/hash 传输字段。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type { SessionExport } from '@/api/generated/types.gen';
 
 export type AdminSessionEvent = {

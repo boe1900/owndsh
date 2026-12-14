@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的 cursor/revision/error 响应与 identity schema，依赖 T04 身份管理 Controllers
-# [OUTPUT]: 提供身份源、产品用户组与外部组映射管理 operation
-# [POS]: contracts/paths 的身份治理协议分片，使协议根只保留纵向 Path Item 导航
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
   /enterprise/admin/v1/identity-sources:
     get:
       operationId: listIdentitySources

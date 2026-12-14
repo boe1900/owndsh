@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseSkillRuntime 的临时 DSH_HOME、WorkBuddy frontmatter 和本地文件操作
- * [OUTPUT]: 验证专用目录边界、脱敏清单、设备级开关、失效通知、原子卸载和坏 skill fail-closed
- * [POS]: platform-client D1 skill 运行时验收；证明 UI/API 不需要接触绝对路径或远端凭据
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

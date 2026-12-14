@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL Host/V1-V22 schema、MemberDirectoryQueryService 与成员/身份/设备/Session fixture。
- * [OUTPUT]: 验证成员 cursor、固定角色、LOCAL/OIDC、revision 及单成员脱敏详情聚合。
- * [POS]: auth 测试的产品成员读模型门禁，证明列表不通过逐成员 identity-summary 拼装。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.application.MemberDirectoryQueryService;

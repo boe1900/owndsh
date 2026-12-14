@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖账号视图的固定连接/受管插件状态投影与协议类型
- * [OUTPUT]: 验证全局门禁、Server 编辑时机和过渡状态；页面确认由浏览器回归覆盖
- * [POS]: dsh-ui 的账号设置产品词汇门禁，真实 DOM 与视觉由 Harness snapshot 覆盖
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it, vi } from 'vitest'
 import {
   enterpriseAccessBlocked,

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 反序列化产品用户组名称与完整手工成员 ID 列表。
- * [OUTPUT]: 对外提供经过字符串 Snowflake ID 解析的用户组写请求。
- * [POS]: auth/web 的用户组请求边界，不允许控制身份源同步成员关系。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import java.util.List;

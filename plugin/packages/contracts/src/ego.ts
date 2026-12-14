@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖固定 Ego 0.9.14 的 CDP 观察窗和 Zod 边界解析。
- * [OUTPUT]: 提供 Console/Host 共用的封闭路由、正文与可选能力契约。
- * [POS]: 密文业务载荷的插件边界；不扩展 Remote wire，不接受任意插件或代理地址。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { z } from 'zod'
 
 export const EGO_VERSION = '0.9.14'

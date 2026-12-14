@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Tailwind CSS v4、tw-animate-css、coss UI (@coss/style) 颜色/侧栏 token 与本地 Inter/JetBrains Mono 字体变量。
- * [OUTPUT]: 提供 coss UI 完整设计系统变量、基础层样式、登录页品牌动效、scrollbar-stable 与主题切换防闪烁保护。
- * [POS]: styles 的唯一全局样式入口，由 src/main.tsx 加载。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 @import "tailwindcss";
 @import "tw-animate-css";
 

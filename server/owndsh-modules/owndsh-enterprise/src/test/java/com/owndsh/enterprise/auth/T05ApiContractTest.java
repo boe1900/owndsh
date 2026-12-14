@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 T05 auth/device Controllers、真实设备上下文解析器、MockMvc、认证 cursor、统一异常/filter 与派生 JSON Schema。
- * [OUTPUT]: 验证 Desktop authorization_code/refresh_token、管理端同源登录/HttpOnly 会话、跨源写入拒绝、密码流程、设备与权限入口。
- * [POS]: T05 Server/OpenAPI 同步门禁，Application Service 使用 mock 以隔离协议与 redirect 行为。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖生成的插件管理 operation、JSON 安装配置、成员目录、console 权限事实、TanStack Query、ProductDataTable、插件编辑器与 coss UI Tabs/Badge/Button/Card/Alert。
- * [OUTPUT]: 提供按插件聚合的版本/范围双视图；包和历史版本删除须确认范围，并携带包 revision。
- * [POS]: features/plugins 的产品插件工作台；服务端负责目录、状态机和分配裁决，宿主负责包安装及依赖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { Archive, History, Plus, Send, Settings2, Trash2 } from 'lucide-react';

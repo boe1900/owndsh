@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 native-runtime 锁定的官方 rc.5 CLI、Ego/Markdown 局部网络适配、独立临时 profile 和官方 Web assembly HTTP 接口。
- * [OUTPUT]: 生成包含官方预设选择与会话模式标识的无凭据原生工作区静态资源、精确 URL 映射及构建元数据；释放构建 Host 并保留退出码或信号错误。
- * [POS]: Console 的原生 UI 构建边界；插件代码由固定制品供应，工作区 HTML 文档由原生隔离预览承载。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'

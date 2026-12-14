@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseAccountStore、local-api 端口和可控请求与时钟
- * [OUTPUT]: 验证手动刷新忙碌/成功/失败与并发阻止、地址保存成败、退出失败后的状态收敛、跨服务/账号迟到响应隔离、MCP 授权与订阅/查询生命周期
- * [POS]: dsh-ui 账号状态控制器测试，覆盖设置与门禁 slot 共享的行为真源
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it, vi } from 'vitest'
 import { EnterpriseAccountStore } from '../src/account-store.js'
 import type { EnterpriseAccountBootstrap, EnterpriseLocalApi, EnterpriseLocalStatus } from '../src/local-api.js'

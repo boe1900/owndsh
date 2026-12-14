@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RemoteControlService 的数据库/Redis 编排和 Gateway 的 Peer 身份。
- * [OUTPUT]: 将 Gateway 的 Peer、租约、presence 确认、连接替换和链路生命周期委派给授权编排与审计。
- * [POS]: remote/application 与 Netty gateway 之间的唯一 adapter，保持 handler 无业务依赖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.application.RemoteControlService;

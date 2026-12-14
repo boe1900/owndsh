@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、有效策略、窗口/reservation/ledger stores、Redis rate limiter、审计与 ID generators。
- * [OUTPUT]: 对外提供发送前 SENT、全生命周期续租、明确拒绝释放、usage 独立快照与可恢复结算。
- * [POS]: quota/application 的计费核心；实测用量与扣额分离，窗口统一锁序，Redis 清理不影响账本提交。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

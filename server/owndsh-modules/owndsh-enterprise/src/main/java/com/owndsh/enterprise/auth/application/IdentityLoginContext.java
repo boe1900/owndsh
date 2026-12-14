@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收一次适配器成功后的 tenant 与脱敏请求审计上下文。
- * [OUTPUT]: 对外提供不含密码、Token、用户名或 claims 的 IdentityLoginContext。
- * [POS]: T05 登录编排调用 external identity 服务的输入上下文，actor 在绑定后由 userId 确定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import java.util.Objects;

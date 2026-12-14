@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、V30 MCP 表与既有用户/用户组成员事实。
- * [OUTPUT]: 实现 MCP 配置持久化、授权行锁/CAS 修改与删除、主体校验和 ALL/USER/GROUP 并集查询。
- * [POS]: mcp/persistence 的 PostgreSQL adapter，所有 SQL 同时限定 tenant。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.persistence;
 
 import com.owndsh.enterprise.mcp.domain.McpServer;

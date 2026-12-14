@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收向导中的单个模型配置，不携带尚未创建的 connectionId。
- * [OUTPUT]: 提供绑定真实连接 ID 的 application spec。
- * [POS]: model/web 的组合创建 DTO，避免前端传入 pending 等伪连接标识。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import com.owndsh.enterprise.model.application.ModelOnboardingSpec;

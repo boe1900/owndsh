@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与固定部署内 Host sys_user 的状态/删除字段。
- * [OUTPUT]: 对外提供当前 ACTIVE 用户的 bootstrap 最小投影。
- * [POS]: model/persistence 的 runtime 用户 JDBC adapter，不读取 password、角色或身份源字段。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.model.application.BootstrapUser;

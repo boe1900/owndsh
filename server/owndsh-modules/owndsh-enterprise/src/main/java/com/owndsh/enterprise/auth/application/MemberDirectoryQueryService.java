@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations 对 sys_user、固定角色、外部身份、设备和 Session 的 tenant 限定查询。
- * [OUTPUT]: 对外提供按稳定 Member ID 游标排序的成员摘要，以及单成员脱敏身份/设备/Session 详情。
- * [POS]: auth/application 的产品成员只读模型，隔离 Host 部门/岗位 DTO，列表以三条批量 SQL 避免 N+1。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.auth.domain.IdentitySourceType;

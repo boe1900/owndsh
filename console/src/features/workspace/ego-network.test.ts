@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖原生 Request/Response、局部 Ego 适配器及记录加密请求的 link。
- * [OUTPUT]: 验证旧 Host 降级、断线传播、局部网络隔离、捕获失效停止积压输入与停用提示。
- * [POS]: Console 可选浏览器能力的装配边界回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { describe, expect, it, vi } from 'vitest';
 import type { DshFetchInit, RemoteDshLink } from '@owndsh/remote-core';
 import { egoCapability, installEgoNetwork } from './ego-network';

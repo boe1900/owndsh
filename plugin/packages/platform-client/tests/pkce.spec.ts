@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 platform-client PKCE 公开入口与 Node fetch/crypto 测试运行时
- * [OUTPUT]: 验证 S256、loopback/state、拒绝/取消/超时与无凭据完成页重定向，MCP 默认回调不变
- * [POS]: platform-client 登录事务回归测试，锁定系统浏览器回环协议的安全边界
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import {

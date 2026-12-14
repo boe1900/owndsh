@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 Remote schema、cursor/revision/error 公共组件、Console Cookie 与员工 installation Bearer
-# [OUTPUT]: 提供管理员诊断、Harness/Console 本人设备发现与来源绑定 ticket 与本人设备连接快照/准确断开 Path Item
-# [POS]: paths 的 Remote 控制面分片；只负责控制面，不代理业务 RPC
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 RemoteDevices:
   get:
     operationId: listRemoteDevices

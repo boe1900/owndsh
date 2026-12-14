@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Netty TextWebSocketFrame、Jackson JsonMapper 和 Remote control frame envelope。
- * [OUTPUT]: 校验 WS envelope、固定协议 hash 和帧边界，维护读空闲超时和带截止时间的主动关闭。
- * [POS]: remote 的 carrier handler；不解密密文、不调用 Typert、不落正文。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import io.netty.channel.Channel;

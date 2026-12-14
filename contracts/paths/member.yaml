@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 member.yaml 产品 DTO 与根协议的 cursor、limit 和统一错误响应。
-# [OUTPUT]: 提供 LOCAL 成员创建、产品成员 cursor 列表、详情、状态/角色、一次性身份绑定发起和外部身份解除 operation。
-# [POS]: contracts/paths 的成员治理分片，以聚合响应和 revision CAS 替代 Host 用户/部门/权限树 API。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 MemberCollection:
   get:
     operationId: listMembers

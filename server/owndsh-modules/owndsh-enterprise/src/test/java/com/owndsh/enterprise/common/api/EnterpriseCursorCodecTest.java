@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseCursorCodec、SecretCipher 与固定时间/ID。
- * [OUTPUT]: 验证时间精度、空首屏、旧 ID 格式兼容及跨租户/筛选/格式和篡改拒绝。
- * [POS]: 公共游标信任边界的回归门禁，SQL 续页由各业务集成测试覆盖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import com.owndsh.enterprise.crypto.SecretCipher;

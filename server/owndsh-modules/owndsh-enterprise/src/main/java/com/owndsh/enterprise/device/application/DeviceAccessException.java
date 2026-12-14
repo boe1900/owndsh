@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收设备授权失败的固定 ENT_DEVICE_REVOKED 或 ENT_PERMISSION_DENIED code。
- * [OUTPUT]: 对外提供不泄漏 installation/owner 的设备访问异常。
- * [POS]: device application 到统一 HTTP 错误边界的稳定授权失败契约。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.application;
 
 public final class DeviceAccessException extends RuntimeException {

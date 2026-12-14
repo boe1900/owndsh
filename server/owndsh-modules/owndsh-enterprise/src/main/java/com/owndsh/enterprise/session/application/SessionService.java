@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ACTIVE DeviceService、Session parser/store、SecretCipher、短事务、审计、cursor 外 keyset 与 ID。
- * [OUTPUT]: 提供批次 append、本人/admin list/export/content/delete、恢复记录与 retention 清除用例。
- * [POS]: session application 的唯一状态编排；row lock 内完成 hash 判定、写入、tombstone 与同事务审计。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

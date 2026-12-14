@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖生成的模型集/受管模型 operation、TanStack Query、供应商连接名称/端点投影、产品对话框与 coss UI Card/Badge/Button/Input/InputGroup/Checkbox/Alert/Spinner。
- * [OUTPUT]: 提供模型集筛选栏创建入口、按供应商→连接→模型两层展示的模型集卡片，以及分组选择表单、成员快速移除/增删、复制和删除操作。
- * [POS]: features/models 的批量授权资源管理器；内部只保存受管模型 ID，供应商信息来自目录投影，创建入口与列表筛选保持同层。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Image as ImageIcon, Layers, Pencil, Plus, Search, Server, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';

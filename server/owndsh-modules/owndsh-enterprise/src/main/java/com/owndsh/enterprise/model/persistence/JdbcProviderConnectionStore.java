@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与 V46 ent_model_provider_connection schema。
- * [OUTPUT]: 对外提供连接 endpoint/协议/模型发现路径/密文的 keyset 查询与 revision/status CAS。
- * [POS]: model/persistence 的连接 PostgreSQL adapter，密钥只映射 bytea/nonce/version。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 MockMvc、浏览器会话/启用成员替身与实际授权 Controller。
- * [OUTPUT]: 验证无管理角色账号摘要、禁用成员和客户端隔离、跨源/跨标签账号变更与 JSON 批准/拒绝边界。
- * [POS]: auth 的浏览器身份 HTTP 门禁，与状态机一次性消费测试互补。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.application.PlatformAuthorizationService;

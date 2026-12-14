@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收历史静态登录 URL 中的事务、身份源和失败提示。
- * [OUTPUT]: 仅重定向到唯一 React 登录页，不再提供第二套表单或静态认证资源。
- * [POS]: auth/web 的旧链接兼容入口，身份绑定继续要求原事务的新鲜认证。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import org.springframework.http.ResponseEntity;

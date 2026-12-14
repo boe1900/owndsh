@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 MCP 服务与 ALL/USER/GROUP 授权主体。
- * [OUTPUT]: 提供 tenant 授权事实；ALL 的 subjectId 必须为 null，其余主体必须为正 ID。
- * [POS]: mcp/domain 的不可变授权记录，在 HTTP 和持久化之间守住主体不变量。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.domain;
 
 import java.time.Instant;

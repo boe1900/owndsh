@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收服务端可信 tenant/actor/request 与脱敏 HTTP 关联元数据。
- * [OUTPUT]: 对外提供管理 Session 读取和删除的不可伪造审计上下文。
- * [POS]: session/application 的管理信任边界；runtime 仍使用绑定 PlatformSession 的 DeviceCallContext。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.application;
 
 import java.util.Objects;

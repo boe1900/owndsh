@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖三协议真实计量观察器及供应商 usage 兼容字段 fixture。
- * [OUTPUT]: 验证缓存别名去重、独立缓存写入、最终 usage 提前确认和非法计数拒绝。
- * [POS]: model/gateway 的计量回归门禁，补充网络与事务测试。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.owndsh.enterprise.model.domain.ProviderApiProtocol;

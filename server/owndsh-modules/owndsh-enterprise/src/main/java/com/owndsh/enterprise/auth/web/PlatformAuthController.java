@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PlatformAuthorizationService、固定 HTTP(S) enterprise 配置（含 console 调试 origin 白名单）、可信 metadata、密码表单与管理端 Cookie。
- * [OUTPUT]: 提供 authorize 的 HTML/同源 JSON 启动、sources/password challenge/OIDC、Desktop Access/Refresh Token、浏览器 HttpOnly 会话和 logout。
- * [POS]: auth/web 的平台登录门面，浏览器统一登录后独立确认 Desktop 授权，保留 code/refresh 两类 grant。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import jakarta.servlet.http.HttpServletRequest;

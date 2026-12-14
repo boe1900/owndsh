@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖一次性 ticket 的授权绑定事实。
- * [OUTPUT]: 对外提供 Redis ticket/link 元数据，显式区分 Harness installation 与 Console 登录会话，并绑定双方公钥。
- * [POS]: remote/domain 的短期安全状态；不包含登录凭据、业务正文或密钥私钥。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.domain;
 
 import java.time.Instant;

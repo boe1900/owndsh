@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖凭据存储、SecretCipher、事务和企业 ID generator。
- * [OUTPUT]: 提供仓库访问凭据的创建、轮换、脱敏列表、解密取用和撤销。
- * [POS]: skill/application 的秘密生命周期边界；明文只在一次源码请求期间存在。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

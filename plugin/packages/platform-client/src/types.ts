@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 zod、生成契约、installation 与本地 API 端口，约束含安装配置的 bootstrap 输入及 Service 配置边界
- * [OUTPUT]: 对外提供 BootstrapSnapshot、平台状态/错误、无验收探针的 Service 配置与运行时 schema
- * [POS]: platform-client 的公共契约层，隔离中心 HTTP 输入、Host 运行参数与无秘密界面状态
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { z } from 'zod'
 import {
   zBootstrapQuota,

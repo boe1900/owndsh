@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Vitest 与共享 UUID 生成器，用固定随机字节验证输出格式。
- * [OUTPUT]: 验证仅有 getRandomValues 的 HTTP 环境仍生成保留随机位的标准 UUID v4。
- * [POS]: lib 的幂等键兼容性门禁，覆盖版本/变体位与固定长度编码。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { randomUuid } from './crypto';
 

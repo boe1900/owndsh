@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收管理员明确配置的用户名、展示名、邮箱与组 claim 名称。
- * [OUTPUT]: 对外提供经过长度和空值校验的 OidcClaimMapping。
- * [POS]: OIDC 原始 claims 到统一 IdentityPrincipal 的白名单投影，subject 始终固定使用 sub。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.util.Objects;

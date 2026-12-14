@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖可信 dsh-desktop context、DeviceService ACTIVE owner 校验、ACTIVE 用户投影与用量查询。
- * [OUTPUT]: 提供 GET `/enterprise/api/v1/usage/me` 本人全部适用策略实时计数。
- * [POS]: quota/web 的 runtime owner 入口，管理端 Token、撤销设备和失效用户不能读取用量。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.web;
 
 import jakarta.servlet.http.HttpServletRequest;

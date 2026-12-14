@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ent_device 与 ent_remote_device_config 的脱敏设备、presence 和 capability 投影。
- * [OUTPUT]: 对外提供 Remote 控制面唯一设备摘要，禁止携带 Token、私钥、业务路径或业务正文。
- * [POS]: remote/domain 的只读聚合，REST 与 Netty 共享此事实而不直接读取 SQL 行。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.domain;
 
 import com.owndsh.enterprise.device.domain.DeviceStatus;

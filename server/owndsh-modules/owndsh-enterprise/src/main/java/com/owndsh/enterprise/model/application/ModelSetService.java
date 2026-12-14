@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、模型集/受管模型 JDBC 事实、bootstrap revision、审计与 ID generator。
- * [OUTPUT]: 对外提供带名称/描述的模型集 list/get/create/update/delete、成员整体替换和 revision CAS。
- * [POS]: model/application 的扁平模型集合用例，不实现层级、动态标签或路由规则。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

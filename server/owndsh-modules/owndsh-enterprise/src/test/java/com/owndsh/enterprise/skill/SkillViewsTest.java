@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖发布中的 SkillRelease 与 SkillViews runtime 投影。
- * [OUTPUT]: 验证 bootstrap/runtime 技能元数据不泄漏管理字段，且管理目录投影符合客户端严格契约。
- * [POS]: skill/web DTO 回归门禁，隔离数据库和 HTTP 控制器。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.skill.domain.SkillRelease;

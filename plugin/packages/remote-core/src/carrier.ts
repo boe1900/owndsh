@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Zod 边界校验与 Web Streams；每条明文进入 Noise 后才允许 relay。
- * [OUTPUT]: 提供独立的 DSH 应用版本和 carrier 修订号、有限 carrier 帧、逐流字节信用和有界读取队列。
- * [POS]: remote-core 的流量控制层；HTTP 与原生 mux 共用字节流，不解释业务 RPC。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { z } from 'zod'
 export const DSH_CARRIER_VERSION = '0.2.2-rc.5'
 export const OWNDSH_CARRIER_REVISION = 2

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖同源 JSON API 和宿主事件触发的状态读取
- * [OUTPUT]: 提供按需账号/MCP 连接操作、手动刷新忙碌态与结果、地址保存结果及共享 snapshot；仅账号/MCP 授权期间有界查询，隔离旧账号迟到结果
- * [POS]: dsh-ui 的浏览器状态控制器，在官方 slot 与 Settings tabs 间共享事实且隔离网络细节
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type {
   EnterpriseAccountBootstrap,
   EnterpriseLocalApi,

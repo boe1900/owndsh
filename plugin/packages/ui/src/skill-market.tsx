@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖本地已安装/可安装 skill 清单、设备级启用/安装/卸载动作、Host 文件/会话接缝与官方 UI primitives
- * [OUTPUT]: 提供 OwnDsh 技能发现、版本更新、已安装条件筛选、分类筛选、搜索、图标卡片、安装进度、启用开关和 WorkBuddy 风格操作菜单
- * [POS]: dsh-ui 的技能 tab；只消费 Host 投影，不解析 SKILL.md、不拼接本地路径
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import {
   Download,
   FilePenLine,

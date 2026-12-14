@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖精确 Ego 0.9.14 客户端制品及已验证的 factory/侧栏接缝。
- * [OUTPUT]: 生成只使用局部密文网络、可选挂载的原生观察窗，移除本机登录/配置的控件及渲染引用。
- * [POS]: 构建期的固定版本适配；源码 hash 或接缝变化即失败，运行时不加载远端代码。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 

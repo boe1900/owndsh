@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 GitLab Generic Package Registry 的 HTTPS 地址、项目 ID 和部署令牌。
- * [OUTPUT]: 以固定 package 坐标幂等上传、读取和长度查询 skill ZIP，并校验 SHA-256。
- * [POS]: skill/application 的生产 artifact adapter；设备只通过 OwnDsh 代理访问，不接触 GitLab 凭据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import java.io.IOException;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL migration、JdbcDeviceStore、JdbcAuditSink、DeviceService 与 fake Sa-Token port。
- * [OUTPUT]: 验证多设备注册、owner 固定、心跳审计限频/状态切换、revision CAS 与单设备撤销隔离。
- * [POS]: T05 设备数据库/事务验收，状态与审计均落真实 PostgreSQL，只有外部 Sa-Token port 被替换。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device;
 
 import com.owndsh.enterprise.audit.JdbcAuditSink;

@@ -1,10 +1,3 @@
-<!--
-[INPUT]: 依赖 Linux amd64/arm64 HTTP Compose、GHCR/阿里云 ACR 发布凭证、Linux amd64 release、一次性管理员输入与部署方可选外部反向代理。
-[OUTPUT]: 提供 Compose 快速部署入口、双仓库发布配置，以及离线 release 安装、备份恢复、升级回滚、标准流日志采集和外部 TLS 接入说明。
-[POS]: deploy 的详细运维入口；普通用户从根 Compose 开始，离线受控环境使用 release 包。
-[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
--->
-
 # OwnDsh 部署与运维
 
 普通联网环境直接使用根目录 [Docker Compose 快速开始](../README.md#docker-compose-部署)，从阿里云 ACR 拉取 `next` 前后端多架构镜像，PostgreSQL/Redis 仍从 Docker Hub 拉取。本文后续离线制品、完整校验、备份恢复与应用回滚内容面向单机 Linux `amd64` 环境。
@@ -156,5 +149,3 @@ Server 应用日志只写 stdout，JVM 标准错误保留在 stderr，由 Docker
 手工 JAR 部署时，`server/script/bin/owndsh.sh start` / `restart` 改为前台运行并输出日志，长期后台运行交给 systemd 等进程管理器；Windows 脚本使用独立 Java 控制台窗口显示日志。
 
 Actuator 只暴露不含详情的 health。不要运行 `docker compose down -v`；这会删除 PostgreSQL 和 Redis 数据卷。
-
-[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、IdentitySourceStore、SecretCipher、端点策略、adapter registry、revision store 与 AuditSink。
- * [OUTPUT]: 对外提供身份源 seek-page/get/create/update/test/enable/disable，资源 CAS、bootstrap revision 和审计原子提交。
- * [POS]: T04 身份源 Application Service，Controller 不得绕过它直连 store 或 adapter。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 HttpOnly Cookie、contracts 的本人设备与 ticket schema。
- * [OUTPUT]: 提供本人设备目录、连接快照/准确断开、一次性控制 ticket 与独立工作区 URL。
- * [POS]: workspace 的服务端边界；不读取 Token、不相信 URL 中的账号身份。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { zOwnRemoteTicketResponse, zRemoteDeviceListResponse, zRemoteConnectionResponse, type RemoteDevice, type RemoteTicketRequest } from '@owndsh/contracts';
 import { randomUuid } from '@/lib/crypto';
 import { createConsoleRemoteTicket, listConsoleRemoteDevices, getConsoleRemoteConnection, disconnectConsoleRemoteConnection } from '@/api/generated/sdk.gen';

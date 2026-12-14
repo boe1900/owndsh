@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 WireMock、ProviderApiProtocol、JdkDeepSeekUpstreamClient 与真实本机 HTTP socket。
- * [OUTPUT]: 验证三协议 endpoint/auth、SSE、单次请求、状态映射、白名单错误诊断、timeout 与 no-redirect。
- * [POS]: model/gateway 网络 adapter 测试，协议差异止于 HTTP 边界且 secret 不进入异常结果。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import ch.qos.logback.classic.Logger;

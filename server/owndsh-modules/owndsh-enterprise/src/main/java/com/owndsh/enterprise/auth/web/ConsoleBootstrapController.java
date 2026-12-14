@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖可信 enterprise-admin 请求上下文、成员目录与 Host 当前用户/权限查询。
- * [OUTPUT]: 提供 GET /enterprise/admin/v1/bootstrap 的当前账号/登录来源、启用的固定角色、ent:* 产品权限码和部署标识。
- * [POS]: auth/web 的产品控制台会话入口，不投影菜单树、部门或通用 Host 用户 DTO。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import jakarta.servlet.http.HttpServletRequest;

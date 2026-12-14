@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖命令行传入的 Remote URL、Bearer、Origin 和协议 hash。
- * [OUTPUT]: 在独立 JVM 中完成一次 Remote hello/hello.ack 探针并把 ack 写到 stdout。
- * [POS]: remote/ 进程级网络门禁的最小外部客户端；不属于生产 Remote client。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import javax.net.ssl.SSLContext;

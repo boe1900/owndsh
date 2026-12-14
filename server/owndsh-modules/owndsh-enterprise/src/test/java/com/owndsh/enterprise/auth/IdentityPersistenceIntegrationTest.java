@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL 身份 stores、三个身份 Application Service、AES-GCM 与只追加审计。
- * [OUTPUT]: 验证秘密隔离、资源 CAS、稳定 subject、JIT/LINK_ONLY、显式目录导入、外部组三态同步、绑定冲突与成员资料/部门隔离。
- * [POS]: 身份持久化事务门禁，以数据库最终事实证明平台 Member 与外部 Identity 的职责分离。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.audit.AuditSink;

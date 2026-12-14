@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已校验 endpoint、模型发现路径、短生命周期 credential 与连接/读取超时。
- * [OUTPUT]: 对外提供 success、latency、上游状态类别与 Harness 对齐模型候选的 ProviderProbeResult。
- * [POS]: model/application 的上游探测 DIP 端口，只允许模型 id/name/容量越过上游响应边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import java.net.URI;

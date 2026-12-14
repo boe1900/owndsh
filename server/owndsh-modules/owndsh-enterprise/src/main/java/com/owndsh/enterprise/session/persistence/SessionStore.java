@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Session replica/batch/event 领域值与应用层已完成的 hash/加密结果。
- * [OUTPUT]: 提供行锁、幂等插入、连续 append、keyset 列表、事件分页和正文 tombstone 端口。
- * [POS]: session application 的 DIP 持久化边界；不暴露绕过 tenant/owner 的任意 SQL 能力。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.persistence;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

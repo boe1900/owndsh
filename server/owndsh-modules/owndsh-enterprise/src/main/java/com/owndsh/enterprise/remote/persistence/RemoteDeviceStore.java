@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收租户、keyset cursor 和当前时间，读取 ent_device 与 Remote 配置快照。
- * [OUTPUT]: 提供设备目录、在线和离线状态、Host 公钥原子 pin 与绑定公钥的快照查询。
- * [POS]: remote/persistence 的 DIP 边界，授权编排不依赖 JDBC 行结构。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.persistence;
 
 import com.owndsh.enterprise.remote.domain.RemoteDeviceSnapshot;

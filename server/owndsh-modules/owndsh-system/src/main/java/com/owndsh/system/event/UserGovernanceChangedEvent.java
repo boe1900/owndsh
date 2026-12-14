@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 SysUserServiceImpl 成功写入后的用户 ID、角色数量或状态变化
- * [OUTPUT]: 提供不依赖企业模块的 ROLE_ASSIGNED/USER_STATUS_CHANGED 领域事实
- * [POS]: system/event 的事务内扩展接缝，让企业审计订阅业务结果而不让基础系统反向依赖审计实现
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.system.event;
 
 import java.util.Objects;

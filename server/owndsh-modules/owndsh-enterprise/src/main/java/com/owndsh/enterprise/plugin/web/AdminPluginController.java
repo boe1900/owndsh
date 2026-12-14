@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PluginCatalogService、可信 enterprise-admin 上下文、认证 cursor 与 ent:plugin 权限码。
- * [OUTPUT]: 提供 catalog、登记、发布/退休、原子发布升级、包/版本删除、范围入口；删除使用包 revision。
- * [POS]: plugin/web 的管理 HTTP 入口，只接收安装配置，包内容由客户端宿主获取。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

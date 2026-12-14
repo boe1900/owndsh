@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖官方 settings.launcher 的布局/导航参数、共享 Menu、账号 store、固定远控 API 与既有退出确认
- * [OUTPUT]: 提供 EnterpriseAccountLauncher，在原生侧栏底部呈现企业身份、设置、远程工作区与退出入口
- * [POS]: dsh-ui 的账号快捷入口；复用设置/门禁的事实和动作，不读取 DeepSeek 账号或维护独立会话
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 import { LogOut, Monitor, Settings, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'

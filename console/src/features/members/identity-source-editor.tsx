@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖身份源 OpenAPI DTO、React 本地表单状态、ProductDialog、浏览器原生校验与 coss UI Button/Field/Input/Select/Alert。
- * [OUTPUT]: 提供 OIDC/LDAP 创建、目录用户/组字段配置与身份源编辑；LDAP 以 URL 区分明文/TLS，请求固定 startTls=false 且不回显 secret。
- * [POS]: features/members 的身份源写入边界，只短暂持有用户本次输入的 secret，不读取或伪造服务端秘密。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useState } from 'react';
 import type {
   IdentitySource,

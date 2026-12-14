@@ -1,0 +1,192 @@
+{
+  "baseline": "10a19b3be3c7daa7ff1b5797392137df4415daa7",
+  "preregistration_sha256": "01089b9056fd9a867f88f9d2fcc2a2262325dd84b52d7d18ae509f180b3f3d7d",
+  "trial_model": "gpt-6.3-astra",
+  "judge_model": "gpt-6.2-sol",
+  "task": "MCP toolExposure wildcard matching",
+  "median_gain_required": 2,
+  "selected": "C",
+  "results": {
+    "A": {
+      "score": 12,
+      "input_tokens": 174533,
+      "commands": 8,
+      "elapsed_s": 130.2,
+      "scores": [
+        12,
+        12,
+        12
+      ],
+      "newline_pass": 1
+    },
+    "B": {
+      "score": 12,
+      "input_tokens": 69047,
+      "commands": 5,
+      "elapsed_s": 80.2,
+      "scores": [
+        12,
+        12,
+        12
+      ],
+      "newline_pass": 1
+    },
+    "C": {
+      "score": 12,
+      "input_tokens": 71585,
+      "commands": 5,
+      "elapsed_s": 76.7,
+      "scores": [
+        12,
+        12,
+        12
+      ],
+      "newline_pass": 1
+    }
+  },
+  "files": {
+    "markdown": 229,
+    "removed": 222,
+    "manuals": 7,
+    "markdown_bytes_before": 1479235,
+    "markdown_bytes_after": 31529,
+    "explicit_content_reads": 6,
+    "no_explicit_content_reads": 223,
+    "skills": 0,
+    "cursor": 0,
+    "agent_profiles": 6,
+    "removed_headers": 888,
+    "locked_headers": 55,
+    "unchanged_migrations": 59
+  },
+  "classification": {
+    "method": "heuristic",
+    "duplicate": 9034,
+    "mechanizable": 3597,
+    "judgment": 9787,
+    "verified_individually": false
+  },
+  "checks": {
+    "java": 147,
+    "plugin": 251,
+    "workspace": 5,
+    "node": 26,
+    "console": 206
+  },
+  "scores": [
+    {
+      "id": "P9",
+      "arm": "A",
+      "round": 1,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 214025,
+      "patch_sha256": "1282e54073fca955f107fd99110be0abd34979daefe8c23f5f02d3a2825c496b",
+      "newline_compatible": false
+    },
+    {
+      "id": "P3",
+      "arm": "A",
+      "round": 2,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 174533,
+      "patch_sha256": "65173e8ff9b7a945abeaffe3f960588293d5b80305983ccc7b86a4b8d35f7317",
+      "newline_compatible": true
+    },
+    {
+      "id": "P4",
+      "arm": "A",
+      "round": 3,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 116680,
+      "patch_sha256": "5cb21349a2d63edce5210939450853ab0ca04bd52ffb4d03186699b1a5bf71b6",
+      "newline_compatible": false
+    },
+    {
+      "id": "P2",
+      "arm": "B",
+      "round": 1,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 69047,
+      "patch_sha256": "227ebd914111f89546cdaab88ecd652118d4c617acee510932c4c8bae8a0568f",
+      "newline_compatible": false
+    },
+    {
+      "id": "P5",
+      "arm": "B",
+      "round": 2,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 72054,
+      "patch_sha256": "2eb3b5e5253334b3ade3bb66ce883e1a61970c781a3c983ab525c025df78ddfb",
+      "newline_compatible": true
+    },
+    {
+      "id": "P1",
+      "arm": "B",
+      "round": 3,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 55755,
+      "patch_sha256": "3d1d8b92930702dee62c5e517e40c94898c6d83cf3ab5c465bf439513998da70",
+      "newline_compatible": false
+    },
+    {
+      "id": "P6",
+      "arm": "C",
+      "round": 1,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 71585,
+      "patch_sha256": "b6b7724f993ce01410c454074239a32470d4bd9fa00f33bd009d8d076c06bff7",
+      "newline_compatible": true
+    },
+    {
+      "id": "P7",
+      "arm": "C",
+      "round": 2,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 69119,
+      "patch_sha256": "458f04269065f21f83ec8d5491b9b4a4a0f94ed3d00f88b0309223dc060e0d50",
+      "newline_compatible": false
+    },
+    {
+      "id": "P8",
+      "arm": "C",
+      "round": 3,
+      "auto": 10,
+      "judge": 2,
+      "score": 12,
+      "input_tokens": 72485,
+      "patch_sha256": "65ed33d474bd27140ede6d5df1f5d155c76326bbca8862d25f005e7f0d8afbec",
+      "newline_compatible": false
+    }
+  ],
+  "trial_docs": [
+    "CLAUDE.md",
+    "plugin/CLAUDE.md",
+    "plugin/packages/CLAUDE.md",
+    "plugin/packages/bundle/CLAUDE.md",
+    "plugin/packages/bundle/src/CLAUDE.md",
+    "plugin/packages/bundle/tests/CLAUDE.md"
+  ],
+  "evidence_hashes": {
+    "inventory.tsv": "61c13919450a070ef5ae049de1e6d622bb7fd1a37e078914c80fe45b23a5b640",
+    "statements.csv": "74c4a92e9339ae5cb88b1f51395c8b1c7876f2adcfd78b9c674bb179f55938a2",
+    "scorecard.json": "63869f25bf4396b6e77fce7224f054de8a3feb54a418b433a6fe8374f6ac1c39",
+    "access.tsv": "99efccaaf911b7fad21616359d8a39afbca74d9e8aff5d25dff5f28c370d0a80",
+    "probe.mjs": "3699836a8f1935cd920524e809f9834e12ac2766818e6eaa4cf3c4bcd4ffe183"
+  }
+}

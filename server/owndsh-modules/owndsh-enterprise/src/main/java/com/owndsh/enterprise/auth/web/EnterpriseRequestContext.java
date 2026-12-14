@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收服务端固定 tenant、Sa-Token actor 与脱敏 HTTP 关联元数据。
- * [OUTPUT]: 对外提供响应 requestId 及 IdentityMutationContext 转换。
- * [POS]: auth/web 的请求边界值，客户端无法提交或覆盖 tenant、actor、IP 和 user-agent hash。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import com.owndsh.enterprise.auth.application.IdentityMutationContext;

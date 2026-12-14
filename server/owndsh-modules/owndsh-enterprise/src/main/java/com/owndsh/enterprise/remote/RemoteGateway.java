@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Remote frame、已认证 Netty Channel、write promise 和当前设备与租约授权端口。
- * [OUTPUT]: 串行提交握手与密文转发，普通中继和巡检锁外重验，撤租后丢弃在途授权结果。
- * [POS]: remote carrier 状态机。隔离断线清理故障，Host 替换等待新 presence，write future 结算发送预算。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.domain.RemoteTicketState;

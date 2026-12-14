@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 TanStack Table v9 headless 行为与 coss UI Frame/Table/Pagination/InputGroup/Select/Menu/Checkbox/Button/Spinner/Alert。
- * [OUTPUT]: 提供产品资源列表共享的 ProductDataTable 与 coss 风格单元格原语（TableStatusBadge / TableStackCell）：固定列宽预算、防撑爆截断、表头吸顶、表体内滚与底部分页器钉住。
- * [POS]: components/product 的表格唯一实现，不持有领域查询或 mutation。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import {
   columnFilteringFeature,
   columnVisibilityFeature,

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Cookie WebSocket、contracts frame parser、共享 Noise/lease/tunnel 与本人 ticket。
- * [OUTPUT]: 提供单设备单 link 的浏览器连接，只有加密握手、租约和 carrier ready 后才交付，关闭时保留服务端拒绝和准确 link 被接管的原因。
- * [POS]: workspace 的连接所有者；页面关闭立即释放，不重连或重放业务 mutation。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { remoteProtocolSha256, parseRemoteControlFrame, parseRemoteRelayFrame, remoteWebSocketUrl, type RemoteControlFrame, type RemoteRelayFrame } from '@owndsh/contracts';
 import { SecureDshLink, deferred, encodeKey, generateNoiseKeyPair, remoteFrameId, type RemoteDshLink, type SecureLinkConnection } from '@owndsh/remote-core';
 import { issueWorkspaceTicket } from './workspace-api';

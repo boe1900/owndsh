@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 MCP/成员/用户组生成 API、console 权限事实、TanStack Query、ProductDataTable 与 coss UI Tabs/Badge/Button/Card/Input/Select/Checkbox/Field/Alert。
- * [OUTPUT]: 提供默认筛选启用项的 MCP 服务配置与访问授权目录；服务编辑采用 coss UI 分区卡片与吸底操作栏弹窗，服务/授权启停与删除均先确认。
- * [POS]: features/plugins 中独立 /mcp 路由的管理工作台，和插件版本页面共享组件但不再共享菜单或 tab。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-react';

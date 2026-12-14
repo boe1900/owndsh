@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖稳定错误码、显式返回动作和本人设备连接快照/准确断开端口。
- * [OUTPUT]: 将连接错误映射为操作提示并阻断失联工作区；占用时以原生对话框确认准确连接后接管，不重放业务操作。
- * [POS]: workspace 的唯一连接反馈，接管请求独立于已终止的 document link，旧页不会自动抢回。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 const messages: Record<string, string> = {
   ENT_AUTH_REQUIRED: '登录已失效，请重新登录。',
   ENT_DEVICE_REVOKED: '设备已撤销，远控已关闭。',

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 coss UI Card/Tabs/Popover/Field/Input/Button/Badge/Separator、共享 ProductDataTable（TableStackCell / TableStatusBadge）与生成的本人用量接口。
- * [OUTPUT]: 提供面向全部已登录成员的用量页 `PersonalUsagePage`，支持近 7 天/近 30 天/本月/自定义日期区间切换，展示个人用量 KPI、模型用量分布条、消耗趋势与统一 ProductDataTable 近期调用明细。
- * [POS]: features/usage 的个人用量工作台，作为全角色共用的「个人 -> 用量」入口与普通员工默认首页。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { Activity, CalendarRange, Cpu, Layers, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';

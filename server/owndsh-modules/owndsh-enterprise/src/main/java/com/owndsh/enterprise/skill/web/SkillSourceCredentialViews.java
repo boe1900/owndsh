@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 SkillSourceCredential 脱敏领域事实。
- * [OUTPUT]: 提供凭据管理列表的稳定 JSON 投影，不暴露密文。
- * [POS]: skill/web 的凭据展示边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.web;
 
 import com.owndsh.enterprise.skill.domain.SkillSourceCredential;

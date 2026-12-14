@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的品牌 ID、revision/cursor/requestId，以及 auth.yaml 的 UUID v4 installation ID
-# [OUTPUT]: 提供 T05 enroll、heartbeat、设备详情、管理员 cursor list 与 revoke 响应 schema
-# [POS]: contracts/components 的设备纵向协议分片，授权设备 ID 始终来自平台会话而不是请求 header
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 DeviceStatus:
   type: string
   enum: [ACTIVE, REVOKED]

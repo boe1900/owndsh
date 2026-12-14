@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseJsonBodyLimitFilter、Spring mock Servlet 与不可信 JSON bytes。
- * [OUTPUT]: 验证精确上限放行、Content-Length/chunked 超限 413 与 gateway 专用边界。
- * [POS]: common/api 的传输内存边界门禁，证明 MVC 解序列化前已有界读取。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与 skill source credential 表。
- * [OUTPUT]: 实现租户隔离的凭据查询、插入、轮换和撤销。
- * [POS]: skill/persistence 的 PostgreSQL adapter；永不向管理 DTO 返回明文 token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.persistence;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

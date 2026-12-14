@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Netty 出站 WebSocketFrame 与原始 ChannelPromise。
- * [OUTPUT]: 提供可延迟/失败的写入完成边界，记录被接纳的 frame 并由测试 handler 释放自己持有的引用。
- * [POS]: remote 发送测试的慢消费者；Gateway 不可见此夹具，真实 Netty pipeline 负责调用及跨 loop 排队。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import io.netty.channel.ChannelDuplexHandler;

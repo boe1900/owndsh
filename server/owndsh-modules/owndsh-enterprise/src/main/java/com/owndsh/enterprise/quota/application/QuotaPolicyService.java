@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、QuotaPolicyStore、bootstrap revision、AuditSink 与 ID generator。
- * [OUTPUT]: 对外提供 quota policy list/get/create/update/delete/enable/disable 和 revision CAS。
- * [POS]: quota/application 的策略治理用例，配置写与全局 revision/QUOTA_CHANGED 审计原子提交。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

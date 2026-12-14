@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations 与 ent_usage_ledger/sys_user/sys_dept/ent_managed_model 的索引和外键。
- * [OUTPUT]: 对外提供唯一 ledger 插入、显示语义 join、时间/ID 倒序 keyset 分页与实测 Token/配额扣额/未知请求独立聚合。
- * [POS]: quota/persistence 的 prompt-free 用量 adapter，显示 join 和筛选字段白名单固定且不拼接用户输入。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import com.owndsh.enterprise.common.api.EnterpriseCursorCodec.TimePosition;

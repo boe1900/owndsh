@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、Jackson、V1/V15 ent_managed_model 与 ent_model_provider。
- * [OUTPUT]: 对外提供 provider-name/reasoning join、keyset 查询、删除阻塞统计和模型 revision/status/delete CAS。
- * [POS]: model/persistence 的受管模型 PostgreSQL adapter，所有 join 显式绑定 tenant。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.model.domain.ManagedModel;

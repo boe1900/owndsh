@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影 ManagedModel 的连接、供应商、模型能力与状态事实。
- * [OUTPUT]: 对外提供模型管理响应 DTO。
- * [POS]: model/web 的模型输出边界，不暴露 endpoint 或 credential。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 import com.fasterxml.jackson.annotation.JsonInclude;import com.owndsh.enterprise.model.domain.*;import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)

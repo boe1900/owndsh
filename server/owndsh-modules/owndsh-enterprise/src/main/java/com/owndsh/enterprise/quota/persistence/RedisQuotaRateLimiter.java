@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Redisson RScript、StringCodec、60 秒滑窗与 120 秒并发 lease TTL。
- * [OUTPUT]: 对外提供全部适用 policy 按 (policy × user) 隔离的原子 acquire、续租、释放和实时计数。
- * [POS]: quota/persistence 的 Redis adapter，单 Lua 保证 RPM/并发多策略全成或全败。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import com.owndsh.enterprise.quota.application.QuotaExceededException;

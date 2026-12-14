@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收浏览器/手机控制端的 controller identity、能力和版本声明。
- * [OUTPUT]: 提供经过长度、格式、重复项和 X25519 公钥校验的 ticket 请求。
- * [POS]: remote/application 的不可信 HTTP 输入边界，不承载业务 RPC 参数。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.application;
 
 import com.owndsh.enterprise.remote.RemoteProtocol;

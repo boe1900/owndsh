@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 tenant/source/keyset 分页查询、映射聚合与 expected revision。
- * [OUTPUT]: 对外提供组映射 CRUD、用户组存在性、批量解析与可检测变化的来源成员关系同步。
- * [POS]: IdentityGroupMappingService/ExternalIdentityService 的持久化 DIP 端口，隔离用户组关系 SQL。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.ExternalGroupMapping;

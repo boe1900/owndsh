@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 installation 公开入口与 Node 临时文件系统
- * [OUTPUT]: 验证 UUID v4、并发首次启动稳定性、0600 权限、严格字段和损坏文件 fail-closed
- * [POS]: platform-client 持久化边界测试，证明 device.json 只含非秘密 installation 事实
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'

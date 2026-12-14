@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 tenant 与 release 目录领域事实。
- * [OUTPUT]: 提供已发布目录查询、release 状态变更和登记端口。
- * [POS]: skill/application 的 PostgreSQL DIP 边界，隐藏 JSONB、分页和租户 SQL。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.persistence;
 
 import com.owndsh.enterprise.skill.domain.SkillRelease;

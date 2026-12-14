@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、grant/grant_subject/model-set/model/provider、产品用户组与 Host sys_user。
- * [OUTPUT]: 对外提供多主体授权 CRUD、主体集合投影及携带协议/推理事实的 ACTIVE 有效候选 SQL。
- * [POS]: model/persistence 的授权 PostgreSQL adapter，策略 = 资源 × 主体类型，企业事实按 tenant 约束。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.model.domain.GrantSubjectType;

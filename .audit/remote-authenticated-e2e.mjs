@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖运行中的 OwnDsh HTTP/Remote listener、PostgreSQL/Redis、Vite 开发代理和 ws 客户端。
- * [OUTPUT]: 创建隔离测试账号，经过真实 PKCE、设备注册、Host 直连与 Vite 代理控制端完成 Remote Relay 验收，并写入无密证据。
- * [POS]: .audit 的认证 Remote 联调验证器，不改变产品认证、设备或 Remote 实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

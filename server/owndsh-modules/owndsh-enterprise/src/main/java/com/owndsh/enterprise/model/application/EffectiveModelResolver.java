@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ModelGrantStore 返回的 ALL_MEMBERS/MEMBER ACTIVE 授权候选。
- * [OUTPUT]: 对外提供全员与当前成员并集、去重并以排序首项作为 fallback default 的有效模型目录。
- * [POS]: model/application 的纯授权裁决器，bootstrap 与 T10 网关应共享这一真源。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.model.domain.GrantedModel;

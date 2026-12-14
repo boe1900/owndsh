@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 GitLab/GitHub ZIP 归档；每个仓库必须只包含一个 SKILL.md。
- * [OUTPUT]: 输出规范化的 OwnDsh skill ZIP、WorkBuddy 调用元数据和 SHA-256 摘要。
- * [POS]: skill/application 的供应链信任边界；拒绝路径穿越、超限归档、重复文件和坏 frontmatter。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import java.io.ByteArrayInputStream;

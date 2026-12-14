@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖共享 RemoteGatewayFixture、可控出站 promise 与 EmbeddedChannel 虚拟时间。
- * [OUTPUT]: 验证实际 UTF-8/帧数预算、完成回收、单次终止、撤权、新旧 Channel 隔离及同步失败重入。
- * [POS]: remote carrier 发送生命周期回归；通过接纳帧、对端通知、租约释放和 refCnt 观察预算边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import io.netty.channel.embedded.EmbeddedChannel;

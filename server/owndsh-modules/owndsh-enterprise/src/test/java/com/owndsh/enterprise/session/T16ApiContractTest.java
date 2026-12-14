@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 runtime/admin Session Controller、MockMvc、权限注解、稳定异常映射与派生 JSON schemas。
- * [OUTPUT]: 验证八个 T16 operation、正文独立权限、严格响应和全部 Session 稳定错误状态。
- * [POS]: T16 Server/OpenAPI 同步门禁；application 用 mock 隔离 HTTP 翻译，真实事务由集成测试覆盖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

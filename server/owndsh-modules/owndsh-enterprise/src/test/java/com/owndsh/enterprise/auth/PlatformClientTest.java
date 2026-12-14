@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖固定 public client 的回调策略与 UUID installation 约束。
- * [OUTPUT]: 验证移动回调逐字放行、相近 URI 拒绝，以及原有 loopback 和管理端边界。
- * [POS]: auth 的纯领域边界回归，不依赖 Redis 或浏览器。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.domain.PlatformClient;

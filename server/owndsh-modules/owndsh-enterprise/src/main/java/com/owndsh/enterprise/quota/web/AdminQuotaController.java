@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 QuotaPolicyService/UsageQuery、管理员可信上下文、cursor 与 ent:grant 权限。
- * [OUTPUT]: 提供 `/enterprise/admin/v1/quotas` CRUD、enable/disable 和当前窗口查询。
- * [POS]: quota/web 的策略管理入口，创建要求 UUID v4，更新/状态/删除要求 If-Match。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

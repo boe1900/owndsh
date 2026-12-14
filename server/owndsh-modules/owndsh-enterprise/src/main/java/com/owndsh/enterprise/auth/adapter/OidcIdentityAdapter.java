@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Nimbus Discovery/Authorization Code/PKCE/IDTokenValidator、SecretCipher 与端点安全策略。
- * [OUTPUT]: 对外提供 OIDC 授权 URI、code 交换、Discovery 算法/issuer/aud/nonce/JWKS 校验和白名单 principal 投影。
- * [POS]: IdentityAdapter 的 OIDC 实现，外部 Token 和原始 claims 在方法边界内终止。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.adapter;
 
 import com.nimbusds.jose.JWSAlgorithm;

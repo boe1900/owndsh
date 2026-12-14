@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖策略作用域、状态和一次成功写入前后 revision。
- * [OUTPUT]: 对外提供 QUOTA_CHANGED 审计允许的脱敏字段。
- * [POS]: quota/application 的审计 metadata 白名单，不复制具体限额或 subject 名称。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

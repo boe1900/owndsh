@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收连接操作、Provider/Connection 身份、密钥替换标志及资源/bootstrap revision。
- * [OUTPUT]: 对外提供 MODEL_CONNECTION_CHANGED 审计 metadata 白名单。
- * [POS]: model/application 的连接敏感操作审计 DTO，不承载 credential、URL 或上游响应。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

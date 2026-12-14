@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收模型可见 system/messages/tools JSON UTF-8 字节数与客户端可选输出上限。
- * [OUTPUT]: 对外提供详细设计固定的输入向上估算和请求级输出预留 Token。
- * [POS]: quota/application 的唯一估算算法；不读取模型 profile，也不裁决模型能力。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 public final class QuotaTokenEstimator {

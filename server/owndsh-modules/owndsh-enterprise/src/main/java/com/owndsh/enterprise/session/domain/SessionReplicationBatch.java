@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合 ent_replication_batch 的幂等键、设备、连续范围和两个 SHA-256。
- * [OUTPUT]: 对外提供可判定完整重复请求的不可变批次成功事实。
- * [POS]: session/domain 的幂等终态，不保存 header、title 或事件正文。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.domain;
 
 import java.time.Instant;

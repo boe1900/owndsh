@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 MCP server、CAS revision 与 catalog JSON 数据。
- * [OUTPUT]: 提供 tenant 隔离的持久化、授权 CAS 修改/删除、有效配置与事务内主体锁定端口。
- * [POS]: mcp/persistence 的 DIP 边界；application 不依赖 SQL/JSONB 细节。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.persistence;
 
 import com.owndsh.enterprise.mcp.domain.McpServer;

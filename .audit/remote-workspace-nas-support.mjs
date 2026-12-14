@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 home-nas SSH、已安装的官方 ARM64 npm Harness、同轮插件与 NAS 独立 Docker profile。
- * [OUTPUT]: 提供 NAS Host 启动、回环页面/PKCE 转发、受控文件读取与无密拓扑证据。
- * [POS]: 共用工作区验收器的 NAS 环境适配层；SSH 仅管理测试环境，业务 Relay 直接访问 NAS 平台。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'

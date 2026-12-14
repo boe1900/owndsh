@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 WireMock、JdkProviderProbe 与本机真实 HTTP socket。
- * [OUTPUT]: 验证 `/models`、Authorization、Harness 模型字段提取、状态分类与禁止 redirect follow。
- * [POS]: T08 provider test API 的上游协议单测，只有脱敏 id/name/容量能越过响应边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model;
 
 import com.github.tomakehurst.wiremock.WireMockServer;

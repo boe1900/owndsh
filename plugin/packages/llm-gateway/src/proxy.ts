@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node HTTP/stream/crypto、EnterprisePlatformService 认证请求与三种官方 wire 路径
- * [OUTPUT]: 提供随机端口与 bearer 保护、32 MiB 请求体上限、先回 413 再限时排空上传、透明 SSE relay 与平台错误投影
- * [POS]: llm-gateway 的 Host 私有认证桥，绕开浏览器 carrier；成功请求与响应字节不解析、不改写
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { finished } from 'node:stream/promises'

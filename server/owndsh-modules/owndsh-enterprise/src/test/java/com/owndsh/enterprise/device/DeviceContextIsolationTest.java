@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 OwnDshDeviceRequestContextResolver、mock PlatformSessionGateway 与伪造 X-Device-Id request。
- * [OUTPUT]: 验证设备授权上下文只使用 Sa-Token session deviceId，完全忽略客户端设备 header。
- * [POS]: T05 伪造设备 header 安全门禁，直接测试 HTTP 信任边界而非字段命名约定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device;
 
 import com.owndsh.enterprise.auth.EnterpriseIdentityProperties;

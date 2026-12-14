@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 DeviceService ACTIVE 校验、用户 store、模型/配额/插件/技能 catalog 与全局 revision store。
- * [OUTPUT]: 对外提供当前 dsh-desktop 设备的用户、设备、revision、有效模型/配额/插件/已发布技能目录快照。
- * [POS]: model/application 的 bootstrap 组合服务，复用各 runtime 裁决且 Session 切片留给 T16。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.device.application.DeviceCallContext;

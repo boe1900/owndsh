@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 汇集一次身份配置写操作的 tenant、actor 与脱敏 HTTP 审计上下文。
- * [OUTPUT]: 对外提供经过基本边界校验且防御性复制 hash 的 IdentityMutationContext。
- * [POS]: web 层到身份写服务的审计 command，不包含请求正文、身份配置或秘密。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import java.util.Objects;

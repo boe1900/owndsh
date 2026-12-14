@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseSkillStore 和最小本地 API double
- * [OUTPUT]: 验证技能清单刷新、启用、卸载与 Host 文件动作串行边界
- * [POS]: dsh-ui 技能状态控制器回归，锁定动作只更新本地投影且错误不吞掉
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it, vi } from 'vitest'
 import type { EnterpriseLocalApi } from '../src/local-api.js'
 import { EnterpriseSkillStore } from '../src/skill-store.js'

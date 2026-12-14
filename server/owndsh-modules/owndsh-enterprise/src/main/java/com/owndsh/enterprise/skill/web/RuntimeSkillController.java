@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SkillRuntimeService、公开源码回源校验器和可信 DeviceRequestContextResolver。
- * [OUTPUT]: 提供当前 ACTIVE Harness 设备的已发布 skill 目录与制品代理下载。
- * [POS]: skill/web 的 runtime 入口；不接受用户、设备或租户选择，也不处理 assignment/inventory。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.web;
 
 import com.owndsh.enterprise.common.api.EnterpriseResponse;

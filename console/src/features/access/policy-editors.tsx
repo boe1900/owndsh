@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 TanStack Form、Zod、成员目录、产品对话框、生成的用户组/模型集/授权/配额 DTO 与 coss UI Avatar/Badge/Button/Card/Checkbox/Empty/Field/Fieldset/Input/InputGroup/Switch/Alert。
- * [OUTPUT]: 提供模型授权、互斥 TOKEN/RATE 策略编辑器、删除确认对话框与 compactTokens 工具。
- * [POS]: features/access 的纯表单层；共享主体/资源外壳，但不让 Token 窗口与 RPM/并发出现在同一表单。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useForm } from '@tanstack/react-form';
 import { Building2, Check, Cpu, Globe, Image as ImageIcon, Layers, Search, Server, Sparkles, UserCheck, X } from 'lucide-react';
 import { useState } from 'react';

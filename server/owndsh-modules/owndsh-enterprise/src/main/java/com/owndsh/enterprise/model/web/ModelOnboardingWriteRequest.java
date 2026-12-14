@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已有或新建供应商、连接凭据及首批模型配置。
- * [OUTPUT]: 提供组合创建所需的 providerId/providerSpec、connectionSpec 和模型 specs。
- * [POS]: model/web 的向导写入边界，凭据只在请求生命周期内存在。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import com.owndsh.enterprise.model.application.ModelOnboardingSpec;

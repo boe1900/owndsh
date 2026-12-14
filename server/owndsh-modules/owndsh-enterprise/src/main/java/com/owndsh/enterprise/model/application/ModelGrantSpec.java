@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 MODEL_SET/MODEL 资源、ALL_MEMBERS/ACCESS_GROUP/MEMBER 主体集合与授权状态。
- * [OUTPUT]: 对外提供携带主体集合的授权写 command。
- * [POS]: model/application 的授权配置边界，主体存在性和重复约束由事务服务裁决。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.model.domain.GrantSubjectType;

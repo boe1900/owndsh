@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖原生 Modal/Button/Switch、远控状态控制器与账号 launcher 的登录门禁
- * [OUTPUT]: 提供自适应设备选择弹窗、持续机器标识、断线阻断与无效 view 返回入口
- * [POS]: dsh-ui 的远程工作区呈现层；业务内容继续由官方原生页面渲染，所有切换均整页导航
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { Button, Modal, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
 import { ArrowLeft, CircleAlert, Laptop, LoaderCircle, Monitor, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'

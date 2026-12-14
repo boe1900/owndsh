@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EffectiveQuotaResolver 与 reservation 固化窗口的统一锁序规则。
- * [OUTPUT]: 验证 adapter 返回乱序时仍按 policy ID 解析，并按 policy/type 而非 window ID 加锁。
- * [POS]: T09 死锁预防单测，守住预留、结算、释放和恢复共享的全局窗口顺序。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.quota.domain.QuotaPolicy;

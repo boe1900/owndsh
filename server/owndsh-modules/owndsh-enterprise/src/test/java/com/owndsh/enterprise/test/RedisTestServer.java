@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Docker、redis:8-alpine、Testcontainers GenericContainer 与 Redisson 4.6.1。
- * [OUTPUT]: 为测试提供共享真实 Redis 容器和隔离 RedissonClient。
- * [POS]: T05 Redis 集成测试基础设施，禁止用 Map/fake 模拟 TTL、GETDEL 或并发原子性。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.test;
 
 import org.redisson.Redisson;

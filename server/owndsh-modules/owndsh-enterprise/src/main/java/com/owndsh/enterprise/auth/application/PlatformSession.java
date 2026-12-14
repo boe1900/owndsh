@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 由 Sa-Token adapter 从当前 Token 的服务端 session/terminal facts 构造。
- * [OUTPUT]: 对外提供可信 user/client/device 上下文，不暴露 Token 字符串。
- * [POS]: auth/device application 的请求授权事实，替代 X-Device-Id 等客户端声明。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.auth.domain.PlatformClient;

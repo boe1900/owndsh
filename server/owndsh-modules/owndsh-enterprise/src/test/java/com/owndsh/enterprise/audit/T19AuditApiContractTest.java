@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 AdminAuditController、MockMvc、权限注解、认证 cursor 与派生 JSON schema
- * [OUTPUT]: 验证 T19 管理查询、requestId 关联、筛选绑定 cursor、稳定 400 和敏感列隔离
- * [POS]: audit HTTP/OpenAPI 同步门禁；查询服务用 mock 隔离，真实 SQL 与 retention 由集成测试覆盖
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

@@ -1,10 +1,3 @@
-<!--
-[INPUT]: 依赖 npm next 包、Harness 官方 plugin/profile/settings/credentials 扩展点与 OwnDsh Server。
-[OUTPUT]: 提供员工安装、连接、登录、官方 Discover 自定义索引和卸载说明。
-[POS]: npm 包详情页与插件内置 README；面向员工，不承载 workspace 开发细节。
-[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
--->
-
 # owndsh-plugin
 
 OwnDsh 的 DeepSeek Harness 官方扩展点插件。它把 DSH Desktop 或 Harness Web 连接到自托管 OwnDsh Server，让员工使用企业身份、受管模型和受管插件，而不在本机保存供应商 API Key。

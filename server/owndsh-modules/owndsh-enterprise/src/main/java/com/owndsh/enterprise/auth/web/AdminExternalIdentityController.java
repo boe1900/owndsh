@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ExternalIdentityQueryService、可信管理员上下文与 ent:identity:read 权限
- * [OUTPUT]: 提供 `/enterprise/admin/v1/users/{userId}/identity-summary` 只读管理接口
- * [POS]: auth/web 的 Host 用户扩展入口，只返回脱敏稳定身份摘要
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

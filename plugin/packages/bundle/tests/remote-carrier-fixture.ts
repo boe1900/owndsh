@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖官方 Connection Peer 与 Host carrier 的公开 Gateway 端口类型。
- * [OUTPUT]: 提供可观察 Cookie 准入和订阅生命周期的本地测试夹具。
- * [POS]: bundle 测试的进程内 Gateway 夹具，HTTP 路由由各测试实际监听。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { Context } from '@deepseek-ai/cordis'
 import { Peer } from '@deepseek-ai/dsh-client-connection'
 import type { DshCarrierContext } from '../src/remote/dsh-carrier.js'

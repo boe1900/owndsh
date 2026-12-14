@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterprisePlatformService 状态/短期 carrier 会话、HostBridge、RemoteSocketFactory 与 Remote URL 派生。
- * [OUTPUT]: 对外提供登录状态驱动的 Remote presence runtime、Host hello/connect.accept、撤权清理和 heartbeat。
- * [POS]: bundle/remote 的生命周期组合器，连接核心与业务 bridge 解耦。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type { EnterprisePlatformService } from '@owndsh/platform-client'
 import type { Context } from '@deepseek-ai/cordis'
 import { DefaultHostBridge, type HostBridge } from './host-bridge.js'

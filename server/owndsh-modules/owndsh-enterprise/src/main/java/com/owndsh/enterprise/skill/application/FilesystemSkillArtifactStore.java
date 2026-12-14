@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖受控 artifact 根目录和已校验 ZIP 字节。
- * [OUTPUT]: 以 SHA-256 文件名原子保存/读取不可变 skill 制品。
- * [POS]: skill/application 的单机 artifact adapter；与 GitLab Generic Package Registry adapter 共用同一端口。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import java.io.IOException;

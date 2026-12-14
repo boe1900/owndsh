@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 LocalAccountStore 原子改密、Host LoginFailurePolicy、共享 LOCAL 密码策略与 BCrypt。
- * [OUTPUT]: 对外提供 LOCAL 认证、challenge 后首次改密、已登录用户常规改密和稳定 userId principal。
- * [POS]: IdentityAdapter 的本地实现，认证与两类受限改密分步执行，不承担 challenge 存储或平台会话签发。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.adapter;
 
 import cn.hutool.crypto.digest.BCrypt;

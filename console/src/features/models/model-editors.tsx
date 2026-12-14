@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖生成的 Provider/Connection/ManagedModel DTO、ProductDialog、DSH 十进制 K/M 容量转换工具与 coss UI Button/Card/Input/InputGroup/Select/Switch/Badge/Field/Alert/Spinner。
- * [OUTPUT]: 提供供应商、连接、统一模型维护表单、连接复制默认值、模型接入向导、可用模型容量展示、推理档位映射和基于 Provider ID 的确定性渐变规则。
- * [POS]: features/models 的交互层；保持 Provider、Connection、ManagedModel 的边界，新增/配置/删除模型共用维护表单。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import * as React from 'react';
 import {
   AlertCircle,

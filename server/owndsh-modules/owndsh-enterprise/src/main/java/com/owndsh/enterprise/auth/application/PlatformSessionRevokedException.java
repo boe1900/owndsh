@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 由平台会话 adapter 在服务端确认当前 Token 带设备撤销标记后创建。
- * [OUTPUT]: 对外提供不携带 Token、用户或 installation 的设备会话撤销信号。
- * [POS]: auth application 的基础设施中立失败契约，由设备 Web 边界翻译为 ENT_DEVICE_REVOKED。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 /**

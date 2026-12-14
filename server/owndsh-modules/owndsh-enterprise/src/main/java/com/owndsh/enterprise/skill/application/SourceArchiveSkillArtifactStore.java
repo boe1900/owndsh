@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 不接收服务端制品字节；runtime 通过固定公开源码坐标回源。
- * [OUTPUT]: 声明 SOURCE_ARCHIVE provider，使导入流程跳过服务端持久化。
- * [POS]: skill/application 的无存储 adapter；实际下载与校验由 runtime controller 完成。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import java.io.IOException;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PluginRuntimeService、可信 DeviceRequestContextResolver 。
- * [OUTPUT]: 提供 runtime assignments。
- * [POS]: plugin/web 的 ACTIVE Harness 设备入口，只公开当前授权的安装配置。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.web;
 
 import jakarta.servlet.http.HttpServletRequest;

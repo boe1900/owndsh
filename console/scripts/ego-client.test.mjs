@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖固定 Ego 客户端、真实 React 渲染器和构建期客户端裁剪。
- * [OUTPUT]: 验证实际注册的浏览器面板可渲染，且不展示被远程入口移除的登录操作。
- * [POS]: 固定第三方 UI 的渲染回归，捕获源码替换留下的未定义引用。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createRequire } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收用户组删除前的模型/MCP 授权和外部组映射数量。
- * [OUTPUT]: 对外提供用户组 ENT_RESOURCE_IN_USE 的稳定 details 字段。
- * [POS]: common/api 的结构化用户组删除阻塞载荷。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 /**

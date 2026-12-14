@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL、MemberManagementService、LOCAL BCrypt adapter、mock 审计/治理事件与平台会话端口。
- * [OUTPUT]: 验证 LOCAL 建号/首次改密标记/常规改密，以及角色、状态、身份 CAS 和会话撤销。
- * [POS]: auth 测试的成员写入安全门禁，覆盖产品 API 下方的事务与并发不变量。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import cn.hutool.crypto.digest.BCrypt;

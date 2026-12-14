@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL 17/Flyway V1-V9、设备 JDBC、SecretCipher、Session store/service 与并发连接。
- * [OUTPUT]: 验证连续/重复/gap/diverge/跨设备/并发、精确导出、密文、审计、删除和 retention。
- * [POS]: T16 服务端纵向主验收，覆盖 parser、application、AES-GCM、行锁、唯一约束和 tombstone。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session;
 
 import com.owndsh.enterprise.audit.JdbcAuditSink;

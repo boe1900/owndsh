@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与 Host sys_user 字段约束。
- * [OUTPUT]: 对外提供 active Member 查询及不带部门、岗位或角色的外部成员最小创建。
- * [POS]: PlatformUserStore 的 JDBC adapter，只在 JIT 时复制初始显示名/邮箱，后续身份登录不覆盖成员资料。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import org.springframework.jdbc.core.JdbcOperations;

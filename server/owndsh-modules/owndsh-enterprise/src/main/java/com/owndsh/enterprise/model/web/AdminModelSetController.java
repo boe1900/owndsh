@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ModelSetService、管理员上下文、cursor、Idempotency-Key 与 If-Match。
- * [OUTPUT]: 提供 `/enterprise/admin/v1/model-sets` 的 list/get/create/update/delete API。
- * [POS]: model/web 的模型集管理入口，读写分别受 ent:model 权限保护。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

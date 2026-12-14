@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 enterprise.remote.* 运行配置和 TLS 文件路径。
- * [OUTPUT]: 提供经校验的 Remote listener 配置，避免运行时散落魔法数字。
- * [POS]: remote 的配置边界，所有外部值在此处收敛后再进入 Netty。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;

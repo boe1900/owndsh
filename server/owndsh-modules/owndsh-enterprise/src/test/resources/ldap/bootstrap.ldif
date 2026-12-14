@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 osixia/openldap 自带 dc=example,dc=org 与 admin DN。
-# [OUTPUT]: 提供有组 Alice、无组 Bob、groupOfNames 目录组和 OpenLDAP 自动 entryUUID。
-# [POS]: T04 LDAP Testcontainer 的固定目录数据，不含任何生产身份或秘密。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 dn: ou=people,dc=example,dc=org
 objectClass: organizationalUnit
 ou: people

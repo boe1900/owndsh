@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖服务端 Cookie 会话、console bootstrap、静态角色路由、产品 ConsoleShell 与 coss UI Button/Spinner。
- * [OUTPUT]: 为已登录用户提供个人入口与本人工作区切换，管理页面仍按固定角色裁剪。
- * [POS]: routes 的产品认证与页面可见性边界；不读取 Server 菜单。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { ConsoleShell } from '@/app/console-shell';
 import { isAccountRoute, isProductRoute, productRoutesFor } from '@/app/product-routes';

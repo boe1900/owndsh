@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Request/Response 与原生 carrier 适配器，使用固定 link 记录业务调用。
- * [OUTPUT]: 验证 metadata 关联、业务只送远端一次与跨 origin/非 API 路径拒绝。
- * [POS]: workspace 的传输边界回归，不复制原生 RPC 或加密算法。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { describe, expect, it, vi } from 'vitest';
 import type { DshFetchInit, RemoteDshLink } from '@owndsh/remote-core';
 import { createNativeTransport, nativeApiPath } from './native-transport';

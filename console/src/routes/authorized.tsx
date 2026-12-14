@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖固定无凭据应用链接、统一认证品牌布局与 coss UI Button。
- * [OUTPUT]: 提供网页授权交接说明与自动/手动打开 OwnDsh，不提前宣称 Host READY。
- * [POS]: routes 的公开完成页，仅激活窗口，不接收或转发 code、state、Token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { AuthLayout } from '@/auth/auth-layout';

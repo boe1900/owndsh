@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 OpenLDAP StartTLS 容器、JNDI LdapIdentityAdapter 和 AES-GCM manager secret。
- * [OUTPUT]: 验证 StartTLS 双 bind、稳定 subject、目录查询与 filter 注入防护，以及明文 LDAP 放行和 LDAPS/StartTLS 冲突拒绝。
- * [POS]: T04 LDAP adapter 集成验收，不用 mock 替代目录协议和 TLS 行为。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.adapter.IdentityAuthenticationException;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖生成的用户组 CRUD operation、TanStack Query/Form、成员目录、产品表格/对话框、lib/crypto 与 coss UI Button/Card/Checkbox/Field/Input/InputGroup/Alert。
- * [OUTPUT]: 提供扁平用户组列表、创建、成员整体替换、删除和 revision CAS 管理视图；删除失败只在当前确认弹窗呈现，关闭后清理状态。
- * [POS]: features/members 的批量授权主体管理器；只维护手工成员，身份源同步关系由 Server 独立持有。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useForm } from '@tanstack/react-form';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';

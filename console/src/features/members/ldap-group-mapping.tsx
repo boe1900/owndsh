@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖选定 LDAP 身份源、目录组发现、外部组映射、产品用户组 operation、TanStack Query、产品对话框、lib/crypto 与 coss UI Button/Field/Input/RadioGroup/Select/Alert。
- * [OUTPUT]: 提供绑定单个 LDAP 身份源的 Group DN 映射列表、创建和删除操作；操作失败留在当前表单或确认弹窗，关闭后清理状态。
- * [POS]: features/members 身份接入表格的 LDAP 行操作；只保存映射，不镜像目录成员、不展开嵌套组。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link2, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';

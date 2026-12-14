@@ -1,10 +1,3 @@
-/*
- * [INPUT]: OwnDsh 设置页主题变量与 skill-market 结构
- * [OUTPUT]: 官方 Pill 风格安装筛选与分类筛选、双列技能卡片、搜索栏、图标、安装进度和菜单触发器布局
- * [POS]: 技能 tab 的局部样式，不修改宿主全局样式
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 .market {
   display: flex;
   flex-direction: column;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Cookie bootstrap、固定设备目录、共享加密 link、可选 Ego 能力与冻结官方 UI assembly。
- * [OUTPUT]: 装配独立原生 DSH document，显式断开当前 link、确认接管本人设备，退出时释放连接。
- * [POS]: workspace 的组合根；Console React 与原生 React 不共享渲染树或 Storage。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { loadConsoleBootstrap } from '@/auth/session';
 import { connectBrowserWorkspace } from './browser-link';
 import { loadNativeAssembly, mountNativeAssembly } from './native-assembly';

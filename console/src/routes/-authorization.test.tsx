@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖完整路由树、内存 Router、Testing Library 和生成客户端的实际 fetch 请求。
- * [OUTPUT]: 验证 employee 直接确认原桌面事务、批准/取消账号绑定、未登录恢复和身份绑定强制新鲜认证。
- * [POS]: routes 的统一登录体验门禁，不模拟或绕过实际 PKCE/CSRF 参数装配。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { afterEach, expect, it, vi } from 'vitest';

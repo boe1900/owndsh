@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖显式 AuditAction、actor/result 枚举和 AuditMetadata DTO。
- * [OUTPUT]: 对外提供经过基本不变量校验且防御性复制 hash 的 AuditEvent。
- * [POS]: 业务 Application Service 到只追加 AuditSink 的唯一事件契约。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import java.time.Instant;

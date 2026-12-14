@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影 QuotaUsageQueryService 的有效策略与当前 Token/rate counters。
- * [OUTPUT]: 对外提供 OpenAPI QuotaUsagePolicy 的资源范围、四类 Token 窗口、RPM 与并发切片。
- * [POS]: quota/web 的员工本人用量输出，不暴露其他用户、prompt 或 reservation 内部状态。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.web;
 
 import com.owndsh.enterprise.quota.application.QuotaUsageQueryService;

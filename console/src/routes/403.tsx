@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖当前 enterprise-admin 会话注销动作、TanStack 登录导航、ConfirmDialog 与 coss UI Button。
- * [OUTPUT]: 提供无控制台角色的明确拒绝页和带二次确认的可验证登出入口。
- * [POS]: routes 的固定角色拒绝边界，不把 employee 误导为网络或登录故障。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { LogOut, ShieldX } from 'lucide-react';
 import { useState } from 'react';

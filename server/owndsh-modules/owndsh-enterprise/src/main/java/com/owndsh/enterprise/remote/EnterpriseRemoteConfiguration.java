@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JsonMapper、Remote listener 配置、公开站点与 Console 调试来源配置。
- * [OUTPUT]: 装配身份配置派生的 Cookie 名与 Origin、审计持久化、HTTP/Netty 共用 Gateway 及 listener。
- * [POS]: remote 模块的 composition root，默认关闭且缺少生产认证器时拒绝所有连接。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.auth.EnterpriseIdentityProperties;

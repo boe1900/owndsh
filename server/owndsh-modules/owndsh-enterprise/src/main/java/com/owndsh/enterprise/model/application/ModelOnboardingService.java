@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 provider、connection、credential 与首批模型配置，并复用各领域服务。
- * [OUTPUT]: 在单个数据库事务中创建供应商、连接和受管模型。
- * [POS]: model/application 的向导聚合用例，保证组合创建失败时整体回滚。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.model.domain.ManagedModel;

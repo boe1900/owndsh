@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 dsh-ui Client apply 与结构化 slots/remote test double
- * [OUTPUT]: 验证本机设置/账号/门禁与独立远端页注册分支，远端不创建本机控制面或订阅远端设置
- * [POS]: dsh-ui Client 组合回归测试，锁定官方扩展路线且不把 Host Context 传入 React
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   apply,

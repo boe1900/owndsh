@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 E23-E35 已创建的真实模型、可控上游、锁定 Harness checkout、当前 bundle、 LOCAL 管理凭据。
- * [OUTPUT]: 提供共用登录 opener/进程生命周期工具并执行 E36-E47 的真实 Harness 登录、模型重试、插件调和、设备撤销、审计与 Session 停用验收。
- * [POS]: scripts 的 Harness 纵向验收模块；复用官方 Agent 与插件 CLI，企业 Server 不接管客户端协议语义。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

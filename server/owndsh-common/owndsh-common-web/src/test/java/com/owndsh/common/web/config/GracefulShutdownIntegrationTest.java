@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring Boot 4 graceful shutdown、真实 Jetty 随机端口与受控慢请求。
- * [OUTPUT]: 验证 context 关闭会等待已进入 Controller 的请求完成再停机。
- * [POS]: common-web 的真实 Server drain 门禁，不依赖企业数据库或外部服务。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.web.config;
 
 import org.junit.jupiter.api.Tag;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 tenant、catalog/version CAS、完整 assignment 集合。
- * [OUTPUT]: 提供自然键幂等、版本范围迁移、包/版本及关联范围删除、USER→DEPT→ALL 生效查询端口。
- * [POS]: plugin application 的 PostgreSQL DIP 边界，隐藏 JSONB/窗口函数和 SQL 锁细节。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.persistence;
 
 import com.owndsh.enterprise.plugin.domain.PluginAssignment;

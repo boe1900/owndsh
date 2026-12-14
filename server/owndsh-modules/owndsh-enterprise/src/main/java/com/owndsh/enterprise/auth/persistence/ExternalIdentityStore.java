@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收稳定 source/issuer/subject、source/user 查询和登录同步数据。
- * [OUTPUT]: 对外提供 external identity find/insert/touch 与 tenant/user 摘要查询持久化端口。
- * [POS]: ExternalIdentityService 的 DIP 边界，唯一约束冲突由 application 映射稳定错误码。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.ExternalIdentity;

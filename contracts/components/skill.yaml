@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的 ID、revision、requestId 与严格成功 envelope
-# [OUTPUT]: 提供 OwnDsh skill 目录、发布状态与按需制品下载 schema；不提供 assignment/inventory
-# [POS]: contracts/components 的技能市场真源；Skill 只由发布状态决定可见性，安装事实留在客户端
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 SkillReleaseId:
   type: string
   pattern: '^[1-9][0-9]{0,18}$'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收登录编排已分类的固定协议错误码。
- * [OUTPUT]: 对外提供不携带密码、Token、用户名或上游响应的认证流程异常。
- * [POS]: auth application 到统一 HTTP 异常边界的稳定失败契约。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import java.util.Set;

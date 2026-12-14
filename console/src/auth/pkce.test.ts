@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Vitest、Node 密码学参考实现、生成 API 与浏览器 PKCE 状态机。
- * [OUTPUT]: 验证 S256 一次性交换、新鲜登录续授原事务、固定移动回调与 loopback 边界及安全返回路径。
- * [POS]: auth 的 HTTP 登录与返回路径回归，锁定客户端请求中的 proof 和回调使用同一 verifier。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createHash, webcrypto } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { client } from '@/api/generated/client.gen';

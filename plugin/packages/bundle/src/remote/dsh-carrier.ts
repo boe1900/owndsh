@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 使用官方 Connection 的 API Peer、Gateway wireStream、固定回环 origin 和 WorkspaceRegistry。
- * [OUTPUT]: 为授权 link 提供共享同一 Peer 的进程内订阅、HTTP、资源准入和按 link 读取大消息。
- * [POS]: remote Host 的原生执行接缝；持有 Peer 生命周期和 Host 私有 Cookie。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createRequire } from 'node:module'
 import type { Logger } from '@deepseek-ai/cordis'
 import type { TypertGateway } from '@deepseek-ai/dsh-api-gateway'

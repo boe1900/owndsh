@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 反序列化模型集名称、可选描述与完整成员模型 ID 列表。
- * [OUTPUT]: 对外提供经过字符串 Snowflake ID 解析的模型集写请求。
- * [POS]: model/web 的模型集请求边界，成员更新采用整体替换而非增量命令。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import java.util.List;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 React DOM、TanStack Query/Router、Inter/JetBrains Mono 与 coss UI 全局样式。
- * [OUTPUT]: 将产品控制台挂载到 index.html，并在挂载阶段同步持久化主题。
- * [POS]: console 的 Vite 浏览器入口，只装配全局 provider 和主题运行时，不承载页面业务。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode, useEffect } from 'react';

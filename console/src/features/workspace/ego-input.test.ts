@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Promise/Response 与有界 Ego 输入队列。
- * [OUTPUT]: 验证点击保序、移动合并不跨按键、失败释放和断线不重放。
- * [POS]: 浏览器输入语义回归；发送延迟由可控响应表达。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { describe, expect, it, vi } from 'vitest';
 import type { EgoInput } from '@owndsh/contracts';
 import { EgoInputQueue } from './ego-input';

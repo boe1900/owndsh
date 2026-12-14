@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Harness `ctx.webServer.register()` route port、平台操作端口及组合层注入的插件动作端口
- * [OUTPUT]: 提供回环同源账号/配置按需刷新与技能目录、安装/更新操作的严格 JSON 路由，无常驻状态连接
- * [POS]: platform-client 的 Host/Client 同源协作边界，只序列化脱敏 DTO 并把认证 HTTP 留在 Host Service
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type {
   BootstrapSnapshot,

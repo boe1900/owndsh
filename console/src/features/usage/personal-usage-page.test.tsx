@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖生成 SDK、TanStack Query、Testing Library 和可控的本人用量响应。
- * [OUTPUT]: 验证真实字段映射、时间筛选、明细续页、失败重试和空数据状态。
- * [POS]: features/usage 的接口对接回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';

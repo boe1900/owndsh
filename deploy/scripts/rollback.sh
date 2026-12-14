@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖 upgrade 保存的 rollback.env、当前 Compose 与仍在本机的上一组应用镜像。
-# [OUTPUT]: 切回上一 release 的 Server/Console 镜像、Compose 指针与待分发 Harness bundle，并校验数据卷和 key 未变化。
-# [POS]: T21 应用回滚边界；禁止 down -v、数据库 restore、migration undo 或 key 替换。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$script_directory/common.sh"

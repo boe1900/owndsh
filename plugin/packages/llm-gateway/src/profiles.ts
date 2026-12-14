@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖平台 bootstrap 的受管模型事实、Host 私有代理地址/bearer 与官方 dsh-llm-pi-ai profile 类型
- * [OUTPUT]: 对外提供三协议企业 route、动态 default sentinel 与遵循官方重试默认值的纯 profile 投影
- * [POS]: llm-gateway 的配置桥，只翻译企业目录事实，不接触消息、工具、回放、SSE 或上游凭据
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type {
   PiAiCompatProfile,
   PiAiModelProfile,

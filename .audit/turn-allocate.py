@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""
-[INPUT]: 依赖环境变量 TURN_HOST、TURN_PORT、TURN_USERNAME、TURN_CREDENTIAL 的短时 coturn REST 凭据。
-[OUTPUT]: 向指定 TURN UDP 端点执行一次 STUN Allocate，并输出无密 JSON 结果。
-[POS]: .audit 的原生 UDP TURN 验收器，被 NAS 跨机器部署脚本调用，不保存凭据。
-[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-"""
-
 import hashlib
 import hmac
 import json

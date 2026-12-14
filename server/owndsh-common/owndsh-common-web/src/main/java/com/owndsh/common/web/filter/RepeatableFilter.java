@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Servlet 请求路径、方法与 Content-Type。
- * [OUTPUT]: 为普通 JSON 提供重复读取；模型网关保留原始请求流，由 Controller 限量读取。
- * [POS]: common-web 的请求预读边界，不能在模型网关字节上限执行前把请求体缓存到内存。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.web.filter;
 
 import jakarta.servlet.*;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 MCP server domain 与端侧 assignment 投影。
- * [OUTPUT]: 验证 runtime snapshot 不泄漏管理端字段，保持插件严格契约可解析。
- * [POS]: mcp/web DTO 回归门禁，隔离数据库和 HTTP 控制器。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp;
 
 import com.owndsh.enterprise.mcp.domain.McpServer;

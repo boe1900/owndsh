@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 NAS 上的 OwnDsh HTTP/Remote listener、临时本地测试账号、ws 客户端、原生 UDP TURN 探针与 Remote wire 常量。
- * [OUTPUT]: 验证跨机器 PKCE、设备注册、Host/Controller Relay、Lease 撤销、TURN Allocate 和设备撤权，并写入无密证据。
- * [POS]: .audit 的 NAS 部署验收器，不修改产品认证、设备或 Remote 实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'

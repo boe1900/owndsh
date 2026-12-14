@@ -1,9 +1,3 @@
-/**
- * [INPUT]: npm Harness Web runtime、已安装 OwnDsh 的隔离 profile、Playwright 与本地 HTTP 协议桩。
- * [OUTPUT]: 浏览器登录、官方 Plugins → Discover 自定义索引入口、MCP 操作和真实 AgentLoop 的 tool_search、结构化结果、资源与 SDK OAuth 回归证据。
- * [POS]: 跨版本组合验收；复制 profile 后运行，模型只返回确定性工具调用，所有外部服务均在回环地址。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'

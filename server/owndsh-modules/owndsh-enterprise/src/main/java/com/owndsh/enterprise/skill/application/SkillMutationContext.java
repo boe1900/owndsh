@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收可信管理请求的租户、操作者、requestId 和脱敏来源信息。
- * [OUTPUT]: 提供 skill catalog 写操作共用的审计上下文。
- * [POS]: skill/application 的管理写入边界，不让 Controller 直接拼审计事件。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import java.util.Objects;

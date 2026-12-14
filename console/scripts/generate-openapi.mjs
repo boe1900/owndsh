@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 contracts/enterprise-openapi.yaml 协议真源与 @hey-api/openapi-ts。
- * [OUTPUT]: 生成 console 专用 TypeScript DTO、Fetch client 和强类型 operation。
- * [POS]: console 的协议派生入口，保持管理前端从 OpenAPI 真源生成而不依赖旧 Umi 客户端。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createClient } from '@hey-api/openapi-ts';
 import { resolve } from 'node:path';
 

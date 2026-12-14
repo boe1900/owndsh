@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合后台生成的 providerKey、显示名称、描述、状态与 revision。
- * [OUTPUT]: 对外提供只含供应商元信息的 ModelProvider 聚合。
- * [POS]: model/domain 的供应商元信息聚合根；端点和密钥属于 ProviderConnection。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import java.util.Objects;

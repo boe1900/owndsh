@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Redis 8、RedisQuotaRateLimiter Lua、滑窗与短测试 lease TTL。
- * [OUTPUT]: 验证多策略全成全败、RPM 保留、并发释放、续租与 TTL 崩溃回收。
- * [POS]: T09 Redis 原子性门禁，不用 Map/fake 模拟 Lua、ZSET 或过期语义。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota;
 
 import com.owndsh.enterprise.quota.application.QuotaExceededException;

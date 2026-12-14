@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 McpService 与可信 DeviceCallContext。
- * [OUTPUT]: 返回当前用户被授予的 MCP assignments。
- * [POS]: mcp/web 的端侧 bootstrap 入口，不接受客户端自填 tenant/user/device。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.web;
 
 import com.owndsh.enterprise.common.api.EnterpriseResponse;

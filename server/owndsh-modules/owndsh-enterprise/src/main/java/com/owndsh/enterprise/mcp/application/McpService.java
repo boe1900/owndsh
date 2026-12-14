@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 MCP store、事务、revision 和可信管理/runtime 上下文。
- * [OUTPUT]: 提供 server CRUD/CAS、assignment、catalog 与授权创建/启停/删除；授权及 bootstrap revision 同事务提交。
- * [POS]: mcp/application 的唯一业务编排层；不保存用户 API Key/OAuth token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.application;
 
 import com.owndsh.enterprise.audit.*;

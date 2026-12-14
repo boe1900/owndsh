@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖身份源 operation、TanStack Query、产品表格/编辑器、LDAP 组映射弹窗、lib/crypto 与 coss UI Badge/Button/Alert。
- * [OUTPUT]: 提供默认筛选启用项的 OIDC/LDAP/LOCAL 身份接入、连接测试、确认后的启停，以及绑定具体 LDAP 来源的组映射入口。
- * [POS]: features/members 的身份接入工作台；Server 独占 secret、endpoint、revision 和身份源状态裁决。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FlaskConical, Link2, Pencil, Plus, Power, PowerOff } from 'lucide-react';
 import { useMemo, useState } from 'react';

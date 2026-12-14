@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖已构建 bundle tgz、同级锁定 Harness checkout、Corepack pnpm 与临时 DSH_HOME
- * [OUTPUT]: 提供零业务配置安装、官方 settings 地址写入、真实 Web/API/Client 与 SSE 退役、插件状态与 installation smoke
- * [POS]: plugin 的 T01/T06 组合验收入口，只写临时目录并断言同级 Harness 跟踪工作区始终干净
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { spawn } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

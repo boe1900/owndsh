@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 QuotaWindowCalculator、QuotaTokenEstimator 与 Asia/Shanghai 冻结时区。
- * [OUTPUT]: 验证连续 5 小时、自然日/周/月边界和字节除三向上估算。
- * [POS]: T09 纯逻辑门禁，防止 JVM 默认时区或整数截断改变计费。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota;
 
 import com.owndsh.enterprise.quota.application.QuotaTokenEstimator;

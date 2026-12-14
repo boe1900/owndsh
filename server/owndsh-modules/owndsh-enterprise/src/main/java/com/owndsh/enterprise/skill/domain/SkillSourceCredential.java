@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖租户、凭据备注、兼容性来源范围、密文和平台撤销状态。
- * [OUTPUT]: 对外提供脱敏的仓库访问凭据事实；密文仅在服务端内部使用。
- * [POS]: skill/domain 的来源凭据身份，与 SkillRelease 通过 credentialId 关联。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.domain;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

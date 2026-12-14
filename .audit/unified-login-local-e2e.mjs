@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实本地 Server/Console、隔离 rc.5 Harness profile、新打包插件和 Chromium；测试密码仅从环境读取。
- * [OUTPUT]: 验证新鲜登录无需二次确认、已有会话需确认、验证码/首次改密、employee、拒绝与退出隔离，以及底部企业账号菜单/折叠/设置/退出确认，输出无密证据及截图。
- * [POS]: .audit 的统一登录跨端联调器；不模拟认证 API，不触碰日常 profile，系统 URL opener 只交接给测试浏览器。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'

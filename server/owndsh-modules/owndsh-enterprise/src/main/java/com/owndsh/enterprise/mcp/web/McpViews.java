@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 MCP domain 对象和 runtime 用户身份。
- * [OUTPUT]: 投影协议允许的 server/grant/snapshot 字段。
- * [POS]: mcp/web 的统一响应投影，不输出秘密。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.web;
 
 import com.owndsh.enterprise.mcp.domain.McpServer;

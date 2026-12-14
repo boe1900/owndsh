@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖固定官方会话导出客户端、实际注册的菜单动作和构建期网络适配。
- * [OUTPUT]: 验证复制的 Markdown 字节、用户激活时的延迟剪贴板、读取失败和错误 MIME 的原生提示。
- * [POS]: 原生复制动作的行为回归；隔离网络与剪贴板边界，不重写官方控制器。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createRequire } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'

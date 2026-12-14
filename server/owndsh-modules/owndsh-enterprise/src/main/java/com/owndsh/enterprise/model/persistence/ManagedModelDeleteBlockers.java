@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收同一 tenant 下模型的授权、模型集、配额与用量引用统计。
- * [OUTPUT]: 对外提供删除前置检查所需的稳定计数与空判断。
- * [POS]: model/persistence 的删除约束事实，供应用层转换为用户可理解的资源占用错误。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 /**

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 upstream 的 Desktop/Harness 版本锁与 Git CLI
- * [OUTPUT]: 对外提供 Desktop→Harness 一致性与本地 checkout 基线检查
- * [POS]: scripts 的客户端基线工具，以 Desktop 为 Harness 兼容版本真源
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'

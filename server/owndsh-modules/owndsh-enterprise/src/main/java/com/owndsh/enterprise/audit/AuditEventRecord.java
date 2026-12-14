@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ent_audit_event 的不可变列与已校验 JSON object metadata
- * [OUTPUT]: 提供管理查询所需且不暴露 source IP/user-agent hash 的账本投影
- * [POS]: audit 查询领域值，隔离存储细节与 Web ID 序列化
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import tools.jackson.databind.JsonNode;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖公开源码 adapter、归档校验器、artifact provider 和 catalog 状态机。
- * [OUTPUT]: 将固定 GitLab/GitHub revision 导入为已校验的 DRAFT release；默认不持久化制品。
- * [POS]: skill/application 的 P1 导入编排；不自动发布、不自动分配。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import java.util.Objects;

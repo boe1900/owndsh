@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖原生 WorkspaceRegistry 的可信目录和公开 mux 协议。
- * [OUTPUT]: 提供逐端点准入、原生插件管理与自动化任务 RPC 及工作区 realpath 约束；通用设置、凭据和版本豁免保持关闭。
- * [POS]: remote Host 的业务权限边界；agent/terminal 仍以原生 DSH 的 OS 用户执行。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { realpath } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { z } from 'zod'

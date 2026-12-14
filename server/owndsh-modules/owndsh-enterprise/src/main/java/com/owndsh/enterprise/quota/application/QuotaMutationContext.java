@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 汇集服务端可信 tenant、管理员 actor 与脱敏 HTTP 关联元数据。
- * [OUTPUT]: 对外提供 quota policy 写事务审计上下文。
- * [POS]: quota/application 的管理命令信任边界，不携带任意 header 或请求 Map。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import java.util.Objects;

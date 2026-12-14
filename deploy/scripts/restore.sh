@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖已安装但可停机的目标、完整数据备份与独立 key 备份。
-# [OUTPUT]: 恢复 PostgreSQL、Redis、master key，把 Redis RDB 转为完整 AOF 后重新等待应用健康。
-# [POS]: T21 灾难恢复入口；以 Redis 自身完成持久化格式转换，不恢复或更换目标域名的 TLS。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$script_directory/common.sh"

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RemoteDeviceSnapshot 的 presence、开关和状态不变量。
- * [OUTPUT]: 证明过期 presence、关闭开关和非 ACTIVE 设备不能被视为可连接。
- * [POS]: remote 的连接资格回归测试，不依赖数据库和 Netty。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.device.domain.DeviceStatus;

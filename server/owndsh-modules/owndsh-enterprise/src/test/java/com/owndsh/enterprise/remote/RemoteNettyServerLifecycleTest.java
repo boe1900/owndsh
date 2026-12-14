@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RemoteNettyServerLifecycle、JDK WebSocket client 和测试用 RemotePeerAuthenticator。
- * [OUTPUT]: 验证真实 TCP/HTTP Upgrade、Bearer 与同源 Cookie 鉴权、hello.ack 和业务线程有序接收。
- * [POS]: remote/ carrier 真实 loopback 网络级门禁；不启动 Redis、PostgreSQL、WebRTC 或业务 RPC。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import io.netty.handler.ssl.util.SelfSignedCertificate;

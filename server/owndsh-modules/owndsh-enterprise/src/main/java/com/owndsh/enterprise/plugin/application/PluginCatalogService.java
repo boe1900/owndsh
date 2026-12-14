@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、PluginStore、revision、审计与 ID。
- * [OUTPUT]: 提供幂等配置登记、公开市场投影、发布/退休、范围迁移及替换、包/版本删除；删除以包 revision 保护完整聚合。
- * [POS]: plugin/application 的管理状态编排，版本不可变，发布与可见范围共用 revision/审计事务。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Netty HTTP upgrade request、Bearer/Cookie 凭据和部署声明的可信来源。
- * [OUTPUT]: Cookie 握手要求部署选定的 Cookie 名与可信 Origin，通过后挂载身份重验回调，拒绝时返回 401/403。
- * [POS]: remote 的网络信任边界；平台 Sa-Token 由 RemotePeerAuthenticator adapter 提供。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.auth.web.AdminSessionCookie;

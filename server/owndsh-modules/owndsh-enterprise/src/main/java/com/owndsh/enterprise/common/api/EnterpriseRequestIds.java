@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖安全随机数、毫秒时钟与当前 HttpServletRequest attribute。
- * [OUTPUT]: 对外提供一次请求内稳定及后台任务可生成的 req_ + canonical ULID requestId。
- * [POS]: common/api 的关联 ID 真源，Controller、filter、错误处理和审计必须复用同一值。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import jakarta.servlet.http.HttpServletRequest;

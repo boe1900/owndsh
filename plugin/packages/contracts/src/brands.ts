@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 OpenAPI 生成的五类 ID Zod schema
- * [OUTPUT]: 对外提供不可互换的品牌 ID 类型及唯一的 parse 构造函数
- * [POS]: contracts 的语义 ID 边界，防止业务包把跨 HTTP 标识符退化为裸 string
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import {
   zEnterpriseDeviceId,
   zEnterpriseUserId,

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 由 revision CAS 受影响行数为零时提供 expected 与数据库 current 值。
- * [OUTPUT]: 对外提供稳定错误码 ENT_REVISION_CONFLICT 的领域异常。
- * [POS]: revision 并发冲突到 HTTP 错误映射的领域边界，不把冲突伪装为数据库故障。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.revision;
 
 /**

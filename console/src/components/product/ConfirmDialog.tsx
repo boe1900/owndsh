@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 coss UI AlertDialog 原语（AlertDialog/AlertDialogPopup/AlertDialogHeader/AlertDialogTitle/AlertDialogDescription/AlertDialogFooter/AlertDialogClose）与 Button/Alert。
- * [OUTPUT]: 提供基于原生 coss AlertDialog 的统一危险/状态变更确认弹窗，保留错误直到用户取消或重试，处理中禁止 Escape 或取消关闭。
- * [POS]: components/product 的共享确认边界，统一所有删除、停用、撤销与退休确认交互。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type { ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {

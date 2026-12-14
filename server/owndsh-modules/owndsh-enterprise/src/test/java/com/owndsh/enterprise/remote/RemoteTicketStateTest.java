@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖升级前的十字段 Redis JSON、RemoteTicketState 与生产使用的 Jackson record 反序列化。
- * [OUTPUT]: 验证旧 Harness 状态缺少来源字段仍可读取，Console 状态不会被写成 installation。
- * [POS]: remote 的短期 Redis 升级兼容门禁，保护滚动更新期间既有 ticket/link。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.domain.RemoteTicketState;

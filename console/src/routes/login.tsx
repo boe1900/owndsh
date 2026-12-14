@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖共享认证布局、公开身份源、浏览器 PKCE/Cookie 状态机、独立浏览器身份查询与 coss UI Tabs/Input/Button/Alert/Spinner。
- * [OUTPUT]: 提供动态沉浸式鲸鱼品牌宣言、LOCAL/LDAP Tab、OIDC 按钮、验证码及首次改密均留在产品内的统一账号登录页。
- * [POS]: routes 的唯一凭据页；新鲜浏览器登录经共享 PKCE 完成器续授原客户端事务，身份绑定仍回到既有回调。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Eye, EyeOff, KeyRound, LogIn, RefreshCw } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';

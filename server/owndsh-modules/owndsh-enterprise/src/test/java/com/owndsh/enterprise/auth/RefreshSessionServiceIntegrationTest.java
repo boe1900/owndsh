@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL V28、JdbcRefreshSessionStore、事务与 fake Sa-Token gateway。
- * [OUTPUT]: 验证 Refresh Token 摘要落库、单次轮换、并发重放 family 吊销、补偿重试及 installation 绑定。
- * [POS]: auth 长期凭据的最小安全门禁，以真实行锁和约束证明轮换而非模拟 SQL 行为。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.application.AuthFlowException;

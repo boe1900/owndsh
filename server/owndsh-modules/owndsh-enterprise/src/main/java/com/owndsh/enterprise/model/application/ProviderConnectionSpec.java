@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收连接名称、协议、HTTP endpoint、超时与一次性 credential。
- * [OUTPUT]: 对外提供连接写 command，并复用统一 endpoint/timeout 校验。
- * [POS]: model/application 的连接配置边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.model.domain.ProviderApiProtocol;

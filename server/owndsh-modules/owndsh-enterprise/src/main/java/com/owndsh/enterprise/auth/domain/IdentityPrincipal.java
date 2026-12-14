@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收身份适配器完成校验后的稳定 subject、展示属性、外部组及其是否存在。
- * [OUTPUT]: 对外提供不含密码、access token、refresh token 或原始 claims 的统一 IdentityPrincipal。
- * [POS]: auth 适配器到账号绑定服务的唯一成功结果，隔离外部协议与平台业务。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.util.List;

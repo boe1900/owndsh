@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SessionService、固定 tenant、保留天数/批量与 UTC clock。
- * [OUTPUT]: 每日分批把超过 retention 的 ACTIVE 正文清除为 EXPIRED tombstone。
- * [POS]: session/application 的调度薄壳；状态转换和 SESSION_EXPIRED 审计仍由事务服务负责。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.application;
 
 import org.springframework.scheduling.annotation.Scheduled;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 document 控件与可控的本人设备快照/断开端口。
- * [OUTPUT]: 验证断开按钮、连接错误提示、版本升级提示、键盘阻断、接管确认/取消、重复点击和陈旧确认保护。
- * [POS]: workspace 的操作语义回归；网络授权与 Gateway fencing 由服务端测试验证。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkspaceBoundary } from './workspace-boundary';
 import { WorkspaceIdentity } from './workspace-identity';

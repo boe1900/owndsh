@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 tenant 限定身份源、LdapIdentityAdapter 与 ExternalIdentityService 的稳定 subject 建号事务。
- * [OUTPUT]: 对外提供启用 LDAP 来源的有界用户/组搜索，以及按可信 DN 重读后的单人导入。
- * [POS]: auth/application 的 LDAP 管理用例边界；不保存目录镜像、不展开嵌套组、不信任浏览器回传属性。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.auth.adapter.LdapIdentityAdapter;

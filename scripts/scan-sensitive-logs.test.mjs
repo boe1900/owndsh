@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node test runner、自动清理的临时日志与 scan-sensitive-logs CLI。
- * [OUTPUT]: 验证干净目录、Bearer、credential、精确 literal 和不回显秘密的诊断。
- * [POS]: scripts 扫描器的自验门禁，防止 CI 只运行一个永远成功的壳命令。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

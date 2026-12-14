@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖远控 API 边界、生成设备 schema 与结构化 fetch 响应
- * [OUTPUT]: 验证同源控制请求、严格设备/元数据、安全导航及占用和认证错误的安全分类
- * [POS]: dsh-ui 远控协议回归，确保任何异常都不能把远端页面降级为本机页面
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it, vi } from 'vitest'
 import { createRemoteLocalApi, readRemoteView, remoteDeviceUnavailable, remoteFailureMessage, RemoteLocalApiError } from '../src/remote-api.js'
 

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 V6 冻结 deployment ZoneId 与策略窗口锚点。
- * [OUTPUT]: 对外提供任意 Instant 所在连续 5 小时或自然日/周/月窗口的 UTC start/reset。
- * [POS]: quota/application 的唯一时间边界计算器，避免 SQL/JVM 默认时区分叉。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.quota.domain.QuotaWindowType;

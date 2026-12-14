@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收连接、上游模型标识、可选显示名、容量、输入模态、推理映射与排序。
- * [OUTPUT]: 对外提供不含状态/revision 的受管模型写 command。
- * [POS]: model/application 的模型配置边界，alias 由后台生成而不是用户输入。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.model.domain.*;

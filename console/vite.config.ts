@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node URL、Vite React/Tailwind、TanStack Router 文件路由生成器和 Vitest。
- * [OUTPUT]: 提供 Console/workspace 双 document 构建、@ 别名、TanStack 分包、开发服务及 API/验证码/健康/Remote 代理。
- * [POS]: console 的唯一构建入口，把 Beautiful UI 的 Next `@/` 引用无损映射到 Vite src。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';

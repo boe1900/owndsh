@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖身份源/LDAP 目录/外部组/用户组/用户摘要 Controller、MockMvc 与派生 JSON Schema。
- * [OUTPUT]: 验证身份、LDAP 搜索/导入与用户组 operation、权限/revision 及秘密不出响应。
- * [POS]: T04/T12 身份管理 HTTP 契约门禁，领域服务使用 mock 以把测试焦点限定在协议翻译和权限入口。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

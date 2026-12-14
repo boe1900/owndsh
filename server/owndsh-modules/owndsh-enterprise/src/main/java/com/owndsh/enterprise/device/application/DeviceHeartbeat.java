@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 heartbeat 的版本、期望 revision、插件摘要与 Session 同步积压事实。
- * [OUTPUT]: 对外提供长度/范围/hash 校验后的心跳规格。
- * [POS]: device application 的可观测性输入，不参与模型授权且只把表中已有版本/时间字段持久化。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.application;
 
 import java.time.Instant;

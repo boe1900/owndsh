@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖临时目录、合法 ZIP 字节和 SHA-256。
- * [OUTPUT]: 验证 artifact 幂等保存、摘要校验和符号链接拒绝读取。
- * [POS]: skill/application 的本地制品 adapter 回归；不替代 GitLab Package Registry 门禁。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.skill.application.FilesystemSkillArtifactStore;

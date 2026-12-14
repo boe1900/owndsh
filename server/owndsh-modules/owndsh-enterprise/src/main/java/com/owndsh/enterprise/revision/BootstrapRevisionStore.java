@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 tenant 与客户端期望的 BOOTSTRAP revision。
- * [OUTPUT]: 对外提供 current 查询、无条件原子 increment 和单步 compare-and-increment 端口。
- * [POS]: revision Application Service 依赖的 DIP 抽象，隐藏 PostgreSQL SQL 细节。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.revision;
 
 /**

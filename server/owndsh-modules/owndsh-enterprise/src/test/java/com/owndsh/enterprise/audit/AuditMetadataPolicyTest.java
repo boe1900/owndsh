@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖第 13 节全部 AuditAction 与各业务域真实 metadata DTO
- * [OUTPUT]: 验证当前生产 action 全覆盖、退役 action 只读保留、唯一 action 声明、敏感语义 key 缺失、声明字段不序列化和错配拒绝
- * [POS]: audit metadata 白名单的纯单元总门禁，新增 action 未配 DTO 时立即失败
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import com.owndsh.enterprise.auth.application.AuthAuditMetadata;

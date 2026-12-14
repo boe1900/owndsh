@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与 Jackson 3 JsonMapper 序列化显式 metadata DTO。
- * [OUTPUT]: 对外提供仅执行 ent_audit_event INSERT 的 JdbcAuditSink。
- * [POS]: audit 端口的 PostgreSQL adapter，复用调用方事务且不提供历史修改 SQL。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import org.springframework.jdbc.core.JdbcOperations;

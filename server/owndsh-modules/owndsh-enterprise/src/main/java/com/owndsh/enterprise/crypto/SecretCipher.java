@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JCA HmacSHA256、AES/GCM/NoPadding 与部署提供的 32 字节 master key。
- * [OUTPUT]: 对外提供用途隔离、AAD 绑定的 AES-256-GCM encrypt/decrypt。
- * [POS]: 企业秘密的唯一密码学入口，派生 key 和 master key 均不向调用方暴露。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.crypto;
 
 import javax.crypto.Cipher;

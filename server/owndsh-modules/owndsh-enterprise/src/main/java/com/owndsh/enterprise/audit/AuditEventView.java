@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 AuditEventRecord 的不可变查询投影
- * [OUTPUT]: 提供 JavaScript 安全 ID、时间、关联字段和显式 metadata JSON object
- * [POS]: audit Web 响应 DTO，不返回 source IP 或 user-agent hash
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import tools.jackson.databind.JsonNode;

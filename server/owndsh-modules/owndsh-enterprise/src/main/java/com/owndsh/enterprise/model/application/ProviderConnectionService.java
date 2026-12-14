@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ProviderStore、ProviderConnectionStore、SecretCipher、探测器、revision/audit 与 ID generator。
- * [OUTPUT]: 对外提供连接 CRUD、状态 CAS 与未保存/已保存连接探测。
- * [POS]: model/application 的真实上游路由用例；密钥只在此边界加解密。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.audit.*;

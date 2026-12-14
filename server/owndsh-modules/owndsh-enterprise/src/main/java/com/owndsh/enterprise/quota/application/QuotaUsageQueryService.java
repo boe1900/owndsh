@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖有效策略、窗口 store/calculator、Redis counter snapshot 与 prompt-free ledger store。
- * [OUTPUT]: 提供当前策略窗口、个人历史统计及管理员用量筛选分页。
- * [POS]: quota/application 的只读组合服务，不创建窗口也不改变 reservation 状态。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.common.api.EnterpriseCursorCodec.TimePosition;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 T10 已鉴权的 tenant/user/dept/device/model、UUID v4 幂等键、requestId 与估算 Token。
- * [OUTPUT]: 对外提供 reservation 服务的可信不可变 command。
- * [POS]: quota/application 的网关接缝，不包含 prompt、provider route 或 credential。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import java.util.Objects;

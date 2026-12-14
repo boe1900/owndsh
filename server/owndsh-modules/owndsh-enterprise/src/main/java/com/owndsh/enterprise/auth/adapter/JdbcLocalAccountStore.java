@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与 Host sys_user 状态、逻辑删除、首次改密字段。
- * [OUTPUT]: 对外提供最小账号投影，以及带 userId/旧 hash 条件的首次与常规密码更新。
- * [POS]: LOCAL adapter 的 JDBC 边界，唯一允许产品认证链更新密码并清除首次改密标记的位置。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.adapter;
 
 import org.springframework.jdbc.core.JdbcOperations;

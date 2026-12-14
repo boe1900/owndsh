@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 绑定 enterprise.http 的通用 JSON 请求体上限。
- * [OUTPUT]: 对外提供经正数验证的 maxJsonRequestBytes。
- * [POS]: common/api 的传输资源配置，模型流和 multipart 由各自专用边界管理。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;

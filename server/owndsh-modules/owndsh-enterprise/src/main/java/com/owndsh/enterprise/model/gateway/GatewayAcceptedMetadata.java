@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已授权模型、reservation 与服务端 Token 估算事实。
- * [OUTPUT]: 对外提供 MODEL_REQUEST_ACCEPTED 审计的显式白名单 metadata。
- * [POS]: model/gateway 到 audit 的 accepted 接缝，不包含 alias、prompt、provider 或 credential。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.owndsh.enterprise.audit.AuditAction;

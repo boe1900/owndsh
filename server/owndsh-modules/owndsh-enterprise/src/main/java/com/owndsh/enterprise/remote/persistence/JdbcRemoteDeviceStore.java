@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations、ent_device、ent_remote_device_config 和 JSONB capability 快照。
- * [OUTPUT]: 提供绑定公钥的 Host 快照、在线状态和能力版本、设备目录及首次公钥原子 pin。
- * [POS]: remote/persistence 的 PostgreSQL adapter；不把业务正文或私钥投影到控制面。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.persistence;
 
 import com.owndsh.enterprise.device.domain.DeviceStatus;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖已认证 IdentityPrincipal、身份/用户/外部组映射 stores、事务、bootstrap revision、审计与 ID generator。
- * [OUTPUT]: 对外提供稳定 subject 解析、JIT/LINK_ONLY 裁决、管理员显式导入/绑定和三态用户组同步。
- * [POS]: 认证结果到平台 Member 的 Application Service，绝不按 email/username 自动合并或由外部组修改成员资料/授权。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

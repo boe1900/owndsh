@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖平台 bootstrap 身份/授权快照、绑定身份与目标的 credentials、官方 Harness 身份、MCP client、用户本地 exposure 偏好与 mcp-tools 门禁。
- * [OUTPUT]: 提供 mountMcpRuntime，组合回环同源用户连接路由、OAuth 失效状态、严格快照租约、按服务器曝光配置与可撤销的 MCP 子 fiber；认证值原样发送，OAuth 使用 issuer/endpoint 约束、本机 loopback callback 与有界重连。
- * [POS]: bundle 的端侧 MCP 组合器；平台提供连接事实，用户偏好决定工具曝光，秘密与连接只留在当前 Host。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import type { IncomingMessage } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { performance } from 'node:perf_hooks'

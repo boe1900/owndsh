@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖模型编辑器导出的 Provider ID 配色规则与 Vitest。
- * [OUTPUT]: 锁定供应商改名后仍保持同一渐变、连接复制的非敏感字段预填规则和推理档位增补顺序。
- * [POS]: features/models 的编辑器规则门禁，不渲染具体表单。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it } from 'vitest';
 import { connectionDraftDefaults, discoveredCapacity, nextReasoningLevel, providerGradient } from './model-editors';
 

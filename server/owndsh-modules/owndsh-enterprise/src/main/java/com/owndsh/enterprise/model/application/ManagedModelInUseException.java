@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收模型删除时由持久层确认的配置引用与用量统计。
- * [OUTPUT]: 对外提供稳定的模型资源占用异常和删除阻塞详情。
- * [POS]: model/application 的业务错误边界，不暴露数据库约束或 SQL 实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import com.owndsh.enterprise.model.persistence.ManagedModelDeleteBlockers;

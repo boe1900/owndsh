@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖历史 URL 兼容 Controller 和 MockMvc。
- * [OUTPUT]: 验证历史身份绑定/登录链接只跳统一 React 页面，查询值不能注入外部跳转。
- * [POS]: auth 的退役入口回归，不再维护第二套静态表单契约。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.web.LegacyLoginController;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收管理 API 已校验的身份源类型、provisioning mode、名称和非秘密 OIDC/LDAP 配置。
- * [OUTPUT]: 对外提供不含 client secret/manager password 的 IdentitySourceSpec。
- * [POS]: web DTO 到 IdentitySourceService 的配置 command，秘密通过独立 SecretInput 传递。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.auth.domain.IdentityProvisioningMode;

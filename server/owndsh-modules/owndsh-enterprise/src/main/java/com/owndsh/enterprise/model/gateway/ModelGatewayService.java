@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖请求级 route、原生协议请求、quota 状态机、透明上游 SSE、SecretCipher、事务与 audit。
- * [OUTPUT]: 提供三协议透明 relay、客户端输出参数转发、发送前意图、全程租约、串行 SSE 心跳探活、取消清理与独立 usage 结算。
- * [POS]: model/gateway 的治理核心；消息与工具保持透明，计量观察委托 GatewayUsageInspector，传输失败不抹去实测用量。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import lombok.extern.slf4j.Slf4j;

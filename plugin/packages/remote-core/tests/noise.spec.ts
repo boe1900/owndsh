@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 noise-c 独立公开 IK 向量和实际 clatterjs 会话。
- * [OUTPUT]: 验证两消息互操作、身份/序列绑定、篡改与重放拒绝。
- * [POS]: remote-core 的独立密码学验收；fixture 不由被测代码生成。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { describe, it, expect } from 'vitest'
 import vector from '../../../../contracts/remote/crypto-vectors.json'
 import { NoiseSession, generateNoiseKeyPair, createNoisePrologue, encodeKey } from '../src/noise.js'

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Remote control/relay frame parser、WebSocket-like carrier 和当前 Host 认证状态。
- * [OUTPUT]: 对外提供双角色 connection 状态机、hello.ack 就绪等待、旧 socket 代次隔离与撤权边界。
- * [POS]: bundle/remote 的传输适配层；不创建业务 provider，不读取 Typert connection。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { remoteProtocolSha256, parseRemoteControlFrame, parseRemoteRelayFrame, type RemoteConnectionState, type RemoteControlFrame, type RemoteRelayFrame } from '@owndsh/contracts'
 
 export interface RemoteSocketLike {

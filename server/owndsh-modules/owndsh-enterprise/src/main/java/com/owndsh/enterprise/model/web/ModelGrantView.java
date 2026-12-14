@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影 ModelGrant 的资源类型/名称、主体集合、状态、revision 与时间。
- * [OUTPUT]: 对外提供携带 subjects 数组的模型授权管理响应 DTO。
- * [POS]: model/web 的授权输出边界，展示名来自服务端 join 且不参与 runtime 授权裁决。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import com.owndsh.enterprise.model.domain.GrantResourceType;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖成员治理服务、外部 HTTP(S) 地址、可信 enterprise-admin Cookie 会话和一次性密码字符请求。
- * [OUTPUT]: 提供当前控制台用户校验旧密码后的 LOCAL 密码修改，并删除已撤销的浏览器 Cookie。
- * [POS]: auth/web 的当前账号边界，不授予管理员重置他人密码的旁路，成功后撤销该用户全部会话。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import jakarta.servlet.http.HttpServletRequest;

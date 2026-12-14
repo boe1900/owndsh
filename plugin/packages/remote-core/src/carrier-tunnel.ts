@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖已经完成 Noise/lease 的密文发送边界、字节信用流和 Host 原生 carrier。
- * [OUTPUT]: 提供 HTTP 请求/响应流与原生文本 mux；控制端在交付前经同 link 请求大消息。
- * [POS]: remote 链路的业务 carrier；每通道有界，不重试 mutation，不解释原生 RPC 结果。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { deferred, type Deferred, CarrierPipe, MAX_CARRIER_CHANNELS, MAX_MUX_MESSAGE_BYTES, type CarrierFrame, type CarrierSender } from './carrier.js'
 import { dshPath, safeHeaders, remoteUuid, type DshCarrier, type DshFetchInit, type RemoteDshMux } from './carrier-types.js'
 import { receiveMuxTransfers } from './mux-transfer.js'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PlatformSessionGateway、RefreshSessionStore、Host user/RBAC、LoginHelper、Sa-Token 与外部 HTTP(S) 地址。
- * [OUTPUT]: 提供 12 小时平台会话签发与验证，终端信息异常时返回认证失败，统一吊销 Access 与 Refresh installation/user 会话。
- * [POS]: owndsh-server 会话 adapter，在 Sa-Token 通用 Cookie 读取关闭时桥接管理 Cookie 并同步长期凭据生命周期。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.web.enterprise;
 
 import cn.dev33.satoken.exception.NotLoginException;

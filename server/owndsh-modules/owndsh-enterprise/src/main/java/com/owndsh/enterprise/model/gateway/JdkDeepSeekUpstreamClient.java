@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JDK HttpClient/InputStream、Jackson、ProviderApiProtocol endpoint/auth、安全 headers 与 SSE byte 上限。
- * [OUTPUT]: 对外提供三种 Harness wire API 的无 redirect POST、透明 SSE、限时逐 event 读取及 429/非 2xx 安全分类。
- * [POS]: model/gateway 的网络 adapter，只处理 endpoint/auth/传输，不接管 Harness 重试策略。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import lombok.extern.slf4j.Slf4j;

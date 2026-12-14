@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖可用 Docker daemon、postgres:17-alpine、redis:8-alpine 与本机 tar/hash 工具。
-# [OUTPUT]: 提供 PostgreSQL/Redis kill-restart、全新实例恢复、master key 独立备份与只读磁盘故障验收。
-# [POS]: scripts 的 T20 隔离故障演练，只使用随机临时目录和专用容器，不依赖 T21 部署树。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 umask 077
 export LC_ALL=C

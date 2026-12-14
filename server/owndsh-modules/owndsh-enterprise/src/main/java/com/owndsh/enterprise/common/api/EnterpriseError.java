@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收稳定错误码、用户安全消息、requestId、重试语义和显式 details DTO。
- * [OUTPUT]: 对外提供详细设计第 17 节 error 对象，null details 不参与序列化。
- * [POS]: common/api 的失败协议值，禁止承载异常、SQL、URL、Token 或任意 request map。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import com.fasterxml.jackson.annotation.JsonInclude;

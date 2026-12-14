@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Testing Library、Vitest、SidebarProvider 与 ConsoleTabBar、PRODUCT_ROUTES 元数据。
- * [OUTPUT]: 验证白底极简底线标签栏的标签切换/固定排序、+ 模块菜单、已打开标签总览、右键上下文菜单与 ⌘K 快速跳转命令面板。
- * [POS]: app 的顶栏标签工作台行为门禁，防止多标签交互与原生 coss UI 菜单/弹窗退化。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';

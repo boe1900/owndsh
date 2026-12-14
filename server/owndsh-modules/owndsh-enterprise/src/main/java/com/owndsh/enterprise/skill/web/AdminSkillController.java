@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SkillCatalogService、SkillImportService、可信管理上下文、cursor、If-Match 和 skill 写 DTO。
- * [OUTPUT]: 提供 skill 目录、公开源码导入、草稿登记、发布/撤销管理入口。
- * [POS]: skill/web 的管理 HTTP 边界；不接收 Git token、源码正文或本地路径。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.web;
 
 import com.owndsh.enterprise.auth.web.EnterpriseRequestContext;

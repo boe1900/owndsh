@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、Jackson JsonMapper 与 V1 ent_external_identity。
- * [OUTPUT]: 对外提供稳定 subject/source-user 双查询、tenant/user 摘要、JSONB groups 写入和 last_login touch。
- * [POS]: external identity PostgreSQL adapter，只持久化白名单组数组而非原始 claims。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.ExternalIdentity;

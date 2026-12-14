@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Jackson 3、Base64 与 JCA SHA-256，接收未经信任的上传命令和路径 Session ID。
- * [OUTPUT]: 提供 canonical Base64/hash、精确 JSONL 字节、官方 v0 header、连续 envelope 与 rolling hash 校验。
- * [POS]: session/application 的协议闸门；hash 基于 raw line，不对事件重序列化后计算。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.application;
 
 import com.owndsh.enterprise.session.domain.SessionReplica;

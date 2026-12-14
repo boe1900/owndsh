@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖封闭 Ego 路由与正文解析器。
- * [OUTPUT]: 验证方法/地址/查询拒绝、严格 JSON、导航协议与输入大小边界。
- * [POS]: Console/Host 共享业务安全契约的回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { describe, expect, it } from 'vitest'
 import { egoRoute, parseEgoBody, remoteClientCatalogSchema } from '../src/ego.js'
 const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value))

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合 package、市场来源、DSH 兼容性与版本状态。
- * [OUTPUT]: 对外提供约束 VALIDATED/PUBLISHED/RETIRED 状态的不可变版本。
- * [POS]: plugin/domain 的不可变版本身份；安装由宿主解析依赖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.domain;
 
 import java.time.Instant;

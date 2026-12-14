@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收身份源/组映射写入的操作分类、类型和非敏感状态位。
- * [OUTPUT]: 对外提供固定字段的 IdentityChangeMetadata 审计 DTO。
- * [POS]: IDENTITY_SOURCE_CHANGED action 的 metadata 白名单，禁止名称、URL、DN、组名或秘密进入审计。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

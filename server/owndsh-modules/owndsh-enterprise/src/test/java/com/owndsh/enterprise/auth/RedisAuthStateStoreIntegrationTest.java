@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RedisTestServer、RedisAuthStateStore、Jackson 与并发 executor。
- * [OUTPUT]: 验证普通/身份绑定事务、challenge 5 分钟、code 60 秒 TTL、原子单消费、重放、取消、过期与 key 分区。
- * [POS]: T05 PKCE 状态持久化退出门禁，使用真实 Redis GETDEL 而非 ambient fake。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.domain.LoginTransaction;

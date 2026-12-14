@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 bootstrap 模型事实与 buildEnterpriseProfiles 纯投影
- * [OUTPUT]: 验证三协议 route/SDK base URL、默认 sentinel、推理映射、官方重试默认值和无快照空目录
- * [POS]: llm-gateway 的最小配置回归，阻止企业层重新引入消息或 SSE 转换
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type { BootstrapSnapshot } from '@owndsh/platform-client'
 import { describe, expect, it } from 'vitest'
 import {

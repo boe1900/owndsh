@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseRequestIds 与 /enterprise/ 请求路径。
- * [OUTPUT]: 为企业 API 预绑定 requestId 并写入 X-Request-Id 响应头。
- * [POS]: common/api 的最外层 HTTP 关联边界，成功与失败响应共享同一请求 ID。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import jakarta.servlet.FilterChain;

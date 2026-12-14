@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 console bootstrap 当前账号、固定角色、当前用户改密动作、TanStack 子路由与 coss UI Dialog/Tabs/ScrollArea/Button/Avatar/Badge/Field/Input/Alert 原生组件。
- * [OUTPUT]: 提供复用的个人资料/改密内容模块、原生 coss UI 左右分栏弹窗版用户中心 `AccountDialog`（760×560 比例、左 208px 纵向 Tabs 与右侧固定顶栏滚动内容），以及面向无管理页员工兜底的 `/account` 子页面（AccountLayout/AccountProfilePage/AccountSecurityPage）。
- * [POS]: features 的当前用户自助入口；日常通过左下角头像菜单在当前页以弹窗呈现，不打断工作区且不为管理员额外增加标签页。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { Link, Outlet, useNavigate, useRouteContext, useRouterState } from '@tanstack/react-router';
 import { KeyRound, UserRound } from 'lucide-react';
 import { type ReactNode, useState } from 'react';

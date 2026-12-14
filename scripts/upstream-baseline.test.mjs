@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 node:test、node:assert 与 upstream-baseline.mjs 的纯校验函数
- * [OUTPUT]: 提供 Desktop/Harness 锁格式、派生关系与仓库地址归一化的回归测试
- * [POS]: scripts 的基线工具单测，隔离验证失败分支而不访问网络或改动真实源码目录
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import test from 'node:test'
 

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Jackson 3、ProviderApiProtocol 与 GatewayChatRequestParser。
- * [OUTPUT]: 验证三协议输出上限类型/互斥约束、原生正文透传和受管模型覆盖。
- * [POS]: T10/T11 请求信任边界单测，防止服务端重新解释 Harness 官方协议语义。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.owndsh.enterprise.model.domain.ProviderApiProtocol;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 TransactionOperations、BootstrapRevisionStore、AuditSink 与脱敏 change command。
- * [OUTPUT]: 对外提供 CAS 递增和 CONFIG_CHANGED 审计原子提交的 advance。
- * [POS]: revision Application Service，明确把业务 revision 与审计 append 放进同一事务。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.revision;
 
 import com.owndsh.enterprise.audit.AuditAction;

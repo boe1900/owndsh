@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SysUserRoleMapper 的提交内角色事实与 Spring ApplicationEventPublisher
- * [OUTPUT]: 提供角色替换和状态变化后的脱敏 UserGovernanceChangedEvent 发布能力
- * [POS]: system/event 的事实发布器，把用户聚合写服务与事件构造/角色计数职责隔离，仍不依赖 enterprise
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.system.event;
 
 import cn.hutool.core.util.ArrayUtil;

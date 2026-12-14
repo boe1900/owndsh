@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖测试 Server/Redis、标准 npm rc.5 Harness、本轮插件与独立 Chromium；可选择 NAS Host，临时配置只从未跟踪文件读取。
- * [OUTPUT]: 验证真实双 Harness 的员工登录、加密原生业务与断线恢复，输出按本机或 NAS 区分的无凭据证据。
- * [POS]: .audit 的共用业务验收编排器；NAS 环境适配由兄弟 support 模块负责，保留模式供用户查看。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖当前 view-bootstrap 源码、真实 Chrome 的多页 Storage 与 storage event。
- * [OUTPUT]: 验证本机与两个远端的同名草稿、属性、枚举、清理、刷新和跨页事件隔离，并输出无密证据。
- * [POS]: .audit 的浏览器存储接缝验收，独立于 Harness 业务链路。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { writeFile } from 'node:fs/promises'

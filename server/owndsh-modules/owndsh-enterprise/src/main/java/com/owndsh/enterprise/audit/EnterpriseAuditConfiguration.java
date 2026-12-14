@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JDBC/Jackson、固定企业 tenant 与 audit retention 配置
- * [OUTPUT]: 装配 AuditQueryStore、AuditQueryService 和每日 retention job
- * [POS]: audit 的 Spring composition root，append sink 仍由基础设施配置单独装配
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import com.owndsh.enterprise.auth.EnterpriseIdentityProperties;

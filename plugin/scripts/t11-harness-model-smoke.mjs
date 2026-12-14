@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖当前 bundle tgz、同级锁定 Harness、Corepack pnpm 与可控回环企业平台
- * [OUTPUT]: 验证兼容 peer 安装后真实 web profile 由官方 dsh-llm-pi-ai 提供三协议目录、default、reasoning、模型流、瞬时失败恢复、终态配额不重试及无本地上游 Key
- * [POS]: plugin 的 T11 核心组合验收器，只写临时 profile/probe 并守护上游工作区清洁度
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chmod, mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'

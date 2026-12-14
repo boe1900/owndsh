@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 真实内置 Harness、OwnDsh 插件、Chromium 与临时 HTTP 授权/模型服务
- * [OUTPUT]: 从登录、真实聊天请求到凭证失效门禁及重新登录恢复的 E2E，验证闲置零请求和网络故障保留会话
- * [POS]: 插件的桌面认证闭环验收，外部 runtime 显式传入；凭证/服务/profile 全部隔离
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'

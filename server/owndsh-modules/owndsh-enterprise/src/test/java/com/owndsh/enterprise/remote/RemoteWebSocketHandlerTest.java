@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RemoteWebSocketHandler、Remote v1 hello fixture 和 Netty EmbeddedChannel。
- * [OUTPUT]: 验证 carrier 消息边界，以及 Cookie 握手的可信 Origin、拒绝和请求回收。
- * [POS]: remote/ carrier 边界回归，不启动 Redis、数据库或业务 RPC。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.auth.EnterpriseIdentityProperties;

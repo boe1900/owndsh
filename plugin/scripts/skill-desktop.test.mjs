@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖显式 OWNDSH_E2E_LAUNCH_URL 的真实 DSH Web Host、Playwright 与已登录的 OwnDsh Server 会话
- * [OUTPUT]: 验证 OwnDsh 技能发现结果、已安装条件筛选、分类筛选、技能动作、卸载和手动安装，并保存截图/JSON 证据
- * [POS]: scripts 的真实技能 UI E2E；不创建默认 profile、不扫描用户目录，现场目录由 OWNDSH_E2E_SCENE 显式指定
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

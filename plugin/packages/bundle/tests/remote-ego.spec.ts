@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Web Streams/AbortSignal、官方 inventory ID 构造器和 Ego Host policy。
- * [OUTPUT]: 验证能力三方门禁、watcher 私有化/限额/幂等回收、start 关闭竞态、输入释放及在途撤权。
- * [POS]: 独立于原生会话的可选浏览器安全和生命周期回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { pluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory'
 import type { BundleInfo } from '@deepseek-ai/dsh-plugin-manager'

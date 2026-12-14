@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PlatformAuthorizationService、真实 Redis store、PKCE/client policy 与 mock 身份/Access/Refresh 会话边界。
- * [OUTPUT]: 验证 PKCE 绕过、固定移动/管理回调、参数混用、一次性 code/事务、浏览器批准/拒绝与身份绑定隔离。
- * [POS]: Authorization Code 与身份绑定共用状态机的安全门禁，所有一次性状态消费后都不能重放。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.audit.AuditSink;

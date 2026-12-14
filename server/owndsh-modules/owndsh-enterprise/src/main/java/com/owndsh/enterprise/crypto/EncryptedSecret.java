@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SecretCipher 产生的 ciphertext、12 字节 nonce 与固定 key version。
- * [OUTPUT]: 对外提供防御性复制的密文持久化值对象。
- * [POS]: crypto 与数据库字段之间的传输契约，不持有明文或 master key。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.crypto;
 
 import java.util.Objects;

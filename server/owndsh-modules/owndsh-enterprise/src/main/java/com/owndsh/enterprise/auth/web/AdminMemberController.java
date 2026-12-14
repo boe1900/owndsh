@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖成员查询/治理服务、一次性认证状态机、可信上下文、cursor、幂等键与成员权限。
- * [OUTPUT]: 提供 LOCAL 成员创建、成员 cursor/详情、状态/角色、身份绑定和外部身份解除产品 API。
- * [POS]: auth/web 的成员治理 HTTP 边界，初始密码只进入一次性 char[]，响应不返回部门、claims 或凭据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

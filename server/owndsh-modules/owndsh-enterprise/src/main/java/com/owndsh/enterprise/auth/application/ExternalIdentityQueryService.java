@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ExternalIdentityStore 的 tenant/user 限定摘要查询
- * [OUTPUT]: 对外提供单个平台用户的外部身份只读摘要列表
- * [POS]: auth/application 的管理查询用例，隔离 Controller 与 JDBC 并拒绝非法用户 ID
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.auth.domain.ExternalIdentitySummary;

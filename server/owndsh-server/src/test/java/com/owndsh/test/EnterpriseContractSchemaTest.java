@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 contracts/generated 的 fixture manifest、自包含 Draft 2020-12 JSON Schema 与原始 fixture
- * [OUTPUT]: 验证 Java 和 TypeScript 对 manifest 全部协议正反样例给出一致有效性结论
- * [POS]: owndsh-server 的跨语言协议门禁，按任务扩展 fixture manifest 而不维护第二份手写 schema
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.test;
 
 import com.networknt.schema.Error;

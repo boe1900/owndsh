@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 IdentitySourceService、LDAP 目录用例、认证 cursor、可信管理员上下文与身份/成员权限码。
- * [OUTPUT]: 提供身份源 CRUD/测试/启停，以及 LDAP 用户/组有界搜索和单人导入 API。
- * [POS]: auth/web 的身份源 HTTP 入口，只做协议投影并隔离密文、原始 LDAP Attributes 与浏览器伪造属性。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

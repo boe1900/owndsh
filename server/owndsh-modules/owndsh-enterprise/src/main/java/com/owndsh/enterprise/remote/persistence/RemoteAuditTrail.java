@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PostgreSQL、企业 ID 生成器和 Remote 生命周期事件。
- * [OUTPUT]: 只追加票据、建链、断开、接管与撤租事件，事件只记录关联 ID。
- * [POS]: Remote 的持久化审计边界，写入故障由应用层处理。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote.persistence;
 
 import org.springframework.jdbc.core.JdbcOperations;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PlusWebInvokeTimeInterceptor、Spring mock Servlet 与 Logback 内存 appender
- * [OUTPUT]: 验证企业正文整段省略及非企业认证参数按大小写/分隔符删除
- * [POS]: common-web 请求日志的敏感信息回归门禁，防止性能日志绕过领域审计白名单
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.web.interceptor;
 
 import ch.qos.logback.classic.Logger;

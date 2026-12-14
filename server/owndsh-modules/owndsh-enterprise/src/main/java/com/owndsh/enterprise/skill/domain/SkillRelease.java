@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已验证 skill 的 WorkBuddy 元数据、制品长度/hash 与发布状态。
- * [OUTPUT]: 对外提供不含正文和 token 的不可变 release 事实、当前版本标记与发布说明。
- * [POS]: skill/domain 的发布身份；客户端安装事实不进入 release，来源凭据只以 ID 关联。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.domain;
 
 import java.util.List;

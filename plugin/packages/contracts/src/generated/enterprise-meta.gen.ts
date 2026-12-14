@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 由模块化 enterprise-openapi.yaml 的稳定错误映射和 bundle 内容生成
- * [OUTPUT]: 提供 enterpriseErrorStatuses 与 enterpriseProtocolSha256 常量
- * [POS]: contracts 的生成元数据，连接运行时错误解码、跨端 hash 和协议真源
- * [PROTOCOL]: 变更时更新生成器，然后检查 CLAUDE.md；禁止手工编辑
- */
-
 export const enterpriseErrorStatuses = {
   "ENT_INVALID_REQUEST": 400,
   "ENT_SOURCE_CREDENTIAL_INVALID": 400,

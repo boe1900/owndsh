@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 LDAP adapter 已完成属性白名单投影的用户与组目录条目。
- * [OUTPUT]: 对外提供带可信 DN 的 User/Group 值对象，不携带密码、原始 Attributes 或成员列表。
- * [POS]: auth/domain 的 LDAP 按需发现结果，只服务管理端单人导入和显式组映射。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.util.Objects;

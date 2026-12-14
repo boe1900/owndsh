@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 getRandomValues、@noble/hashes SHA-256、sessionStorage 与 enterprise-admin 同源授权/HttpOnly 会话交换。
- * [OUTPUT]: 提供身份源、安全返回路径及一次性 PKCE 交换；本次新鲜登录成功后续接原客户端授权。
- * [POS]: auth 的 HTTP/HTTPS 共用登录状态机；自动续授只发生在 state/verifier 校验及 Cookie 交换成功后，复用已有会话不进入此路径。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { sha256 } from '@noble/hashes/sha2.js';
 import { authorizePlatformClient, exchangeBrowserAuthorizationCode, listPublicIdentitySources } from '@/api/generated/sdk.gen';
 import type { AuthSourcesData } from '@/api/generated/types.gen';

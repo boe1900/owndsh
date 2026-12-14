@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterprisePlatformService、Cordis Context、Host CredentialProvider、真实 Node HTTP 假平台与临时 DSH_HOME
- * [OUTPUT]: 验证无签名 bootstrap、PKCE、GrantRecord、按需轮换与恢复；地址修改必须经过退出，保存与认证互斥且旧账号不可复活
- * [POS]: platform-client 核心生命周期测试，跨真实 socket 与 Context 重启证明 Token 只进入 Host 凭据边界
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

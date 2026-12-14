@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 pi-ai canonical 推理档位到上游 wire 拼写的 false/object 配置。
- * [OUTPUT]: 对外提供七档严格校验、支持性判断与 wire 值查询。
- * [POS]: model/domain 的模型推理能力真源；省略态由聚合中的 null 表示，false 与显式映射由本值对象区分。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import tools.jackson.databind.JsonNode;

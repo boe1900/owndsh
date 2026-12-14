@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖用户/部门/角色/岗位 stores、OwnDsh 权限事实与 UserGovernanceEventPublisher
- * [OUTPUT]: 提供系统用户查询写入、角色替换、状态变更，并在治理事实提交前发布脱敏事件
- * [POS]: system/service 的用户聚合应用服务；企业审计只订阅事件，不侵入基础用户模型或反向形成模块依赖
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.system.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;

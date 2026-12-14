@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ModelOnboardingService、可信 enterprise-admin 上下文与幂等请求头。
- * [OUTPUT]: 提供供应商、连接和首批模型的原子创建入口。
- * [POS]: model/web 的向导提交入口，统一权限、秘密清零和响应 envelope。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

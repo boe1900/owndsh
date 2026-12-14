@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Servlet 请求、重复读 wrapper、JSON 脱敏工具与统一敏感字段常量
- * [OUTPUT]: 提供 URL/耗时访问日志；企业 API 省略全部参数，其他请求删除认证与秘密参数
- * [POS]: common-web 的统一请求日志边界，业务 Controller 之前阻断 credential、prompt 和 Token 落盘
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.web.interceptor;
 
 import cn.hutool.core.io.IoUtil;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影 BootstrapService 的用户、ACTIVE 设备、revision、有效模型/配额/插件与已发布技能目录。
- * [OUTPUT]: 对外提供 T06 严格客户端所需的完整脱敏 bootstrap 外壳，并明确停用 V1 Session 同步策略。
- * [POS]: model/web 的 runtime 配置输出边界；插件保留授权事实，技能只复用发布目录，Session 能力保留但不进入 V1 客户端运行面。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖浏览器 Cookie 对应的平台会话、启用成员查询、授权事务状态机与同源写保护。
- * [OUTPUT]: 提供无管理角色门槛的账号摘要，以及原桌面 PKCE 事务的一次性批准/拒绝。
- * [POS]: auth/web 的浏览器身份与客户端授权边界，不返回 Token、不借用管理 bootstrap 或执行新鲜身份绑定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import com.owndsh.enterprise.auth.EnterpriseIdentityProperties;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 tenant 边界、ProviderConnection 聚合与 expected revision。
- * [OUTPUT]: 对外提供连接 keyset/find/insert/update/status CAS 持久化端口。
- * [POS]: model/persistence 的连接路由 DIP 边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.model.domain.ModelStatus;

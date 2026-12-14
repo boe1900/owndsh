@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SkillStore、租户 bootstrap revision、审计 sink 和管理 mutation context。
- * [OUTPUT]: 提供 skill 草稿登记、发布/撤销/恢复和目录查询的事务编排。
- * [POS]: skill/application 的管理边界；Skill 可见性只由发布状态决定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import com.owndsh.enterprise.audit.AuditActorType;

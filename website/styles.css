@@ -1,9 +1,3 @@
-/*
-[INPUT]: 依赖设计 token（歸藏品牌主题 #c2f970 收敛色阶）与 gz-fonts 生成的 Inter / Noto Sans SC / JetBrains Mono 子集（data: URI，授权见 assets/OFL-LICENSE.txt）。
-[OUTPUT]: 官网全部版式、组件与 @font-face；404 页复用同一 token。
-[POS]: 唯一样式真源；改文案后如出现缺字，用歸藏 gz-fonts.mjs embed 流程按 index.html 可见文字重生成字体块。
-[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-*/
 /* ============================================================
    OwnDsh 官网 · 瑞士风
    设计 token 来自歸藏设计品牌主题（#c2f970 → 收敛色阶），

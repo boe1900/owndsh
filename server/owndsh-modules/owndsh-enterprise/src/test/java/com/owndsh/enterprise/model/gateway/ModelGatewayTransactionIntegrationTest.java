@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL 17/V29、Jetty/MVC、JDK HTTP/SSE、quota JDBC 状态机与审计。
- * [OUTPUT]: 验证发送前意图、usage 恢复，以及真实 HTTP 静默上游下的心跳、断开/超时及时清理和唯一结算。
- * [POS]: T10 数据库事务验收，Redis lease 原子/TTL 继续由 T09 真实 Redis 专项测试证明。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.owndsh.enterprise.audit.AuditAction;

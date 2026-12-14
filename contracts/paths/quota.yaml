@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 quota.yaml DTO 与根协议的 ID、cursor、revision 和统一错误响应
-# [OUTPUT]: 提供 T09 quota CRUD/状态/窗口、本人用量及管理员 ledger 查询 Path Item
-# [POS]: contracts/paths 的配额纵向分片，管理写使用幂等键/If-Match，runtime 每次校验 ACTIVE 设备
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 QuotaCollection:
   get:
     operationId: listQuotaPolicies

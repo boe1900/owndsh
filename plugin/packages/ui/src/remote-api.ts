@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 contracts 的 Zod/RemoteDevice 真源与浏览器同源 fetch
- * [OUTPUT]: 提供固定本机远控 API、严格远端元数据与占用错误解析、可连接设备判定及统一失败提示
- * [POS]: dsh-ui 的远控网络边界；页面只持有非秘密目标标识，不接触票据、密钥或业务转发
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { z, zRemoteDevice } from '@owndsh/contracts'
 
 export type RemoteDevice = z.infer<typeof zRemoteDevice>

@@ -1,9 +1,4 @@
 #!/usr/bin/env sh
-# [INPUT]: 依赖 upstream/deepseek-harness.lock.json、Node.js、Git CLI 与可访问的官方 GitHub 仓库
-# [OUTPUT]: 在产品仓库同级目录准备干净且检出锁定 commit 的 DeepSeek Harness checkout
-# [POS]: scripts 的 macOS/Linux 开发环境入口，与 bootstrap-harness.ps1 保持行为一致
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

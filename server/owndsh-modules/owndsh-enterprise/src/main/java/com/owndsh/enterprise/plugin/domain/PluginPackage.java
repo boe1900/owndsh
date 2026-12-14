@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合 tenant 内 npm package 名、DSH 插件级市场资料、可分配状态与 CAS revision。
- * [OUTPUT]: 对外提供满足 package 命名和 revision 不变量的不可变插件聚合根。
- * [POS]: plugin/domain 的 assignment ownership 根，version 与 assignment 必须归属其 ID。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.domain;
 
 import java.util.Objects;

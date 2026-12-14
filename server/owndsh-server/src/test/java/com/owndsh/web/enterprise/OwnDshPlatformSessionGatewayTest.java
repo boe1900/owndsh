@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Sa-Token 1.45 JWT/权限拦截器/mock HTTP context、Refresh Session store 与平台会话 adapter。
- * [OUTPUT]: 验证管理/本人远控 Cookie、终端信息缺失时的认证错误、独立退出、设备/成员撤销与 Remote 终端重验。
- * [POS]: owndsh-server 会话回归门禁，覆盖浏览器 Cookie 与 Desktop 长短期凭据共用的服务端生命周期。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.web.enterprise;
 
 import cn.dev33.satoken.SaManager;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收自然窗口边界、policy、用户、ID 与 used/reserved delta。
- * [OUTPUT]: 对外提供按用户隔离的窗口创建/行锁、非负计数调整、单用户窗口查询和策略跨主体合计端口。
- * [POS]: quota/application 的 PostgreSQL 防超卖端口，多主体策略下额度每人一份；调用方按 policy/window 固定顺序持锁。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import com.owndsh.enterprise.quota.domain.QuotaWindow;

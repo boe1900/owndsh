@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 McpService、可信管理员上下文与 tenant 绑定的 cursor。
- * [OUTPUT]: 提供 MCP server list/get/create/update/enable/disable 管理 API。
- * [POS]: mcp/web 的管理入口，权限由 ent:mcp:* 注解控制。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

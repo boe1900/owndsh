@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、组映射/身份源 store、bootstrap revision、AuditSink 与 ID generator。
- * [OUTPUT]: 对外提供组映射 seek-page/create/delete，并在映射变更时立即重建已有身份的用户组关系。
- * [POS]: T04 外部组映射 Application Service，登录绑定服务只消费其持久化事实。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

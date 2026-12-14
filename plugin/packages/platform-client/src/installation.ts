@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node fs/os/path/crypto 在 DSH_HOME 下原子读写非秘密 installation 文件
- * [OUTPUT]: 对外提供 loadOrCreateInstallation、resolveEnterpriseDshHome、resolveEnterpriseDevicePath 与严格 InstallationRecord
- * [POS]: platform-client 的唯一持久化边界，只保存 UUID/显示名/创建时间而永不接触 Token
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { randomUUID } from 'node:crypto'
 import { link, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir, hostname } from 'node:os'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收管理端允许的 actor/action/resource/result/reason/requestId/时间筛选
- * [OUTPUT]: 提供不可变且时间范围自洽的审计查询条件
- * [POS]: audit 查询白名单，Jdbc adapter 只能从这些字段构造参数化谓词
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import java.time.Instant;

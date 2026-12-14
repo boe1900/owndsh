@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖服务端确认的账号/设备、当前 document 的 Web Storage。
- * [OUTPUT]: 在原生客户端加载前隔离缓存与 storage event，避免跨设备草稿和选择状态串用。
- * [POS]: workspace 的 document 隔离层；不修改全局 Storage.prototype 或其他标签。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 export function installWorkspaceStorage(userId: string, deviceId: string): void {
   const prefix = `owndsh.workspace.${encodeURIComponent(userId)}.${encodeURIComponent(deviceId)}.`;
   const forwarded = new WeakSet<Event>();

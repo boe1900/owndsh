@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 AdminSessionCookie、ConsoleDevOrigins 与 Mockito Servlet 请求桩。
- * [OUTPUT]: 验证安全方法跳过、同源放行、部署调试 origin 豁免与跨源拒绝的 CSRF 写保护边界。
- * [POS]: auth web 会话 Cookie 边界的纯单元门禁；签发/清理由协议契约测试覆盖。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import com.owndsh.enterprise.auth.application.AuthFlowException;

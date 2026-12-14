@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 HTTP 与 HTTPS 均可用的浏览器 crypto.getRandomValues。
- * [OUTPUT]: 提供使用密码学随机数的 UUID v4 幂等键生成器 randomUuid。
- * [POS]: 控制台写操作的共享随机标识边界，避免普通 HTTP 域名依赖仅安全上下文可用的 randomUUID。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 export function randomUuid(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;

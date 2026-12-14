@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖经过契约校验的 EgoInput、当前 link signal 和单次远端发送函数。
- * [OUTPUT]: 提供有界保序输入队列，相邻移动合并、显式停止、故障停止和按键释放。
- * [POS]: Ego 网络适配器独占的输入状态机；不重试、不跨 link 重放用户操作。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import type { EgoInput } from '@owndsh/contracts';
 
 type Entry = { input: EgoInput; resolve(response: Response): void; reject(error: Error): void };

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 接收 Harness 模型容量文本或 OpenAPI 返回的正整数 Token 数。
- * [OUTPUT]: 提供十进制 K/M 单位解析与紧凑显示格式化。
- * [POS]: features/models 的表单边界适配器，只转换展示值，不改变 Server 整数契约。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 const THOUSAND = 1_000;
 const MILLION = 1_000_000;
 const MAX_TOKENS = 2_147_483_647;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 Spring 已解析的管理写请求 Idempotency-Key UUID 与列表 limit。
- * [OUTPUT]: 对外提供 UUID v4 和 1..200 页大小约束校验。
- * [POS]: common/api 的管理协议小型验证器，避免每个纵向 Controller 漂移出不同规则。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import java.util.Objects;

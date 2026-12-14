@@ -28,5 +28,3 @@ OwnDsh Server 是产品的 Java 21 / Spring Boot 4.1 模块化后端，负责企
 PostgreSQL JDBC 使用 `stringtype=unspecified`，使字符串参数按目标字段推断类型，替代旧 initdb 脚本要求超级用户创建的全库隐式时间转换。
 
 OwnDsh Server 由本项目自主维护，第三方代码的 MIT 许可证保留在 `LICENSE`。
-
-[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

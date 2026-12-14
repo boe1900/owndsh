@@ -1,8 +1,3 @@
-# [INPUT]: 依赖已构建的 owndsh-server.jar 与 BellSoft Java 21 运行时镜像。
-# [OUTPUT]: 提供仅输出标准流日志的通用 OwnDsh Server 容器入口；正式离线交付使用 deploy/compose/Dockerfile.server。
-# [POS]: owndsh-server 模块级便捷镜像定义，不拥有生产 Compose 拓扑。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 # 贝尔实验室 Spring 官方推荐镜像 JDK下载地址 https://bell-sw.com/pages/downloads/
 FROM bellsoft/liberica-openjdk-rocky:21.0.12-cds
 # FROM bellsoft/liberica-openjdk-rocky:25.0.4-cds

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收管理协议的策略类型、名称、主体集合、资源、nullable 独立限额与状态。
- * [OUTPUT]: 对外提供经过 TOKEN/RATE 字段互斥、主体集合与资源范围约束校验的 quota policy command。
- * [POS]: quota/application 的写入值对象，null 表示该类型策略不施加对应上限；数量上限不在形状层裁决。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.application;
 
 import com.owndsh.enterprise.quota.domain.QuotaStatus;

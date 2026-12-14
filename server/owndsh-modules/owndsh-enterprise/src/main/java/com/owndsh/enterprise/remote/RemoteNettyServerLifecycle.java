@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Netty、RemoteNettyProperties、部署选定的 Cookie 名与 Origin、认证器和 Gateway。
- * [OUTPUT]: 提供可优雅停止的 Netty WebSocket listener，将认证与 Gateway 回调分配给有序业务 executor。
- * [POS]: remote 的 transport composition root。socket 线程解码并观察 Pong，业务线程完成当前批次后继续读。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import io.netty.bootstrap.ServerBootstrap;

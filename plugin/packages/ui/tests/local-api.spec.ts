@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 dsh-ui 同源 local-api、标准 Response 与 EventSource test double
- * [OUTPUT]: 验证账号/技能目录/MCP 严格解码、工具简介与计数一致、连接/授权事实、OAuth 流程绑定、固定动作路径及秘密字段拒绝
- * [POS]: dsh-ui 浏览器网络边界测试，确保浏览器只能消费 Host 脱敏 DTO，并与发布技能制品模型保持一致
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it, vi } from 'vitest'
 import {
   createEnterpriseLocalApi,
@@ -51,11 +44,11 @@ describe('enterprise local browser API', () => {
     const tool = { name: 'read', description: 'Read documents', exposure: 'direct' }
     fetcher.mockImplementationOnce(async () => ok({ assignments: [{ ...assignment, discoveredToolCount: 1, tools: [tool] }] }))
     expect((await api.mcpStatus(new AbortController().signal)).assignments[0]?.tools).toEqual([tool])
-    for (const tools of [[{ ...tool, accessToken: 'secret' }], [{ ...tool, parameters: {} }], [{ ...tool, description: null }], [tool, tool], []]) {
+    for (const tools of [[{ ...tool, accessToken: 'secret' }], [{ ...tool, parameters: {} }], [{ ...tool, description: null }], [{ ...tool, exposure: 'constructor' }], [tool, tool], []]) {
       fetcher.mockImplementationOnce(async () => ok({ assignments: [{ ...assignment, discoveredToolCount: 1, tools }] }))
       await expect(api.mcpStatus(new AbortController().signal)).rejects.toMatchObject({ code: 'ENT_LOCAL_RESPONSE_INVALID' })
     }
-    for (const extra of [{ accessToken: 'secret' }, { discoveredToolCount: -1 }, { discoveredToolCount: 513 }, { connected: 'true' }, { exposure: 'bogus' }]) {
+    for (const extra of [{ accessToken: 'secret' }, { discoveredToolCount: -1 }, { discoveredToolCount: 513 }, { connected: 'true' }, { exposure: 'bogus' }, { exposure: 'codemode-deferred' }]) {
       fetcher.mockImplementationOnce(async () => ok({ assignments: [{ ...assignment, ...extra }] }))
       await expect(api.mcpStatus(new AbortController().signal)).rejects.toMatchObject({ code: 'ENT_LOCAL_RESPONSE_INVALID' })
     }

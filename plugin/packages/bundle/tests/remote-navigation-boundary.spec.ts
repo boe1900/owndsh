@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 HTTP listener、进程内 Gateway、官方原生 carrier 与远端插件/自动化请求字节。
- * [OUTPUT]: 验证精确 RPC 转发、同一 owner 的事件、插件文档图片门禁及通用管理能力拒绝。
- * [POS]: remote 原生导航的网络准入回归；业务参数与安装/任务状态仍由官方 Host 拥有。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createServer } from 'node:http'
 import { expect, it } from 'vitest'
 import { openDshCarrier } from '../src/remote/dsh-carrier.js'

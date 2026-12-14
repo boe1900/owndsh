@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 session.yaml schemas 与根协议 cursor/limit/统一错误响应
-# [OUTPUT]: 提供 runtime append/list/export/delete/restore-record 和 admin metadata/content/delete Path Item
-# [POS]: contracts/paths 的 T16 Session 纵向分片，正文读取权限与 metadata 列表从协议入口即分离
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 RuntimeSessionCollection:
   get:
     operationId: listOwnedSessions

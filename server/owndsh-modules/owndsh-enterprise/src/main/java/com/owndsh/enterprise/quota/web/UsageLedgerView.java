@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影 prompt-free UsageLedgerMetadata 账本事实与当前用户/部门/模型显示语义。
- * [OUTPUT]: 提供管理端实测 Token 分类、独立 chargedTokens 及标识 usage 是否已知的 result。
- * [POS]: quota/web 的 ledger 输出边界，明确不含 prompt、messages、provider 或 credential。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.web;
 
 import com.owndsh.enterprise.quota.domain.UsageLedger;

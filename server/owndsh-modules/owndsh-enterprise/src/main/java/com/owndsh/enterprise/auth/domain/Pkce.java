@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 RFC 7636 verifier 或 S256 challenge。
- * [OUTPUT]: 对外提供严格 verifier/challenge 校验、S256 派生与恒定时间比较。
- * [POS]: auth 领域的 PKCE 唯一实现，authorize、OIDC 与 token 交换共享同一语义。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.nio.charset.StandardCharsets;

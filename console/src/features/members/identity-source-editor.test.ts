@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Vitest 与身份源请求体构造函数。
- * [OUTPUT]: 验证 secret 隔离、LOCAL 固定 LINK_ONLY 与 LDAP 组发现字段请求投影。
- * [POS]: features/members 的 secret 隔离门禁，防止浏览器用空值覆盖服务端密钥。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it } from 'vitest';
 import { buildIdentitySourceRequest, identitySourceDefaults } from './identity-source-editor';
 

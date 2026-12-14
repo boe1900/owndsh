@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 React、OwnDsh ConfigForm、MCP assignment 的有效曝光值与 Pi 四档配置语义
- * [OUTPUT]: 提供 MCP 曝光配置快照订阅、服务器/工具 preference 解码和选择控件
- * [POS]: dsh-ui 的 MCP 偏好呈现子模块，被 account-view 的 MCP tab 消费；不处理连接、授权或工具执行
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import {
   useLayoutEffect,
   useMemo,
@@ -15,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { EnterpriseConfigForm } from './account-view.js'
-import type { McpExposure } from './local-api.js'
+import { isMcpExposure, type McpExposure } from './local-api.js'
 
 interface EnterpriseConfigFormSnapshot {
   readonly status: 'loading' | 'ready' | 'unavailable'
@@ -31,10 +24,6 @@ export interface McpServerPreference {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-function isMcpExposure(value: unknown): value is McpExposure {
-  return value === 'codemode' || value === 'deferred' || value === 'direct' || value === 'hidden'
 }
 
 function normalizedMcpExposure(value: unknown): McpExposure | undefined {

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 T05 已校验 state 后留下的授权码、回调 URI、PKCE verifier 与期望 nonce。
- * [OUTPUT]: 对外提供字段校验且字符串表示完全脱敏的 OidcCodeCredentials。
- * [POS]: OIDC adapter 的一次性交换凭据，不承载 state、外部 Token 或原始回调参数。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.net.URI;

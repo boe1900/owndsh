@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcTemplate、RefreshSession 领域模型与调用方事务。
- * [OUTPUT]: 提供只落 SHA-256 摘要的 PostgreSQL Refresh Session 锁定、轮换和批量吊销实现。
- * [POS]: auth persistence 的长期凭据 adapter；行锁与 partial unique index 共同保证每 installation 单活跃 Token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.PlatformClient;

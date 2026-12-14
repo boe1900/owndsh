@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收资源删除前的配置引用和历史使用记录数量。
- * [OUTPUT]: 对外提供 ENT_RESOURCE_IN_USE 的稳定 details 字段。
- * [POS]: common/api 的结构化资源占用错误载荷，业务异常只负责提供事实计数。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 /**

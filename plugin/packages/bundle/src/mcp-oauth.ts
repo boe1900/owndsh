@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Harness credentials 原子记录、官方 MCP SDK v2 OAuthClientProvider、平台浏览器与回环 callback。
- * [OUTPUT]: 提供身份/目标绑定的凭据与带 issuer/endpoint 校验的 OAuthClientProvider；持久化 SDK 凭据并在授权生命周期内保存 discovery/verifier。
- * [POS]: bundle 的 MCP 秘密边界；OwnDsh 不实现 discovery、PKCE、token exchange 或 refresh，只隔离凭据并交接系统浏览器与回环回调。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { credentialKey, type CredentialKey, type CredentialProvider, type CredentialRecord } from '@deepseek-ai/dsh-credentials'
 import {
   auth,

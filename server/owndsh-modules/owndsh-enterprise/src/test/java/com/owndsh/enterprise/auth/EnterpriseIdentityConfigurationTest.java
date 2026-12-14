@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseIdentityConfiguration 的公网 HTTP(S) authority 与环境 master key 校验边界。
- * [OUTPUT]: 验证合法 HTTP(S) authority、精确 32 字节 master key、console 调试 origin 环境绑定，并拒绝非法 URI 与 key 长度。
- * [POS]: auth 部署配置的轻量回归门禁，使 Java 运行时契约与 T21 安装器保持一致。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import org.junit.jupiter.api.Tag;

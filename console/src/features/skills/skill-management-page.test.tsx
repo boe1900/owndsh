@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖技能管理页、生成 SDK、Query 与 Testing Library，HTTP 使用可控响应。
- * [OUTPUT]: 验证待发布新版本的折叠红点与行级发布、版本历史内发布、默认全状态筛选可见性和导入后立即发布。
- * [POS]: features/skills 的升级交互回归；导入校验与状态机保留由服务端 PostgreSQL 验收。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

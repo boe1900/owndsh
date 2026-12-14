@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 coss UI Sidebar(Header/Content/Footer/Trigger/Icon/Rail)/Avatar/Badge/Menu 原生组件、ConfirmDialog、AccountDialog、WorkspaceDevicesMenuGroup/useWorkspaceDevicesQuery、ConsoleTabBar、OwnDsh 鲸鱼品牌资源、静态控制台路由与 TanStack navigation。
- * [OUTPUT]: 提供左上纯展示品牌与收缩按钮、按模型/扩展/团队/个人四组组织的角色过滤产品侧栏、停靠在左下角的单入口个人头像菜单（在线设备指示与计数、身份抬头、远程连接分组、邀请成员、弹窗用户中心、登出与 AlertDialog 二次确认）、与 ConsoleTabBar 协同的多标签状态、移动抽屉和内容窗口。
- * [POS]: app 的产品外壳；使用 coss UI 原生 Sidebar inset 布局承接原型布局与原生 coss 组件规范。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { Outlet, useNavigate, useRouteContext, useRouterState } from '@tanstack/react-router';
 import { ChevronsUpDown, CircleUserRound, LogOut, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';

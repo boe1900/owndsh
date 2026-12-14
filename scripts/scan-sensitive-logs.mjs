@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-/**
- * [INPUT]: 依赖一个或多个测试日志路径与可选受控秘密 literal 文件。
- * [OUTPUT]: 逐行扫描 Bearer/API key/JWT/private key/credential 赋值和精确 literal，零命中才返回 0。
- * [POS]: scripts 的 CI 日志泄漏门禁，诊断只输出文件、行号和模式名，不回显秘密。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createReadStream } from 'node:fs'
 import { lstat, readFile, readdir } from 'node:fs/promises'
 import { createInterface } from 'node:readline'

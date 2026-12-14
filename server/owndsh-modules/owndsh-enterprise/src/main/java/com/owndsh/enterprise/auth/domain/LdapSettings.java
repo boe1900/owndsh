@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 LDAP 地址、用户/组搜索基准、manager DN、过滤器和稳定属性映射。
- * [OUTPUT]: 对外提供不含 manager 密码、强制用户过滤器占位符并带通用组发现默认值的 LdapSettings。
- * [POS]: ent_identity_source.ldap_config_json 的领域表示，秘密只存在独立密文字段。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.net.URI;

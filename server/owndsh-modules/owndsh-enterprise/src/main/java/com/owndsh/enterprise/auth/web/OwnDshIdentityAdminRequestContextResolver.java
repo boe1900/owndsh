@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖固定 tenant、PlatformSessionGateway、Servlet 请求与管理端 Cookie 同源约定。
- * [OUTPUT]: 提供只接受 enterprise-admin 会话、拒绝显式跨源写入（豁免部署声明的 loopback 调试 origin）且不信任客户端 actor 的请求上下文。
- * [POS]: auth/web 到 Host 会话/Servlet 基础设施的 adapter，统一守住所有管理 API 的会话和 CSRF 边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import jakarta.servlet.http.HttpServletRequest;

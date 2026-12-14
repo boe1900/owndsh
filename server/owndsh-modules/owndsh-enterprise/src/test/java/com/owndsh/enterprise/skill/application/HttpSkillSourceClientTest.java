@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖模拟的 GitHub SHA 响应和 codeload 归档响应。
- * [OUTPUT]: 验证 ref 解析的媒体类型、归档 URL 固定 commit 与私库 Bearer 请求头。
- * [POS]: skill/application 的源码导入 HTTP 契约回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import org.junit.jupiter.api.Tag;

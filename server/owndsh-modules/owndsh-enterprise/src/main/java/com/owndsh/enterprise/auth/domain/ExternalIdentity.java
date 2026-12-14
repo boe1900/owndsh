@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收身份源稳定 issuer/subject 到 Host user 的绑定及最近组/登录事实。
- * [OUTPUT]: 对外提供防御性复制组列表的 ExternalIdentity。
- * [POS]: auth 领域的稳定账号绑定聚合，禁止用 email 或 username 替代唯一 subject。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.time.Instant;

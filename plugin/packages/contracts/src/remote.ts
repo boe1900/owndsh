@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Remote v1 JSON schema 冻结的 frame、ID、transport、lease 和 capability 约定。
- * [OUTPUT]: 对外提供独立于 HTTP OpenAPI 的冻结 Remote v1 身份、类型、边界校验与 URL 派生。
- * [POS]: contracts 的手写 Remote wire facade；业务 RPC 不进入此包，避免 Typert 接缝污染传输核心。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { z } from 'zod'
 
 export const REMOTE_PROTOCOL_VERSION = 1 as const

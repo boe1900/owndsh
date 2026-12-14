@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖假的公开源码客户端、真实归档校验器和 mock catalog/artifact store。
- * [OUTPUT]: 验证固定 commit 传递、DRAFT 登记、重复导入幂等和校验失败不写制品。
- * [POS]: skill/application 的导入编排回归；不替代真实 GitLab/GitHub 网络联调。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.skill.application.SkillArchiveValidator;

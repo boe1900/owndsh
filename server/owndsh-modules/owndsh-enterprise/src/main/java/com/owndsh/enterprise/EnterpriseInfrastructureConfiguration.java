@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖应用 DataSource 产生的 JdbcTemplate、事务管理器、Jackson 3 与 enterprise.http 配置。
- * [OUTPUT]: 对外装配 JDBC revision store、只追加 audit sink、revision 事务服务和 JSON 请求上限属性。
- * [POS]: owndsh-enterprise 的 Spring adapter 装配层，不在领域对象中隐藏静态容器访问。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise;
 
 import com.owndsh.enterprise.audit.AuditSink;

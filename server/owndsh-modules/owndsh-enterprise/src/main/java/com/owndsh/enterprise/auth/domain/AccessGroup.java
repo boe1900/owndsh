@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合 tenant 下产品用户组名称、手工成员 ID、有效成员数与 optimistic revision。
- * [OUTPUT]: 对外提供经过基本不变量校验的扁平 AccessGroup。
- * [POS]: auth/domain 的批量模型授权主体，不承载角色、部门层级或共享 Token 池。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.util.List;

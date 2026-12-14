@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 skill admin OpenAPI、ProductDataTable、ProductDialog 与 coss UI Button/Badge/Input/Textarea/Select/Field/Alert/Card。
- * [OUTPUT]: 提供公开/私有 Skill 导入、真实预检草稿与导入后立即发布、凭据管理、发布/撤销、版本历史内发布/回滚工作台。
- * [POS]: features/skills 的管理端纵向页面；员工端只消费已发布当前版本。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, ExternalLink, Globe2, History, KeyRound, LockKeyhole, PackageOpen, Plus, RotateCcw, Send, ShieldCheck, ShieldOff, Undo2 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';

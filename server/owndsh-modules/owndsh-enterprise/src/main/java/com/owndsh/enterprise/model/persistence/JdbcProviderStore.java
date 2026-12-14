@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations 与 V46 ent_model_provider schema。
- * [OUTPUT]: 对外提供只含元信息的 provider keyset 查询与 revision/status CAS。
- * [POS]: model/persistence 的供应商元信息 PostgreSQL adapter。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.model.domain.ModelProvider;

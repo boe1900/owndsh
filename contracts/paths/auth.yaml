@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的参数、响应与 auth schema，依赖 T05 公开认证 Controller 的实际 redirect/status 行为
-# [OUTPUT]: 提供 authorize 的 HTML/同源 JSON 启动、sources/password/OIDC、Desktop code/refresh token、浏览器 Cookie/账号摘要/客户端授权决定、logout、当前用户改密与 bootstrap Path Item。
-# [POS]: contracts/paths 的固定 public client 登录协议分片，隔离 Desktop 轮换 Bearer 与管理端第一方页面/Cookie 会话
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 Authorize:
   get:
     operationId: authorizePlatformClient

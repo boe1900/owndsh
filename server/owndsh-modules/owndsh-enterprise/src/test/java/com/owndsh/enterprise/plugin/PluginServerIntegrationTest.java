@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL 17/Flyway 最新迁移、三个活动用户、设备与插件 JDBC/application 服务。
- * [OUTPUT]: 验证登记/并发幂等、范围优先级、用户停用/设备撤销授权、发布升级、删除的租户隔离/revision/关联清理及审计失败回滚。
- * [POS]: T13 服务端纵向验收，跨越 domain、persistence 与 application 的真实事务边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin;
 
 import com.owndsh.enterprise.audit.JdbcAuditSink;

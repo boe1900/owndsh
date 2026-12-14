@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖事务、产品用户组/成员 JDBC 事实、bootstrap revision、审计与 ID generator。
- * [OUTPUT]: 提供用户组 CRUD、手工成员替换与 revision CAS；模型或 MCP 授权引用阻止删除。
- * [POS]: auth/application 的扁平批量授权主体用例，身份源成员关系由登录同步单独维护。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

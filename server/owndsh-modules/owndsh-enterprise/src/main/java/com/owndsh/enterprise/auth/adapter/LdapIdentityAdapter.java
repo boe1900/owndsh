@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JNDI manager search/user bind、StartTLS/LDAPS、SecretCipher 与 RFC 4515 转义。
- * [OUTPUT]: 对外提供 LDAP/AD 稳定属性认证、最多 50 条用户/组发现和 userFilter 约束的 DN 重读。
- * [POS]: IdentityAdapter 的 LDAP 实现，manager/user 密码和原始 Attributes 不越过方法边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.adapter;
 
 import com.owndsh.enterprise.auth.domain.IdentityCredential;

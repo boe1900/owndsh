@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖已保存连接 ID、ProviderConnectionService 与 admin 上下文。
- * [OUTPUT]: 提供已保存连接的脱敏探测结果。
- * [POS]: model/web 的连接测试入口，与供应商连接 CRUD 分离以保持契约路径稳定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

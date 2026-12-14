@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SkillStore、BootstrapRevisionStore mock 与已发布目录。
- * [OUTPUT]: 验证 resolver 只返回租户已发布 skill，并携带同一 revision。
- * [POS]: skill/application 纯单元回归，隔离 JDBC、设备认证和 HTTP 翻译。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.revision.BootstrapRevisionStore;

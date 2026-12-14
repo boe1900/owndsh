@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 绑定 enterprise.session 的批次容量与 retention 部署参数。
- * [OUTPUT]: 对外提供带安全默认值的 Session Server 配置。
- * [POS]: session 模块的环境配置边界，业务层只消费已验证的字节数与时间范围。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;

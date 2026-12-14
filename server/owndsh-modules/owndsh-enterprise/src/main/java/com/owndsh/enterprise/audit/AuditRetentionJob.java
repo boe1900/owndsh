@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 AuditQueryService、固定 tenant、保留天数/批量与 UTC clock
- * [OUTPUT]: 每日分批删除超过 enterprise.audit.retentionDays 的审计记录
- * [POS]: audit 的唯一历史删除调用方；普通应用服务仍只能 append/query
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import org.springframework.scheduling.annotation.Scheduled;

@@ -1,8 +1,3 @@
-# [INPUT]: 依赖环境变量提供的 PostgreSQL、Redis、JWT、enterprise 公网 URI 与 master key
-# [OUTPUT]: 提供 OwnDsh 唯一应用配置、数据库迁移、公开认证白名单、模型原生 JSON 的 XSS 排除、健康检查、PostgreSQL 参数类型推断与 enterprise 强类型装配
-# [POS]: owndsh-server 的单一启动真源；开发、容器与生产使用相同配置结构，仅由环境变量覆盖运行值
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 server:
   # 服务器的HTTP端口，默认为8080
   port: 8080

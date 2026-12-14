@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseHttpProperties、JsonMapper、requestId 与不可信 JSON Servlet 输入流。
- * [OUTPUT]: 对外提供不受 Content-Length/chunked 影响的有界请求 wrapper 与稳定 413 envelope。
- * [POS]: common/api 的 MVC 解序列化前置边界；gateway 流与 multipart 继续由专用限制处理。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import jakarta.servlet.FilterChain;

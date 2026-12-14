@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SaTokenExceptionHandler、携带受控 JWT 的真实 NotLoginException 与 Logback appender。
- * [OUTPUT]: 验证认证/权限失败响应和日志均不回显异常 message 或 Token。
- * [POS]: owndsh-server 的 T20 平台 Token 日志回归，直接执行全局 Sa-Token advice。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.test;
 
 import ch.qos.logback.classic.Logger;

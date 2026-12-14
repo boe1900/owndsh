@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 authorize 已校验的 client/redirect/PKCE 事实，以及可选的管理员身份绑定目标。
- * [OUTPUT]: 对外提供 Redis 五分钟普通登录或新鲜身份绑定事务的完整不可变事实。
- * [POS]: auth 领域的一次性认证状态，不含密码、外部 Token 或认证结果。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.net.URI;

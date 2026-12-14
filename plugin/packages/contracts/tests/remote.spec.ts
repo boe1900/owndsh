@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 contracts/remote 正反 fixture 与 Remote v1 Zod facade。
- * [OUTPUT]: 验证 control/relay 边界，并锁定已发布 Java/TypeScript Remote v1 握手兼容性。
- * [POS]: contracts 的 Remote 跨语言边界回归；不测试业务 RPC 实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

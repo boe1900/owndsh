@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖普通账号从空 PostgreSQL 执行 V0-V29、DeploymentBootstrapService、JdbcLocalAccountStore 与 BCrypt。
- * [OUTPUT]: 验证任意非空初始密码、缺配置失败、原子回滚、唯一管理员/角色/marker、重启忽略输入及首次强制安全改密。
- * [POS]: T21 初始化管理员的数据库验收门禁，证明部署脚本之外仍有并发安全和恢复语义。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.deployment;
 
 import cn.hutool.crypto.digest.BCrypt;

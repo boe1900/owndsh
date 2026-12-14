@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations、Jackson JsonMapper 与 V29 reservation usage 快照。
- * [OUTPUT]: 对外提供严格窗口快照序列化、实测 usage 持久化、唯一幂等、状态 CAS 与恢复行锁。
- * [POS]: quota/persistence 的 reservation adapter，不从当前策略重建历史预留窗口。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import com.owndsh.enterprise.quota.domain.ReservationState;

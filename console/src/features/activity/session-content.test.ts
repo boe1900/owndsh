@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Vitest、浏览器 Base64 原语与 Session 正文严格解码器。
- * [OUTPUT]: 验证规范 JSONL 可读，非规范 Base64、范围漂移和非法事件被拒绝。
- * [POS]: features/activity 的正文安全门禁，防止浏览器宽松解码掩盖传输损坏。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it } from 'vitest';
 import type { SessionExport } from '@/api/generated/types.gen';
 import { decodeAdminSessionEvents } from './session-content';

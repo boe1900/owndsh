@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Provider/模型/模型集/授权/bootstrap Controller、MockMvc、认证 cursor、requestId filter 与派生 JSON Schemas。
- * [OUTPUT]: 验证 Provider 元信息、ProviderConnection、model/model-set/grant/bootstrap operation、权限码与 secret 隔离。
- * [POS]: T08 Server/OpenAPI 同步门禁，application services 使用 mock 以隔离 HTTP 翻译。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

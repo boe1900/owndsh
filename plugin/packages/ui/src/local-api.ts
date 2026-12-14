@@ -1,9 +1,5 @@
-/**
- * [INPUT]: 依赖浏览器 fetch 与 platform-client 的按需同源 JSON 协议
- * [OUTPUT]: 对外提供严格账号/可安装与已安装技能/MCP 状态解码（含技能图标、安装/更新动作、工具简介、重新授权与授权进度）、连接动作，以及 Server 地址/登录/整包卸载与显式刷新端口
- * [POS]: dsh-ui 的浏览器网络边界，只投影 Settings 所需事实并拒绝秘密、正文与本地执行细节
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
+import type { McpExposure } from '@owndsh/contracts'
+export type { McpExposure } from '@owndsh/contracts'
 
 const LOCAL_API_PREFIX = '/enterprise/api/v1/local'
 
@@ -22,7 +18,12 @@ export const ENTERPRISE_CONNECTION_STATES = [
 ] as const
 
 export type EnterpriseConnectionState = typeof ENTERPRISE_CONNECTION_STATES[number]
-export type McpExposure = 'codemode' | 'deferred' | 'direct' | 'hidden'
+
+const exposures = { codemode: true, deferred: true, direct: true, hidden: true } satisfies Record<McpExposure, true>
+
+export function isMcpExposure(value: unknown): value is McpExposure {
+  return typeof value === 'string' && Object.hasOwn(exposures, value)
+}
 
 export interface EnterpriseStatusUser {
   readonly id: string
@@ -343,7 +344,7 @@ function decodeMcpStatus(value: unknown): EnterpriseMcpStatus {
       || (row['connected'] !== undefined && typeof row['connected'] !== 'boolean')
       || (row['discoveredToolCount'] !== undefined && (!Number.isSafeInteger(row['discoveredToolCount']) || (row['discoveredToolCount'] as number) < 0 || (row['discoveredToolCount'] as number) > 512))
       || (row['errorCode'] !== undefined && !['MCP_BUDGET_EXCEEDED', 'MCP_CLEANUP_REQUIRED', 'MCP_AUTH_REQUIRED'].includes(row['errorCode'] as string))) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-    if (row['exposure'] !== undefined && !['codemode', 'deferred', 'direct', 'hidden'].includes(row['exposure'] as string)) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
+    if (row['exposure'] !== undefined && !isMcpExposure(row['exposure'])) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
     if (row['tools'] !== undefined) {
       if (!Array.isArray(row['tools']) || row['tools'].length > 512 || row['tools'].length !== row['discoveredToolCount']) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
       const names = new Set<string>()
@@ -351,7 +352,7 @@ function decodeMcpStatus(value: unknown): EnterpriseMcpStatus {
         const tool = record(value)
         if (tool === undefined || !hasExactKeys(tool, ['name', 'description'], ['exposure']) || !nonEmptyString(tool['name'])
           || tool['name'].length > 16 * 1024 || typeof tool['description'] !== 'string' || tool['description'].length > 16 * 1024
-          || (tool['exposure'] !== undefined && !['codemode', 'deferred', 'direct', 'hidden'].includes(tool['exposure'] as string))
+          || (tool['exposure'] !== undefined && !isMcpExposure(tool['exposure']))
           || names.has(tool['name'])) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
         names.add(tool['name'])
       }

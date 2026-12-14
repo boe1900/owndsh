@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收授权聚合、tenant/subject/resource 查询边界和 expected revision。
- * [OUTPUT]: 对外提供授权 CRUD、主体/资源存在性与有效模型候选查询端口。
- * [POS]: model/persistence 的授权 DIP 边界，resolver 不拼接 SQL 或信任客户端 subject 名称。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.persistence;
 
 import com.owndsh.enterprise.model.domain.GrantSubjectType;

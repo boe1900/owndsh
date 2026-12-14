@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SecretCipher 的 API_CURSOR 用途、JCA SHA-256、tenant 和任意列表筛选 scope。
- * [OUTPUT]: 对外提供筛选 scope 绑定的 ID 游标及时间/ID 倒序复合游标编解码，格式隔离。
- * [POS]: common/api 的 cursor 信任边界，以 AES-GCM 认证阻止跨 tenant、跨列表或篡改重放。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import com.owndsh.enterprise.crypto.EncryptedSecret;

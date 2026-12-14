@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Cordis fiber、官方 dsh-llm-pi-ai 插件、平台 bootstrap 订阅与 Host 私有认证代理
- * [OUTPUT]: 对外提供企业 profiles 指纹驱动的官方插件更新和完整幂等 disposer
- * [POS]: llm-gateway 的唯一组合入口；隔离个人 settings，协议实现与模型流生命周期均归官方插件
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import type { Context } from '@deepseek-ai/cordis'
 import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
 import type {

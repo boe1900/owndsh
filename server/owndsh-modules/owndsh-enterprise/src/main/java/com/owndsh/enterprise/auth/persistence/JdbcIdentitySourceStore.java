@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、Jackson JsonMapper 与 V1/V7/V22 ent_identity_source schema。
- * [OUTPUT]: 对外提供 keyset SQL、provisioning mode、最近测试、JSONB 配置、bytea 密文和 revision CAS。
- * [POS]: 身份源 PostgreSQL adapter，秘密只进入独立 bytea/nonce/version 列且从不序列化到 JSON。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.persistence;
 
 import com.owndsh.enterprise.auth.domain.IdentitySource;

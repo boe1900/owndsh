@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 V1-V10 PostgreSQL、JdbcAuditSink/JdbcAuditQueryStore 与固定 UTC clock
- * [OUTPUT]: 验证 requestId 双记录关联、时间/ID 续页、筛选隔离、metadata 白名单 JSON 和 365 天 retention
- * [POS]: T19 审计闭环的真实数据库门禁，同时证明 retention 不触碰保留期内记录
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import com.owndsh.enterprise.common.api.EnterpriseCursorCodec.TimePosition;

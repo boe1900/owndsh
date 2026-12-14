@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 React、Harness 共享 Modal/Button 与调用方的确认动作
- * [OUTPUT]: 提供 ConfirmAction，为账号和卸载入口统一页面内确认、取消与 Escape 行为
- * [POS]: dsh-ui 的危险动作确认边界，复用宿主主题 tokens，不依赖 WebView 原生弹窗桥接
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { Modal, Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 

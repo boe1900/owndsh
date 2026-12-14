@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收固定平台 client、公开身份源类型或已有浏览器会话授权事实。
- * [OUTPUT]: 对外提供 LOGIN_SUCCEEDED/LOGIN_FAILED/LOGOUT 的白名单审计 metadata。
- * [POS]: auth application 的审计脱敏 DTO，不记录 state、code、verifier、用户名或 redirect URI。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

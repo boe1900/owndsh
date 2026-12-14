@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 IdentityGroupMappingService、认证 cursor、可信管理员上下文、revision/Idempotency headers 与身份权限码。
- * [OUTPUT]: 提供 /enterprise/admin/v1/group-mappings 的 cursor list/create/delete。
- * [POS]: auth/web 的显式外部组映射入口，仅处理分页/协议翻译，用户组与事务规则委托 Application Service。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 OpenAPI provider/connection/model operations、TanStack Query、模型接入编辑器、容量格式化工具与 coss UI Card/Tabs/Badge/Button/InputGroup/Select/Table/Alert。
- * [OUTPUT]: 提供树状“模型与供应商”工作台、模型集入口、连接复制入口及 Provider/Connection/ManagedModel 的真实数据操作。
- * [POS]: features/models 的页面编排层；Provider 只承载身份，Connection 承载 endpoint/凭据，ManagedModel 绑定 Connection，页面固定使用树状目录。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import {

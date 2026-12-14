@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Loader/包管理器安装事实、固定 Ego 契约与 Host 私有 loopback 请求。
- * [OUTPUT]: 提供可选能力、link 私有 watcher、撤权流取消和输入释放。
- * [POS]: Host 的 Ego 执行边界；独立于会话 carrier 失效，关闭后不再接受操作。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
 import type { PluginInventoryGateway } from '@deepseek-ai/dsh-host-plugin-inventory'

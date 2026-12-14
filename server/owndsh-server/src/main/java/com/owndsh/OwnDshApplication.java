@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring Boot 自动配置、应用配置真源与有界启动指标缓冲区。
- * [OUTPUT]: 对外提供 OwnDsh 模块化单体的唯一 JVM 启动入口。
- * [POS]: owndsh-server 的 composition root，运行时生命周期与 graceful drain 由 Spring 容器管理。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh;
 
 import org.springframework.boot.SpringApplication;

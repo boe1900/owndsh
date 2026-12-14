@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖已登录的锁定 Harness、管理/runtime API、标准 tar、设备与审计持久化。
- * [OUTPUT]: 提供可携带普通依赖与运行探针的 tgz/发布工具，并执行 E43-E47 插件登记、标准市场索引、设备撤销、秘密隔离与 Session 停用验收。
- * [POS]: scripts 的 V1 运行时发布场景模块；只编排真实产品入口，不复制插件或鉴权实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';

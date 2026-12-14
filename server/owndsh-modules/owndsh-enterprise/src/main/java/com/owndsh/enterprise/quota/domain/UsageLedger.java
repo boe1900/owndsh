@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖终态 reservation、服务端 requestId 与上游 usage 分类计数。
- * [OUTPUT]: 对外提供 prompt-free、实测分类与配额扣额分离的 UsageLedger；未知 usage 的分类数为零，由 result 明示未知。
- * [POS]: quota/domain 的不可重复计费事实，不包含 messages、provider route 或 credential。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.domain;
 
 import java.time.Instant;

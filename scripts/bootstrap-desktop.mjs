@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 upstream/dsh-desktop.lock.json、Node.js、Git CLI 与可访问的 Desktop/Harness 仓库
- * [OUTPUT]: 在产品仓库同级目录准备精确 Desktop checkout 及其锁定 Harness submodule
- * [POS]: scripts 的跨平台 Desktop 开发基线入口，不复制或修改任何 Desktop 生命周期代码
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations、JsonMapper 与 ent_audit_event 的 tenant/时间/ID 倒序 keyset/retention 索引
- * [OUTPUT]: 提供参数化多维筛选、JSON object 投影和按截止时间有界删除
- * [POS]: audit 查询/保留 PostgreSQL adapter，不提供 update 且不拼接用户输入
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.audit;
 
 import com.owndsh.enterprise.common.api.EnterpriseCursorCodec.TimePosition;

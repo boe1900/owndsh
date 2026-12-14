@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring ResponseCookie、Servlet 请求与服务端签发的 enterprise-admin opaque Token。
- * [OUTPUT]: 提供随外部 HTTP(S) 地址选择名称/Secure 属性的管理端 Cookie 签发/删除、可信值校验、同源写保护与部署调试 origin 豁免。
- * [POS]: auth/web 的浏览器会话边界，HTTPS 保留 __Host- 强化，HTTP 保持可用且不改变 Desktop Bearer Token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import jakarta.servlet.http.HttpServletRequest;

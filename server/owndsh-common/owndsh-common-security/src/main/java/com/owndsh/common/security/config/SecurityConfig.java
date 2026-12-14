@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Sa-Token Servlet 上下文、OwnDsh 安全白名单/client 规则与当前 HTTP 请求路径。
- * [OUTPUT]: 提供异步分发可用的 Sa-Token filter，以及把企业 API 鉴权完整下沉到领域 context 的统一拦截器。
- * [POS]: owndsh-common-security 的全局入口；非企业路由保留登录/clientid 交叉校验，企业路由避免在领域撤销语义前截断请求。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.common.security.config;
 
 import cn.dev33.satoken.exception.NotLoginException;

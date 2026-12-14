@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 mock ACTIVE 设备、公开 skill catalog 和 release 查询。
- * [OUTPUT]: 验证 runtime 目录只依赖发布状态，撤销 release 不可下载。
- * [POS]: skill/application runtime 单元门禁；不替代 PostgreSQL migration/tenant SQL 验收。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.auth.application.PlatformSession;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖普通数据库所有者、空数据库、classpath V0 起的全部 migration 与旧版 baseline 0 历史。
- * [OUTPUT]: 验证空库建表、旧库接管/升级、设备插件库存退役及目录/审计保留、ProviderConnection 拆分、重复启动、字符串时间参数、数据库计量迁移、MCP 原样认证值与 Skill 权限清理约束。
- * [POS]: database 的持续 migration 门禁，防止后续任务只验证最终 schema 而遗漏中间版本不可升级。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.database;
 
 import com.owndsh.enterprise.test.PostgresTestDatabase;

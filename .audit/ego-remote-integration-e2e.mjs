@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖隔离测试账号的私有 Cookie 文件、真实 NAS Server 与安装 Ego 的 Mac Host。
- * [OUTPUT]: 经正式 BrowserConnection 验证能力、拒绝边界、实时帧、原生业务及旧 Host 降级，记录无密证据并释放自己的连接。
- * [POS]: Ego 产品接入的跨机 API 验收器；浏览器交互另由 Edge UI 验收，不读取浏览器会话或页面。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';

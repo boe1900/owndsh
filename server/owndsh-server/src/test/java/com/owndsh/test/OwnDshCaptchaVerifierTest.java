@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 OwnDshCaptchaVerifier、mock Redisson bucket/CaptchaProperties/SysLoginService 与全局 captcha key。
- * [OUTPUT]: 验证验证码开关、生成端默认 codec 的 GETDEL 一次性消费、大小写匹配和统一失败登录记录。
- * [POS]: owndsh-server 的 LOCAL 验证码 composition adapter 门禁，证明 T05 复用真实 Host key 语义。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.test;
 
 import com.owndsh.common.core.constant.Constants;

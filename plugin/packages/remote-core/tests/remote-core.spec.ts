@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Remote core 纯函数和固定 Noise 参数。
- * [OUTPUT]: 验证 fragment/reassembly、counter replay guard、lease state machine 和协议参数。
- * [POS]: remote-core 的平台无关行为回归。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { describe, expect, it } from 'vitest'
 import { CounterWindow, fragmentMessage, NOISE_PROLOGUE, NOISE_PROTOCOL_NAME, RelayFramer, reassembleFragments, selectRemoteTransport, transitionLease } from '../src/index.js'
 

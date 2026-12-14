@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 OIDC scopes 与显式 claim 白名单映射。
- * [OUTPUT]: 对外提供至少包含 openid 且不可变的 OidcSettings。
- * [POS]: ent_identity_source.claim_mapping_json 的领域表示，issuer/clientId 位于身份源主记录。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.util.LinkedHashSet;

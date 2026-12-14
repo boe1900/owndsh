@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 mock device/user/effective-model/model/provider 当前事实与 GatewayRouteResolver。
- * [OUTPUT]: 验证 alias/default 裁决、ACTIVE 用户以及停用 provider/未授权 alias 的请求级拒绝。
- * [POS]: T10 授权边界单测，证明 bootstrap 列表和客户端 route 不能替代服务端当前事实。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.owndsh.enterprise.auth.application.PlatformSession;

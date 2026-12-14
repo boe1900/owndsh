@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖单个已就绪加密 link、固定 assembly metadata 与官方文本 mux 契约。
- * [OUTPUT]: 提供原生 __DSH_TRANSPORT__ fetch/createWebSocket/loadBundle/resolveAsset 接口。
- * [POS]: workspace 的官方 carrier 适配器；未知路径只到远端，绝不回退本机。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { dshPath, safeHeaders, type RemoteDshLink, type RemoteDshMux } from '@owndsh/remote-core';
 import { z } from 'zod';
 import { assemblyResource, createBundleLoader, type NativeAssembly } from './native-assembly';

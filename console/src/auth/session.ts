@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖同源 HttpOnly Cookie 与 OpenAPI Fetch operation。
- * [OUTPUT]: 提供不接触 Token 的 console bootstrap、服务端注销和本人改密。
- * [POS]: auth 的浏览器会话入口；Cookie 是唯一认证事实，JavaScript 只缓存 bootstrap。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { client } from '@/api/generated/client.gen';
 import { changeCurrentAccountPassword, getConsoleBootstrap, logoutPlatformSession } from '@/api/generated/sdk.gen';
 import type { AuthConsoleBootstrapData } from '@/api/generated/types.gen';

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 PostgreSQL/Flyway、MCP 与既有用户组服务、MockMvc 和认证 cursor。
- * [OUTPUT]: 验证授权并集/回收、CAS 并发、事务回滚、tenant 边界、HTTP(S) OAuth 与固定请求头/单认证头配置分发、分页/字符串 ID 协议。
- * [POS]: MCP 授权纵向门禁，覆盖配置分发事实；不把端侧连接撤销冒充为已验证。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp;
 
 import com.owndsh.enterprise.audit.JdbcAuditSink;

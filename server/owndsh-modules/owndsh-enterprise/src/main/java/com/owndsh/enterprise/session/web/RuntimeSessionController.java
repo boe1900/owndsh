@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 SessionService、可信 DeviceRequestContextResolver、认证 cursor 与严格 runtime DTO。
- * [OUTPUT]: 提供 ACTIVE Harness 设备的 append/list/export/delete/restore-record 五个 Session 入口。
- * [POS]: session/web 的本人资源边界；owner/source device 只来自服务端 Token terminal 与 ent_device。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.session.web;
 
 import jakarta.servlet.http.HttpServletRequest;

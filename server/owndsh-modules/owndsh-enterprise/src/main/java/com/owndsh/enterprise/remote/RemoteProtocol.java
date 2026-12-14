@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 contracts/remote 的 Remote v1 wire 约定。
- * [OUTPUT]: 对外提供 Java listener 使用的稳定版本、路径、大小、TTL、close code 常量与规范 X25519 公钥编码校验。
- * [POS]: remote 的纯协议核心，不依赖 Spring、Netty、Redis 或 Typert 业务。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import java.util.regex.Pattern;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JDBC、Jackson、事务、设备/用户、revision、artifact provider 和企业 ID generator。
- * [OUTPUT]: 装配 skill persistence、catalog、公开源码导入、制品访问与 runtime service。
- * [POS]: skill 纵向模块的 Spring composition root；不把导入状态自动推进为发布状态。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.device.application.DeviceService;

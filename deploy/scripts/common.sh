@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖 POSIX shell、SHA-256 工具、Docker Compose v2、runtime.env、release manifest 与安装 key 文件（签名私钥可选）。
-# [OUTPUT]: 提供校验、锁、健康等待、备份 key 清单与指纹，并把离线安装 key 临时注入 Compose 环境变量。
-# [POS]: deploy/scripts 的共享机制层；业务脚本决定事务顺序，secret 只进入 Compose 子进程且不写普通 runtime.env。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 
 fail() {

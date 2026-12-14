@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Base UI 分类选择器、插件登记表单、Query 管理页与 Testing Library。
- * [OUTPUT]: 验证单分类选择、创建、替换、清空、键盘与表单隔离和跨目录分页复用。
- * [POS]: features/plugins 的分类交互验收，模拟仅限服务端 HTTP 与浏览器布局观测能力。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

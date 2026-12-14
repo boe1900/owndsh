@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收管理 API 的身份源类型、provisioning mode、非秘密配置与一次性 char[] secret。
- * [OUTPUT]: 对外提供 IdentitySourceSpec、可选 SecretInput、显式清零和脱敏 toString。
- * [POS]: auth/web 的身份源写 DTO，秘密不转换为日志友好的 String 且不进入领域配置对象。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.web;
 
 import com.owndsh.enterprise.auth.application.IdentitySourceSpec;

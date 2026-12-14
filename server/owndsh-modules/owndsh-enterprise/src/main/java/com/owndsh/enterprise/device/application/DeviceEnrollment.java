@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 enroll body 的 installation/name/platform/Harness/bundle 字段。
- * [OUTPUT]: 对外提供经过长度与 UUID v4 校验的设备注册规格。
- * [POS]: device application 的不可信请求数据边界，installation 仍须与平台 session 二次比对。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.application;
 
 import java.util.Objects;

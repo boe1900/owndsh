@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 PluginMarketController 的受保护索引投影、插件 catalog mock、DSH 会话上下文与安装元数据约束。
- * [OUTPUT]: 验证 DSH Desktop 会话门禁、format 1 只暴露 ACTIVE/PUBLISHED npm 版本，且空展示字段不会生成非法索引。
- * [POS]: plugin/web 的标准市场索引回归；使用 mock 会话，不启动数据库或认证链路。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin;
 
 import com.owndsh.enterprise.auth.application.PlatformSession;

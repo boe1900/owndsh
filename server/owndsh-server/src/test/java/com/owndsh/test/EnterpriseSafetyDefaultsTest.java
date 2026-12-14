@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 owndsh-server 经 Maven 过滤后的 application.yml、Spring YAML loader、真实 Servlet 过滤器与 Logback 配置运行时。
- * [OUTPUT]: 验证模型网关原生 JSON 不被清洗或预读、32 MiB 默认生效，以及 Flyway/JDBC、graceful drain、CORS、环境入口、JWT 与 stdout 默认值。
- * [POS]: owndsh-server 的 T20 部署默认值回归，防止配置退化绕过业务层边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.test;
 
 import ch.qos.logback.classic.Logger;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations 与 Host sys_user 的 status/del_flag/dept_id。
- * [OUTPUT]: 对外提供 ACTIVE 当前用户和部门最小投影。
- * [POS]: quota/persistence 的 runtime subject adapter，Host 系统表不虚构 tenant_id。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import org.springframework.jdbc.core.JdbcOperations;

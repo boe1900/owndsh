@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Docker、postgres:17-alpine、classpath Flyway V0 起的全部 migration。
- * [OUTPUT]: 为测试提供普通数据库所有者连接的空数据库、目标版本迁移、JdbcTemplate 与活动用户 fixture。
- * [POS]: 集成测试数据库基础设施，集中管理容器生命周期及跨模块共用的最小关系事实。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.test;
 
 import org.flywaydb.core.Flyway;

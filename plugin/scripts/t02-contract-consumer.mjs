@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖已构建 contracts tgz、Corepack pnpm 与本机临时目录
- * [OUTPUT]: 提供无 workspace 链接或 ambient shim 的公开 ESM、品牌 ID、严格错误解码和协议 hash 验收
- * [POS]: plugin 的 T02 真实 package consumer，只安装发布 tarball 并在退出时清理临时目录
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'

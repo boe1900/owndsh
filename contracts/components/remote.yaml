@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的 RequestId、Revision、CursorPage 与现有 EnterpriseDeviceId
-# [OUTPUT]: 提供 Remote 管理视图、本人设备 ticket/连接快照/准确断开与可信 Host 公钥、capability 和 lease schema
-# [POS]: components 的 Remote 控制面分片，HTTP 只管理授权事实，不承载业务密文
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 RemoteDeviceStatus:
   type: string
   enum: [ACTIVE, REVOKED, OFFLINE]

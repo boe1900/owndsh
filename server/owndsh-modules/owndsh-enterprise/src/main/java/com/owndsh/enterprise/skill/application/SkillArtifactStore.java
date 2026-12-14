@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已通过 SkillArchiveValidator 的不可变 ZIP 和 SHA-256。
- * [OUTPUT]: 提供制品幂等保存与受控读取端口。
- * [POS]: skill/application 的存储 DIP；员工端永远通过 OwnDsh 授权接口读取。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import java.io.IOException;

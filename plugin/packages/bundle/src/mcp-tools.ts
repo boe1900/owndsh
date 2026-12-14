@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖官方 ToolRuntime 注册表/guard、SystemPrompt assembly、TS/Python SDK renderer、Pi vendored 检索纯逻辑与 runtime 的有效授权租约。
- * [OUTPUT]: 提供 mountMcpTools 与 MCP 连接代次，按工具曝光档维护发现目录、单次检索上限、下一轮选择状态、本步声明快照和执行守卫，区分实时失效与本步未声明，并支持掉线时暂时撤下呈现。
- * [POS]: bundle 的 MCP 呈现与执行边界；委托官方 registry/executor 和本步 toolSet，按 Agent assembly/programFormat 投影，只管理 OwnDsh 保留的 namespaces。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import type { Context } from '@deepseek-ai/cordis'

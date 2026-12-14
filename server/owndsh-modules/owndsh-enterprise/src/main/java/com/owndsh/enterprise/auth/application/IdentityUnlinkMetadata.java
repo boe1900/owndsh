@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收被解除身份的类型和成员 revision 变化。
- * [OUTPUT]: 提供不含 subject、用户名、邮箱或外部组的 USER_UNLINKED 审计 metadata。
- * [POS]: auth/application 的身份解绑审计白名单，证明成员治理 CAS 而不复制身份内容。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.audit.AuditAction;

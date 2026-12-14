@@ -1,9 +1,4 @@
 #!/bin/sh
-# [INPUT]: 依赖 Linux amd64 Docker、Node/pnpm、锁定 release 与同级干净 Harness；可选复用 OWNDSH_LOCAL_RELEASE_TARBALL。
-# [OUTPUT]: 在全新临时状态中以 HTTP 启动正式后端、安装企业 bundle，并以源码 CLI shim 启动真实浏览器 Harness，持续到 Ctrl+C。
-# [POS]: 人工功能验收的唯一启动入口，不运行 Playwright、候选 fixture、多设备控制面、截图或自动业务操作。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 set -eu
 
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

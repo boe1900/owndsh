@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖原生媒体适配器、真实 Response/AbortSignal 和可记录的加密 link 边界。
- * [OUTPUT]: 验证原生文件与插件文档媒体只经远端读取、Blob 释放、错误 MIME 拒绝和失败不回落 Console。
- * [POS]: workspace 的 DOM 媒体边界回归，与 RPC transport 测试互补。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { afterEach, expect, it, vi } from 'vitest';
 import type { DshFetchInit, RemoteDshLink } from '@owndsh/remote-core';
 import { loadNativeImage } from './native-image';

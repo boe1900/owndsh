@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖共享协议夹具、两个真实 Netty eventloop、latch 与可拒绝任务的 executor。
- * [OUTPUT]: 验证目标 loop 尚未运行时的有界准入，以及跨 loop 提交拒绝后的 frame 释放和准确 carrier 关闭。
- * [POS]: remote 发送的线程边界回归；仅 transport sink 为测试实现，pipeline、write task、promise 和 eventloop 均使用 Netty。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import io.netty.channel.AbstractChannel;

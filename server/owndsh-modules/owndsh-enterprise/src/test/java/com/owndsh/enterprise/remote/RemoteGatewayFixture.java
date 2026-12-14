@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RemoteGateway、真实协议 JSON、EmbeddedChannel 和可控授权/时钟端口。
- * [OUTPUT]: 提供共享 Pair、握手/租约驱动、出站帧读取和授权存储故障注入。
- * [POS]: remote 测试的协议夹具；只模拟授权存储，发送走实际 Gateway 与 Netty pipeline。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.domain.RemoteTicketState;

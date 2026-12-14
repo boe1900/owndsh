@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 DSH plugin market 的 npm 或 Git 精确来源。
- * [OUTPUT]: 提供可验证的安装来源及 pnpm 精确安装 spec。
- * [POS]: plugin/domain 的版本级来源事实，市场索引直接投影它。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.domain;
 
 import com.fasterxml.jackson.annotation.JsonInclude;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 T09 三个 Controller、统一异常边界、可信管理/设备上下文与派生 JSON Schemas。
- * [OUTPUT]: 验证配额与用量接口、个人页身份与游标隔离、稳定错误和账本字段边界。
- * [POS]: T09 Server/OpenAPI 同步门禁，application services 使用 mock 隔离 HTTP 翻译与设备授权边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;

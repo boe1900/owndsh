@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收已持久化的外部组、身份源、产品用户组与 optimistic revision。
- * [OUTPUT]: 对外提供不可变 ExternalGroupMapping 聚合。
- * [POS]: auth 领域中 external_group 到扁平产品用户组的显式映射事实，不承载外部用户成员列表。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.util.Objects;

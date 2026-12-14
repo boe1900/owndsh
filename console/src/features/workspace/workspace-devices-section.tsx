@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖本人设备 Cookie API、既有 Query 缓存、统一设备可用性与 coss UI MenuGroup/MenuGroupLabel/MenuItem/MenuLinkItem/Alert/Button/Spinner 原生组件。
- * [OUTPUT]: 提供 `useWorkspaceDevicesQuery` 设备状态查询 Hook 与嵌入左下角头像菜单内的 `WorkspaceDevicesMenuGroup`（远程连接分组标题 + 刷新、在线设备 `MenuLinkItem` 新标签直连与状态绿点、不可用设备原因、无设备提示及失败重试）。
- * [POS]: workspace 的 Console 入口；嵌入侧栏底座账号菜单，目录状态留在业务模块，不进入产品路由或页面 tabs。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, ExternalLink, Monitor, RefreshCw } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';

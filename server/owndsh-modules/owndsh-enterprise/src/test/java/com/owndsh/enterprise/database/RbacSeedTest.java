@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 V4/V19/V20/V23/V31 固定角色权限 seed 与不可变 trigger。
- * [OUTPUT]: 验证五角色、20 权限码、MCP 最小角色集合和 built-in 数据库保护。
- * [POS]: T03 RBAC seed 退出门禁，确保权限真源不是 remark 或仅靠 UI 约定。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.database;
 
 import com.owndsh.enterprise.test.PostgresTestDatabase;

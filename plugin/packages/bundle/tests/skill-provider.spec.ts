@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Cordis、官方 skill registry/filesystem provider 和临时 DSH_HOME
- * [OUTPUT]: 验证 OwnDsh provider 只挂载 enterprise/skills、能与 standard/ptc 官方 preset filesystem provider 共存并按 scope 裁决同名 skill，且变更由官方 watcher 失效
- * [POS]: bundle D1 skill provider 接缝回归；不覆盖 upstream 四种调用策略门禁
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'

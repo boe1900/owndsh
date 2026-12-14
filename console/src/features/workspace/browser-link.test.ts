@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实共享 Noise/lease/carrier 和进程内 Cookie WebSocket/ticket 服务器夹具。
- * [OUTPUT]: 验证浏览器建链完成才放行业务、密文传输和 busy 错误保留及显式释放。
- * [POS]: workspace 的跨端连接回归，夹具只路由控制面，不替代密码实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { remoteProtocolSha256, parseRemoteControlFrame, parseRemoteRelayFrame, type RemoteControlFrame, type RemoteRelayFrame } from '@owndsh/contracts';
 import { SecureDshLink, encodeKey, generateNoiseKeyPair, remoteFrameId, type DshCarrier } from '@owndsh/remote-core';

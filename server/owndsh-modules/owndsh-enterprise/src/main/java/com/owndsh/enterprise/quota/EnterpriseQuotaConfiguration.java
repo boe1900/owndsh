@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcTemplate、Redisson、事务、tenant 配置、revision/audit 与 enterprise ID supplier。
- * [OUTPUT]: 对外装配 T09 quota policy、window、reservation、rate lease、usage 与 recovery Beans。
- * [POS]: quota 纵向模块的 Spring composition root，启动时验证 V6 冻结部署时区。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota;
 
 import com.owndsh.enterprise.audit.AuditSink;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 绑定 enterprise.skill.artifact 的回源类型、可选单机根目录或 GitLab Package Registry 连接参数。
- * [OUTPUT]: 提供已校验的 artifact adapter 配置；部署令牌只在服务端内存中使用。
- * [POS]: skill 模块的制品访问配置边界，不向 Controller 或员工端暴露凭据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;

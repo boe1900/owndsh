@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 workspace 清单、真实 pnpm 调度、Desktop/Harness 版本锁与可选同级只读 checkout
- * [OUTPUT]: 提供工具链、嵌套构建共享产物互斥、正式包集合、源码边界及本地 checkout 精确基线测试
- * [POS]: plugin 的根级不变量测试，以隔离 workspace 验证调度，不生成产品产物或依赖同级源码
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'

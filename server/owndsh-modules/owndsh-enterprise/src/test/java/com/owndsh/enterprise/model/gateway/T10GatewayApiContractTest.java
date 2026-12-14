@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ModelGatewayController、统一异常边界、真实 parser、可信设备 context 与派生 JSON Schema。
- * [OUTPUT]: 验证三种原生 gateway SSE operation、透明请求 schema、认证失败不读体、UUID/体积与首字节前稳定错误映射。
- * [POS]: 模型网关 Server/OpenAPI 同步门禁，生命周期服务使用 mock 以隔离 HTTP commit 边界。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.gateway;
 
 import com.networknt.schema.InputFormat;

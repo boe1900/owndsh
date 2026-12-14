@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖浏览器账号、既有桌面事务 sources/CSRF、共享客户端授权边界与 coss UI Card/Button/Alert/Spinner。
- * [OUTPUT]: 提供当前账号确认、浏览器账号切换与一次性客户端授权，未登录恢复同一个桌面事务。
- * [POS]: routes 的公开授权页，独立于控制台角色门禁；没有凭据表单或客户端 Token。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { listPublicIdentitySources } from '@/api/generated/sdk.gen';

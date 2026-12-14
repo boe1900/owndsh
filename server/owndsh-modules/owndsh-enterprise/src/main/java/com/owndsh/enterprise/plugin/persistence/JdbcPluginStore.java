@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、Jackson 3 与 V34 安装配置表、sys_user/sys_dept 主体事实。
- * [OUTPUT]: 实现 catalog/version CAS、幂等、可见范围优先级；包/版本删除按外键顺序清理范围。
- * [POS]: plugin/persistence 的 PostgreSQL adapter，所有业务查询同时限定 tenant 与 package ownership。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.persistence;
 
 import com.owndsh.enterprise.plugin.domain.PluginAssignment;

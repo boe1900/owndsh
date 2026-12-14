@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 聚合 tenant 下模型集名称、成员模型 ID 与 optimistic revision。
- * [OUTPUT]: 对外提供经过基本不变量校验、带可选描述的扁平 ModelSet。
- * [POS]: model/domain 的批量授权资源；成员模型仍由 ent_managed_model 持有生命周期。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import java.util.List;

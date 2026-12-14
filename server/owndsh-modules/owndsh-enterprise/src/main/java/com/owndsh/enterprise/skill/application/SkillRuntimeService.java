@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ACTIVE DeviceService、已发布 skill 目录和 runtime 请求上下文。
- * [OUTPUT]: 提供当前设备可见的公开 skill catalog 与已发布制品查询。
- * [POS]: skill/application 的 runtime 读取边界；不保存设备安装库存，也不执行用户/设备 assignment。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import com.owndsh.enterprise.device.application.DeviceCallContext;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 EnterpriseExceptionHandler、mock request 与含受控秘密的数据库/Redis 故障。
- * [OUTPUT]: 验证不可达服务统一返回 retryable 503，参数错误展示安全原因且日志不记录异常 message/stack。
- * [POS]: common/api 的 T20 fail-closed 与秘密隔离门禁，真实进程 kill 由恢复演练脚本承担。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.common.api;
 
 import com.owndsh.enterprise.model.application.ManagedModelInUseException;

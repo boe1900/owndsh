@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Spring JdbcOperations、skill release/catalog 表和 Jackson 3。
- * [OUTPUT]: 实现租户隔离的 release 目录查询、状态变更与登记；发布换 current 指针时先降级旧 current 再 CAS 晋升，两步同事务，绕开立即检查的部分唯一索引 uq_ent_skill_current_release。
- * [POS]: skill/persistence 的 PostgreSQL adapter；员工端查询只返回已发布的脱敏元数据。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.persistence;
 
 import com.owndsh.enterprise.skill.domain.SkillRelease;

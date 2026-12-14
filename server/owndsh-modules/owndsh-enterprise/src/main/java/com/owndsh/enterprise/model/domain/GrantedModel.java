@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 ACTIVE provider/model/grant join 的 Harness 模型字段、API 协议、推理事实和排序。
- * [OUTPUT]: 对外提供 EffectiveModelResolver 的候选记录。
- * [POS]: model/domain 的解析中间事实，使默认裁决与 JDBC 行映射解耦且不携带 endpoint、上游模型或密钥。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.domain;
 
 import java.util.Objects;

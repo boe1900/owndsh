@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收部署显式配置的管理端本地调试 origin 集合（enterprise.console-dev-origins）。
- * [OUTPUT]: 提供不可变的 loopback-only 调试来源、精确 Console 回调和 Origin/Referer scheme/host/port 匹配。
- * [POS]: auth 领域的部署级调试边界，与 PlatformClient 的 public base 精确回调互补；默认空即行为不变，永不放行非 loopback 主机。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.domain;
 
 import java.net.URI;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 MCP 管理页、生成 SDK、Testing Library 与 Query Client。
- * [OUTPUT]: 验证服务配置/访问授权 Tab 切换、配置创建/编辑与原值保留、OAuth URL 字段提示、固定请求头校验、revision 冲突、ALL 授权和异常响应不会触发 null.items 崩溃。
- * [POS]: MCP 管理 UI 的核心回归门禁。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖部署 allowInsecureOidc 开关与身份源 URI/LDAP 传输配置。
- * [OUTPUT]: 对外提供 OIDC 全端点 HTTPS 和 LDAP LDAPS/StartTLS/明文模式的集中校验。
- * [POS]: auth adapter 的传输安全策略真源，避免各网络调用分散放宽 scheme。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.adapter;
 
 import com.owndsh.enterprise.auth.domain.LdapSettings;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 noise/carrier 的密码与流量边界，以及既有 fragment/counter/lease 参数。
- * [OUTPUT]: 对外提供 Noise IK、密文内 carrier 帧、mux 大消息契约、字节信用和既有纯逻辑 facade。
- * [POS]: remote 的平台无关核心；不依赖 React、Node、Netty、WebRTC 或 Typert。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 export const REMOTE_CORE_VERSION = 1 as const
 export * from './noise.js'
 export * from './carrier.js'

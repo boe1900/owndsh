@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 SecretCipher、凭据存储 mock 和内存事务执行器。
- * [OUTPUT]: 验证凭据加密、脱敏、租户/项目范围校验和请求后清零。
- * [POS]: skill/application 的秘密生命周期回归，隔离 HTTP 与 PostgreSQL adapter。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill;
 
 import com.owndsh.enterprise.crypto.SecretCipher;

@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖已构建 platform-client/contracts tgz、Corepack pnpm 与全新临时 consumer
- * [OUTPUT]: 提供不依赖 ambient shim 的真实 package install/import/installation/built-lib 验收
- * [POS]: plugin T06 树外包消费者门禁，证明发布产物不借用 workspace 或同级 Harness 源码
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'

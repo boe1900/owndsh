@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 RefreshSessionStore、平台 Access Session gateway、事务、CSPRNG、时钟与 ID generator。
- * [OUTPUT]: 提供 dsh-desktop Refresh Token 初始签发、摘要查询、单次轮换和重放后幂等 installation 会话吊销。
- * [POS]: auth application 的长期登录核心；原始 Refresh Token 仅存在于请求/响应局部，持久层只见摘要。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth.application;
 
 import com.owndsh.enterprise.auth.domain.PlatformClient;

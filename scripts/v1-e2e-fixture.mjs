@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 Node HTTP/Crypto 标准库与 E2E 运行期生成的 OIDC client secret。
- * [OUTPUT]: 提供可控 OIDC Authorization Code + PKCE 服务和三种模型协议上游，记录脱敏请求事实。
- * [POS]: scripts 的 V1 E2E 外部系统夹具，只模拟标准边界，不承载产品逻辑或生产降级策略。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { createServer } from 'node:http';

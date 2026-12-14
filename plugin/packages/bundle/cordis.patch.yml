@@ -1,7 +1,3 @@
-# [INPUT]: 官方 dsh.bundle patch、Host plugin-manager/settings 和 plugin-market service
-# [OUTPUT]: 企业模型策略、OwnDsh Host、官方 Discover 市场与企业索引源
-# [POS]: bundle 的企业 profile 组合层；插件安装与权限归官方 DSH plugin manager 和插件自身处理
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 - id: agent-default-model
   config:
     provider: enterprise

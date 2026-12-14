@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JdbcOperations 与 V6 ent_quota_runtime_config。
- * [OUTPUT]: 对外提供 tenant 时区 SET-ONCE 及启动一致性验证。
- * [POS]: quota/persistence 的不可变部署配置 adapter，无业务修改 SQL。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.persistence;
 
 import org.springframework.jdbc.core.JdbcOperations;

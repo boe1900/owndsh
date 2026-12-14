@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖管理会话、凭据服务和严格秘密写 DTO。
- * [OUTPUT]: 提供仓库访问凭据列表、创建、轮换和撤销入口。
- * [POS]: skill/web 的凭据生命周期 HTTP 边界；不返回 token 明文。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.web;
 
 import com.owndsh.enterprise.auth.web.EnterpriseRequestContext;

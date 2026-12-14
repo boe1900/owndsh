@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 投影 plugin catalog/version/assignment/runtime 领域对象。
- * [OUTPUT]: 对外提供字符串化 snowflake、完整 catalog assignments、安装配置与严格 HTTP views。
- * [POS]: plugin/web 的统一安全投影，管理端和 runtime 共用安装配置。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.plugin.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;

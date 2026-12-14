@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖当前 bundle tgz、同级锁定 Harness、Corepack pnpm 与 Node HTTP 回环假平台
- * [OUTPUT]: 启动零业务配置的真实 Harness Web profile，供 Server 设置、全局门禁、登录/ready/过期/撤销浏览器验收
- * [POS]: T07 无密钥浏览器组合载体，只写临时 DSH_HOME，不替代 T08 Server 且退出时校验 Harness 清洁度
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'

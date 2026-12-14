@@ -1,8 +1,3 @@
-# [INPUT]: 依赖 auth 固定角色/身份类型与根协议的 UserId、cursor、requestId。
-# [OUTPUT]: 提供 LOCAL 成员创建、产品成员列表/详情、角色/状态、身份绑定发起和脱敏身份/设备/Session 摘要 schemas。
-# [POS]: contracts/components 的成员治理真源，不暴露 Host 部门、岗位、权限树、groups、claims 或凭据。
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 MemberStatus:
   type: string
   enum: [ACTIVE, DISABLED]

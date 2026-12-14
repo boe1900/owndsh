@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Server 的 PKCE 会话、设备注册结果和 Remote WebSocket 协议。
- * [OUTPUT]: 提供可重复执行的 Host/controller Relay 联调，并写入双端关闭证据。
- * [POS]: .audit 的 live Remote 验证器，只记录产品协议结果，不承载业务实现。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync, chmodSync } from 'node:fs'
 import { randomBytes, randomUUID } from 'node:crypto'

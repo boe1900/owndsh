@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 汇集服务端可信 tenant、actor 与脱敏 HTTP 关联元数据。
- * [OUTPUT]: 对外提供模型管理写事务的审计上下文。
- * [POS]: model/application 的命令信任边界，不携带请求正文、endpoint 或 credential。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.model.application;
 
 import java.util.Objects;

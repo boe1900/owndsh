@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 UUID 幂等键、canonical requestId、状态机和固化窗口快照。
- * [OUTPUT]: 对外提供可恢复、可幂等判定的 UsageReservation。
- * [POS]: quota/domain 的请求前计费事实，requestId 保证崩溃恢复仍可关联审计和 ledger。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.quota.domain;
 
 import java.time.Instant;

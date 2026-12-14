@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 React、共享 MemberSelect、ProductDialog、PluginCategorySelect、插件 DTO 与 coss UI Button/Input/Select/Collapsible/Field/Alert。
- * [OUTPUT]: 提供首次登记、锁定包名并继承资料的新增版本、发布并沿用指定旧版范围、范围编辑和退休确认；员工仍自主安装。
- * [POS]: features/plugins 的写入表单层，只收集产品语义，不解析包或执行安装命令，也不持有 mutation。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type {

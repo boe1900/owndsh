@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 Redisson 与 ticket/link/consumed/lease/revoke key 约定。
- * [OUTPUT]: 提供分离 TTL 的幂等签票、批量读取已消费链路、租约原子迁移与撤销 epoch 比较。
- * [POS]: remote 的 Redis 并发边界；数据库资格由应用层重验，业务正文永不进入 Redis。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import org.redisson.api.RScript;

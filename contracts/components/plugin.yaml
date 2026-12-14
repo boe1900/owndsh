@@ -1,8 +1,3 @@
-# [INPUT]: 依赖根协议的资源 ID、revision、cursor、requestId 与严格成功 envelope
-# [OUTPUT]: 提供安装配置、可选双 revision 发布升级、可见范围 schemas
-# [POS]: contracts/components 的插件分发真源，保留 assignment 线协议并以可见范围承载员工自主安装
-# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-
 PluginPackageId:
   type: string
   pattern: '^[1-9][0-9]{0,18}$'

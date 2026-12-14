@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖插件编辑器/管理页、生成 SDK、Query 与 Testing Library，HTTP 使用可控响应。
- * [OUTPUT]: 验证 npm 表单、历史操作、发布迁移及删除确认、取消、防重复提交、包 revision、失败保留、只读权限和版本/范围双视图。
- * [POS]: features/plugins 的升级交互回归；真实事务与规则保留由服务端 PostgreSQL 验收。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

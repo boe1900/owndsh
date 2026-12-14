@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 enterprise tenant 配置、PlatformSessionGateway 的可信会话/撤销信号与统一 EnterpriseRequestMetadata。
- * [OUTPUT]: 对外提供不信任 actor/client/device header、并把显式会话撤销映射为设备错误的 DeviceRequestContextResolver Bean。
- * [POS]: device/web 到宿主 Sa-Token/Servlet 基础设施的 composition adapter，保持 auth application 不依赖设备协议。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.device.web;
 
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 JDK HttpClient、GitHub 纯文本 SHA 与 GitLab commit JSON、archive endpoint 和一次性 token。
- * [OUTPUT]: 将 branch/tag/ref 固定解析为 commit，并下载受限源码 ZIP。
- * [POS]: skill/application 的默认源码 adapter；token 只进入请求 header，不进入 URL。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.skill.application;
 
 import tools.jackson.databind.JsonNode;

@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖真实 Console Controller、同源上下文解析器、应用授权和加密 cursor，平台会话与存储端口提供已知事实。
- * [OUTPUT]: 验证浏览器本人列表、跨会话 cursor 拒绝、Host pin、外站写拒绝及登录退出边界。
- * [POS]: remote 的 Console HTTP 验收，不借用管理员权限或伪造 Harness installation。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.auth.EnterpriseIdentityProperties;

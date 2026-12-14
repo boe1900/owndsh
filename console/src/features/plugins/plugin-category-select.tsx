@@ -1,10 +1,3 @@
-/**
- * [INPUT]: 依赖 coss UI Combobox/Field/Button 原生组件、已有分类和受控单分类值。
- * [OUTPUT]: 提供可搜索、创建、替换与清空分类的 PluginCategorySelect，约束单项 40 字符。
- * [POS]: features/plugins 的 DSH 分类输入边界；分类协议是单值，键盘导航和定位交给 coss Combobox。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
-
 import { ChevronDown, Plus, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';

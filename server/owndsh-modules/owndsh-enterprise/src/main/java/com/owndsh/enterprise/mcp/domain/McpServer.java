@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 接收 tenant 内 MCP 公共连接配置。
- * [OUTPUT]: 提供不可变 MCP server 聚合，OAuth 地址接受 HTTP(S)，API Key 仅声明目标 Header，禁止承载用户凭据或拼接前缀。
- * [POS]: mcp/domain 的配置根；管理端和 runtime snapshot 共享其字段不变量。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.mcp.domain;
 
 import java.time.Instant;

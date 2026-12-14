@@ -1,9 +1,3 @@
-/**
- * [INPUT]: 依赖 LocalIdentityAdapter、内存账号端口、Host BCrypt 和可观察 LoginFailurePolicy。
- * [OUTPUT]: 验证成功 principal、稳定 userId、失败计数复用及账号不存在/错误/停用不枚举。
- * [POS]: T04 LOCAL adapter 自动验收，禁止用绕过真实 hash 的假密码比较。
- * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- */
 package com.owndsh.enterprise.auth;
 
 import cn.hutool.crypto.digest.BCrypt;
