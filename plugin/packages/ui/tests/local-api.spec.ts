@@ -21,39 +21,6 @@ function ok(data: unknown): Response {
 }
 
 describe('enterprise local browser API', () => {
-  it('decodes OAuth progress only for the requested flow and rejects secrets', async () => {
-    const signal = new AbortController().signal
-    const progress = { flowId: 'flow-1', serverName: 'docs', status: 'PENDING' }
-    const fetcher = vi.fn(async () => ok(progress))
-    const api = createEnterpriseLocalApi(fetcher)
-    expect(await api.mcpOAuthStatus('flow-1', signal)).toEqual(progress)
-    expect(fetcher).toHaveBeenCalledWith('/enterprise/api/v1/local/mcp/oauth/status?flowId=flow-1', expect.objectContaining({ signal }))
-    for (const extra of [{ flowId: 'old-flow' }, { status: 'UNKNOWN' }, { accessToken: 'secret' }, { error: 'secret' }]) {
-      fetcher.mockImplementationOnce(async () => ok({ ...progress, ...extra }))
-      await expect(api.mcpOAuthStatus('flow-1', signal)).rejects.toMatchObject({ code: 'ENT_LOCAL_RESPONSE_INVALID' })
-    }
-    fetcher.mockImplementationOnce(async () => ok({ assignments: [{ serverName: 'docs', displayName: 'Docs', authType: 'oauth', configured: false, connected: false, errorCode: 'MCP_AUTH_REQUIRED' }] }))
-    expect((await api.mcpStatus(signal)).assignments[0]?.errorCode).toBe('MCP_AUTH_REQUIRED')
-  })
-  it('decodes MCP discovery while rejecting secrets and invalid counts', async () => {
-    const assignment = { serverName: 'docs', displayName: 'Docs', authType: 'none', configured: true, exposure: 'deferred',
-      connected: true, discoveredToolCount: 100 }
-    const fetcher = vi.fn(async () => ok({ assignments: [assignment] }))
-    const api = createEnterpriseLocalApi(fetcher)
-    expect((await api.mcpStatus(new AbortController().signal)).assignments[0]).toEqual(assignment)
-    const tool = { name: 'read', description: 'Read documents', exposure: 'direct' }
-    fetcher.mockImplementationOnce(async () => ok({ assignments: [{ ...assignment, discoveredToolCount: 1, tools: [tool] }] }))
-    expect((await api.mcpStatus(new AbortController().signal)).assignments[0]?.tools).toEqual([tool])
-    for (const tools of [[{ ...tool, accessToken: 'secret' }], [{ ...tool, parameters: {} }], [{ ...tool, description: null }], [{ ...tool, exposure: 'constructor' }], [tool, tool], []]) {
-      fetcher.mockImplementationOnce(async () => ok({ assignments: [{ ...assignment, discoveredToolCount: 1, tools }] }))
-      await expect(api.mcpStatus(new AbortController().signal)).rejects.toMatchObject({ code: 'ENT_LOCAL_RESPONSE_INVALID' })
-    }
-    for (const extra of [{ accessToken: 'secret' }, { discoveredToolCount: -1 }, { discoveredToolCount: 513 }, { connected: 'true' }, { exposure: 'bogus' }, { exposure: 'codemode-deferred' }]) {
-      fetcher.mockImplementationOnce(async () => ok({ assignments: [{ ...assignment, ...extra }] }))
-      await expect(api.mcpStatus(new AbortController().signal)).rejects.toMatchObject({ code: 'ENT_LOCAL_RESPONSE_INVALID' })
-    }
-  })
-
   it('decodes the published skill catalog returned by the Host', async () => {
     const skill = {
       releaseId: '2111017572514631681', name: 'sample-skill', displayName: 'sample-skill',

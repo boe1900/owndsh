@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 
-export const MARKDOWN_SOURCE_SHA256 = '90b490779c382d93b085ec7633963afbd3665dd9836b007860fd5d726940234c'
+export const MARKDOWN_SOURCE_SHA256 = 'ad038923eaf42394344c4db02c24c63a9fd51ef22bdfd1c248993449d11a2698'
 export const MARKDOWN_FACTORY = 'id:`@deepseek-ai/dsh-session-log-export`,factory:require=>{'
 
 export function patchSessionMarkdownClient(bytes) {

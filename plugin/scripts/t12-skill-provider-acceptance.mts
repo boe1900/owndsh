@@ -7,8 +7,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
-const EXPECTED_COMMIT = 'b830ec950faba0a46dda564be3e2d854afed94f1'
-const EXPECTED_VERSION = '0.2.1-rc.5'
+import { harnessLock } from './harness-release.mjs'
+const { version: EXPECTED_VERSION, commit: EXPECTED_COMMIT } = harnessLock
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const harnessRoot = resolve(process.argv[2] ?? process.env.OWNDSH_SKILL_HARNESS_ROOT ?? join(PROJECT_ROOT, '..', 'deepseek-harness'))
 const desktopHarnessRoot = resolve(process.argv[3] ?? process.env.OWNDSH_DESKTOP_HARNESS_ROOT ?? join(PROJECT_ROOT, '..', 'owndsh-desktop', '.build', 'official-harness'))

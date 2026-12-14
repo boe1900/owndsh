@@ -14,12 +14,8 @@ const image = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 255])
 
 async function fixture() {
   const requests: { path: string; cookie: string | undefined; body: Buffer }[] = []
-  const admittedCookies: (string | null)[] = []
   let redirect = false
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect')) {
-      response.writeHead(302, { 'set-cookie': 'native-owner=navigation-test-only; HttpOnly' }).end(); return
-    }
     const chunks: Buffer[] = []
     request.on('data', chunk => chunks.push(chunk))
     request.on('end', () => {
@@ -35,7 +31,6 @@ async function fixture() {
   })
   const events = ['plugin-manager/changed', 'plugin-manager/install-state', 'plugin-manager/install-log', 'plugin-manager/update-state', 'schedule/changed']
   const gateway = nativeGatewayFixture({
-    onAdmit: headers => { admittedCookies.push(headers.get('cookie')) },
     async *open(endpoint) {
       if (endpoint === '$events') for (const name of events) yield { name, args: ['remote-only'] }
     },
@@ -46,7 +41,7 @@ async function fixture() {
   const carrier = await openDshCarrier({ ...gateway,
     webServer: { getOrigin: () => `http://127.0.0.1:${address.port}` }, workspaceRegistry: { list: () => [] },
   }, new AbortController().signal)
-  return { carrier, requests, admittedCookies, events, redirect: () => { redirect = true }, async close() {
+  return { carrier, requests, events, redirect: () => { redirect = true }, async close() {
     carrier.close()
     server.closeAllConnections()
     await new Promise<void>(resolve => server.close(() => resolve()))
@@ -67,7 +62,7 @@ it('forwards native plugin and schedule requests without changing or replaying t
       const { bytes, init } = rpcInit(method)
       const response = await test.carrier.fetch(`/api/${method}`, init)
       expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes)
-      expect(test.requests.at(-1)).toEqual({ path: `/api/${method}`, cookie: 'native-owner=navigation-test-only', body: bytes })
+      expect(test.requests.at(-1)).toEqual({ path: `/api/${method}`, cookie: undefined, body: bytes })
     }
     expect(test.requests).toHaveLength(25)
     const mux = await test.carrier.openMux()
@@ -77,7 +72,6 @@ it('forwards native plugin and schedule requests without changing or replaying t
       const message = await reader.next()
       expect(JSON.parse(message.value ?? '')).toEqual({ type: 'item', streamId: 'navigation-events', value: { name, args: ['remote-only'] } })
     }
-    expect(test.admittedCookies).toEqual(['native-owner=navigation-test-only'])
     for (const method of ['pluginManager/unknown', 'pluginManager/setVersionExemption', 'pluginManager/listVersionExemptions',
       'settings/update', 'settings/describe', 'credentials/get', 'dynamicCordisRunner/restart', 'schedule/unknown']) {
       await expect(test.carrier.fetch(`/api/${method}`, rpcInit(method).init)).rejects.toThrow('ENT_REMOTE_DENIED')
@@ -103,7 +97,7 @@ it('reads plugin detail image bytes through owner admission without applying wor
       expect(new Uint8Array(await response.arrayBuffer())).toEqual(image)
       expect(response.headers.get('content-type')).toBe('image/png')
       expect(response.headers.has('set-cookie')).toBe(false)
-      expect(test.requests.at(-1)).toEqual({ path, cookie: 'native-owner=navigation-test-only', body: Buffer.alloc(0) })
+      expect(test.requests.at(-1)).toEqual({ path, cookie: undefined, body: Buffer.alloc(0) })
     }
     test.redirect()
     await expect(test.carrier.fetch('/api/plugin-market/detail-file?document=remote&path=logo.png', { method: 'GET', headers: {} })).rejects.toThrow('ENT_REMOTE_DENIED')

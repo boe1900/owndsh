@@ -33,9 +33,6 @@ it('authorizes the payload inside a native file envelope and rejects mismatched 
   await writeFile(join(root, 'inside.txt'), 'remote-only')
   let forwarded = 0
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect')) {
-      response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end(); return
-    }
     forwarded++
     request.pipe(response)
   })
@@ -74,9 +71,6 @@ it('admits native Office previews and authorizes the actual source path before f
   await symlink(join(root, 'outside.docx'), join(workspace, 'escape.docx'))
   let forwarded = 0
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect')) {
-      response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end(); return
-    }
     forwarded++
     response.setHeader('content-type', 'application/json')
     request.pipe(response)
@@ -128,7 +122,6 @@ it('admits workspace search only for an authorized session scope and the rc.3 us
   const root = await mkdtemp(join(tmpdir(), 'owndsh-search-scope-'))
   const forwarded: string[] = []
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect')) { response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end(); return }
     forwarded.push(request.url ?? '')
     request.pipe(response)
   })
@@ -172,10 +165,9 @@ it('follows only bounded same-file media version redirects and keeps native cred
   let mode: 'normal' | 'origin' | 'path' | 'loop' = 'normal'
   const versions: Array<string | null> = []
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect')) { response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end(); return }
     const url = new URL(request.url ?? '/', 'http://localhost')
     versions.push(url.searchParams.get('v'))
-    expect(request.headers.cookie).toBe('native-owner=test-only')
+    expect(request.headers.cookie).toBeUndefined()
     if (mode === 'normal' && url.searchParams.get('v') === 'current') {
       response.writeHead(200, { 'content-type': 'image/png', 'set-cookie': 'private=hidden' }).end('image-content'); return
     }
@@ -217,10 +209,9 @@ it('forwards native Markdown for live and stored sessions while rejecting other 
   const markdown = '# 远端会话\n\n## User\n\n请保留 **Markdown**。\n\n```ts\nconst answer = 42\n```\n'
   const forwarded: Array<{ method: string | undefined; sessionId: string | null }> = []
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect')) { response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end(); return }
     const sessionId = new URL(request.url ?? '/', 'http://localhost').searchParams.get('sessionId')
     forwarded.push({ method: request.method, sessionId })
-    expect(request.headers.cookie).toBe('native-owner=test-only')
+    expect(request.headers.cookie).toBeUndefined()
     const missing = sessionId === 'missing'
     response.writeHead(missing ? 404 : 200, { 'content-type': 'text/markdown; charset=utf-8', 'set-cookie': 'private=hidden' })
       .end(missing ? 'session not found' : markdown)
@@ -273,8 +264,7 @@ it('forwards native Markdown for live and stored sessions while rejecting other 
 it('forwards the native agent team toggle through the owner Peer without opening settings or other team APIs', async () => {
   const forwarded: unknown[] = []
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect')) { response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end(); return }
-    expect(request.headers.cookie).toBe('native-owner=test-only')
+    expect(request.headers.cookie).toBeUndefined()
     const chunks: Buffer[] = []
     request.on('data', chunk => chunks.push(chunk))
     request.on('end', () => {

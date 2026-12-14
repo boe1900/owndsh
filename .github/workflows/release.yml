@@ -27,7 +27,7 @@ jobs:
         run: >-
           ./mvnw -B -ntp -Pdev -pl owndsh-server -am test
           -Dmaven.test.skip=false -DskipTests=false -Dsurefire.failIfNoSpecifiedTests=false
-          '-Dtest=*ApiContractTest,EnterpriseContractSchemaTest,EnterpriseSafetyDefaultsTest,EffectiveModelResolverTest,QuotaWindowCalculatorTest,RemoteTicketStateTest,RemoteGatewayDisconnectTest,RemoteWebSocketHandlerTest,PlatformAuthorizationSecurityTest,AuditMetadataPolicyTest,SkillArchiveValidatorTest,AdminSessionCookieTest,SessionBatchParserTest,McpViewsTest,SecurityConfigEnterpriseRouteTest,ModelGatewayServiceTest'
+          '-Dtest=*ApiContractTest,EnterpriseContractSchemaTest,EnterpriseSafetyDefaultsTest,EffectiveModelResolverTest,QuotaWindowCalculatorTest,RemoteTicketStateTest,RemoteGatewayDisconnectTest,RemoteWebSocketHandlerTest,PlatformAuthorizationSecurityTest,AuditMetadataPolicyTest,SkillArchiveValidatorTest,AdminSessionCookieTest,SessionBatchParserTest,PluginMarketControllerTest,SecurityConfigEnterpriseRouteTest,ModelGatewayServiceTest'
   images:
     needs: [contracts, plugin-check]
     name: Build ${{ matrix.name }} image

@@ -4,7 +4,7 @@ import { decodeKey, encodeKey, generateNoiseKeyPair, type NoiseKeyPair } from '@
 import { remoteWebSocketUrl, zOwnRemoteTicketResponse, zRemoteDeviceListResponse, type RemoteControlFrame, type RemoteDevice, type RemoteTicketRequest } from '@owndsh/contracts'
 import type { EnterprisePlatformService } from '@owndsh/platform-client'
 import { z } from 'zod'
-import { openDshCarrier, type DshCarrierContext } from './dsh-carrier.js'
+import { DSH_CARRIER_VERSION, openDshCarrier, type DshCarrierContext } from './dsh-carrier.js'
 import { RemoteServerConnection, type RemoteSocketFactory } from './server-connection.js'
 import { createNodeRemoteSocketFactory } from './node-socket-factory.js'
 import { SecureDshLink, remoteFrameId, type RemoteDshLink } from './secure-link.js'
@@ -135,7 +135,7 @@ export class WorkspaceRuntime implements RemoteWorkspaceRuntime {
     const abort = () => { link?.close(); connection.close() }
     combined.addEventListener('abort', abort, { once: true })
     try {
-      const request: RemoteTicketRequest = { controllerDeviceId: controllerId, controllerPublicKey, requestedCapabilities: ['remote.connect', 'host.describe'], clientVersion: '0.2.2-rc.5' }
+      const request: RemoteTicketRequest = { controllerDeviceId: controllerId, controllerPublicKey, requestedCapabilities: ['remote.connect', 'host.describe'], clientVersion: DSH_CARRIER_VERSION }
       const response = await this.platform.request(`/enterprise/api/v1/remote/devices/${deviceId}/ticket`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
         body: JSON.stringify(request), signal: combined,

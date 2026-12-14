@@ -7,17 +7,20 @@ type Open = Ports['typertGateway']['wireStream']['open']
 
 export function nativeGatewayFixture({
   open = async function* () {},
-  onAdmit,
   onRelease,
-}: { open?: Open; onAdmit?: (headers: Headers) => void; onRelease?: () => void } = {}): Ports {
-  const peer = new Peer(new Context(), { principal: { kind: 'owner' }, interactions: 'answer' })
+}: { open?: Open; onRelease?: () => void } = {}): Ports {
   return {
     connection: {
-      authenticatedUrl: (url) => url,
-      admitConnection: ({ headers }) => {
-        onAdmit?.(new Headers(headers as HeadersInit))
-        return { peer, release: async () => { onRelease?.(); await peer.dispose() } }
+      authentication: { register: () => async () => {} },
+      createPeer(options) {
+        const peer = new Peer(new Context(), options)
+        if (onRelease) peer.signal.addEventListener('abort', onRelease, { once: true })
+        return peer
       },
+      createSharedFetchHandler: () => ({
+        requestBodyMode: () => 'buffered',
+        fetch: request => fetch(request),
+      }),
     },
     typertGateway: {
       wireStream: { open, failure: () => ({ code: 'gateway/internal', message: 'Fixture stream failed.', details: {} }) },

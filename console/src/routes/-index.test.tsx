@@ -651,13 +651,13 @@ function renderRoute(path: string, role?: AuthBuiltInRole, logoutStatus = 200, p
 describe('product console access', () => {
   it('uses the fixed role page matrix', () => {
     const paths = (role: AuthBuiltInRole) => productRoutesFor([role]).map((route) => route.to);
-    expect(paths('enterprise_admin')).toEqual(['/', '/access', '/plugins', '/skills', '/mcp', '/members', '/activity', '/usage']);
+    expect(paths('enterprise_admin')).toEqual(['/', '/access', '/plugins', '/skills', '/members', '/activity', '/usage']);
     expect(paths('model_admin')).toEqual(['/', '/access', '/activity', '/usage']);
-    expect(paths('plugin_admin')).toEqual(['/plugins', '/skills', '/mcp', '/usage']);
+    expect(paths('plugin_admin')).toEqual(['/plugins', '/skills', '/usage']);
     expect(paths('auditor')).toEqual(['/activity', '/usage']);
     expect(paths('employee')).toEqual(['/usage']);
     expect(productRoutesFor(['model_admin', 'plugin_admin']).map((route) => route.to))
-      .toEqual(['/', '/access', '/plugins', '/skills', '/mcp', '/activity', '/usage']);
+      .toEqual(['/', '/access', '/plugins', '/skills', '/activity', '/usage']);
   });
 
   it('sends an unauthenticated product URL to login', async () => {

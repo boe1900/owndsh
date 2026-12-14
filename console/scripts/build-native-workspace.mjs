@@ -6,22 +6,26 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { patchRemoteImages } from './remote-images.mjs'
 import { EGO_FACTORY, patchEgoClient } from './ego-client.mjs'
 import { MARKDOWN_FACTORY, MARKDOWN_SOURCE_SHA256, patchSessionMarkdownClient } from './session-markdown-client.mjs'
 
 const consoleRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const version = '0.2.2-rc.5'
+const version = '0.3.0-rc.1'
 const output = join(consoleRoot, 'public/native-workspace')
 const runtime = createRequire(join(consoleRoot, 'native-runtime/package.json'))
 const cliManifestPath = runtime.resolve('@deepseek-ai/dsh/package.json')
 const official = createRequire(cliManifestPath)
 assert.equal(JSON.parse(await readFile(cliManifestPath, 'utf8')).version, version)
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
-const shellSourceHash = '65411dabad4de33466b12643cf30376d3d41ea1b7ce10ce329e97c89992d308b'
-const conversationSourceHash = '3d166eab312749bf8c528dd7d26d95340df75a27fec668b3510e4558fe9b343b'
-const previewSourceHash = 'f4c84ba525e3593c3f9ad1fc19f821fce3ff381320f9e27746fc441d12ce25fd'
+const shellSourceHash = 'fa5e7c3de1ce21db37cc95ab88214e12127ddd3f1a25dec898c1fa81a58df504'
+const conversationSourceHash = '6bc8a50d7032c42eca5ba2b16b73777a5cf3624fb1586ee1b98f0df95b623d53'
+const previewSourceHash = '9ff4c98aa0aa44308374e8ea2e8b300122871f105dd07c19b050b1d853673868'
 assert.equal(hash(await readFile(official.resolve('@deepseek-ai/dsh-client-ui-conversation/client'))), conversationSourceHash)
 assert.equal(hash(await readFile(official.resolve('@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'))), previewSourceHash)
+const primitivesSourceHash = '61ee51dd5af12681961a3c2f7ad7d98596b721c663afb6682c0c3cb281213d2b'
+const primitives = await readFile(official.resolve('@deepseek-ai/dsh-client-ui-primitives/client'))
+assert.equal(hash(primitives), primitivesSourceHash, '图片组件已变化，必须重新核验远端媒体接缝')
 const egoSource = await readFile(runtime.resolve('dsh-ego-browser/client'))
 const egoClient = patchEgoClient(egoSource)
 const markdownSource = await readFile(official.resolve('@deepseek-ai/dsh-session-log-export/client'))
@@ -35,6 +39,7 @@ let cookie = ''
 let origin = ''
 let shellPatches = 0
 let intakePatches = 0
+let imagePatches = 0
 let markdownPatches = 0
 
 async function saveResource(path, bytes, contentType) {
@@ -51,6 +56,13 @@ async function fetchResource(path) {
   const response = await fetch(url, { headers: { cookie, 'accept-encoding': 'identity' }, redirect: 'error' })
   assert.equal(response.status, 200, `原生资源未就绪: ${path}`)
   let bytes = Buffer.from(await response.arrayBuffer())
+  if (path.startsWith('/plugins/') && bytes.includes(Buffer.from('function LoadedMarkdownImage('))) {
+    const original = primitives.toString('utf8').replace(/\n?\/\/# sourceMappingURL=.*\s*$/, '')
+    const text = bytes.toString('utf8')
+    assert.equal(text.split(original).length, 2, '原生资源必须包含固定的图片组件')
+    bytes = Buffer.from(text.replace(original, () => patchRemoteImages(original)))
+    imagePatches++
+  }
   if (path.startsWith('/plugins/') && bytes.includes(Buffer.from(EGO_FACTORY))) {
     const original = egoSource.toString('utf8').replace(/\n?\/\/# sourceMappingURL=.*\s*$/, '')
     const text = bytes.toString('utf8')
@@ -163,20 +175,13 @@ try {
   for (const file of await filesUnder(dist)) {
     if (file === 'index.html' || file.endsWith('.map')) continue
     let bytes = await readFile(join(dist, file))
-    if (file === 'assets/index-Ciz7DZxv.js') {
+    if (file === 'assets/index-DhwETCdw.js') {
       shellPatches++
       assert.equal(hash(bytes), shellSourceHash, '官方 Web 入口已变化，必须重新核验启动回调接缝')
       const source = bytes.toString('utf8')
-      const bootCall = 't.run(Ma===void 0?void 0:c9)'
+      const bootCall = 't.run(qt===void 0?void 0:Ul)'
       assert.equal(source.split(bootCall).length, 2)
-      const imageFunction = 'function lK({src:e,alt:t,destination:r,preview:i}){'
-      assert.equal(source.split(imageFunction).length, 2, 'Markdown 图片组件已变化，必须重新核验远端媒体接缝')
-      const hoverFunction = 'function WW({src:e,alt:t,loadingLabel:r,failedLabel:i}){'
-      assert.equal(source.split(hoverFunction).length, 2, '悬停图片组件已变化，必须重新核验远端媒体接缝')
-      const imageHook = 'function owndshUseImage(input){const[state,setState]=x.useState();x.useEffect(()=>{const abort=new AbortController();let media;globalThis.__OWNDSH_NATIVE_IMAGE__(input,abort.signal).then(value=>{if(abort.signal.aborted){value.dispose();return}media=value;setState({input,url:value.url})},()=>{if(!abort.signal.aborted)setState({input,failed:true})});return()=>{abort.abort();media?.dispose()}},[input]);return state?.input===input?state:{}}'
-      const imagePatch = imageHook + 'function lK({src:remoteSrc,alt:t,destination:r,preview:i}){const{url:e,failed}=owndshUseImage(remoteSrc);if(!e)return m.jsx("span",{className:Lt.imageAlt,children:failed?(i?.labels.failed??t):(i?.labels.loading??t)});return m.jsx(owndshLoadedImage,{src:e,alt:t,destination:r,preview:i})}function owndshLoadedImage({src:e,alt:t,destination:r,preview:i}){'
-      const hoverPatch = 'function WW({src:remoteSrc,alt:t,loadingLabel:r,failedLabel:i}){const{url:e,failed}=owndshUseImage(remoteSrc);if(!e)return m.jsx("span",{className:Q0.status,role:"status",children:failed?i:r});return m.jsx(owndshLoadedPreview,{src:e,alt:t,loadingLabel:r,failedLabel:i})}function owndshLoadedPreview({src:e,alt:t,loadingLabel:r,failedLabel:i}){'
-      bytes = Buffer.from(source.replace(imageFunction, imagePatch).replace(hoverFunction, hoverPatch).replace(bootCall,
+      bytes = Buffer.from(source.replace(bootCall,
         't.run(e=>globalThis.__OWNDSH_NATIVE_BOOT_FAILED__?.(e)).then(()=>globalThis.__OWNDSH_NATIVE_BOOT__?.())'))
     }
     const types = { '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }
@@ -186,6 +191,7 @@ try {
     resources['/' + file] = { file: `/native-workspace/dist/${file}`, sha256: hash(bytes), contentType: types[extname(file)] ?? 'application/octet-stream' }
   }
   assert.equal(shellPatches, 1, '官方 shell 接缝必须恰好应用一次')
+  assert.ok(imagePatches > 0, '远程图片接缝必须覆盖冻结资源')
   assert.ok(intakePatches > 0, '官方文件 intake 接缝必须覆盖冻结的聚合与独立资源')
   assert.ok(markdownPatches > 0, 'Markdown 复制接缝必须覆盖冻结资源')
   for (const path of ['/api/settings/describe', '/api/dynamicCordisRunner/syncInspectManifest', '/api/dynamicCordisRunner/inventory']) {
@@ -196,7 +202,7 @@ try {
     metadata[path] = await response.json()
     assert.equal(metadata[path].result?.ok, true, `assembly metadata RPC: ${path}: ${JSON.stringify(metadata[path].result).slice(0, 1500)}`)
   }
-  const assembly = { harnessVersion: version, html, resources, metadata, patches: { shellSourceSha256: shellSourceHash, conversationSourceSha256: conversationSourceHash, previewSourceSha256: previewSourceHash, markdownSourceSha256: MARKDOWN_SOURCE_SHA256 } }
+  const assembly = { harnessVersion: version, html, resources, metadata, patches: { shellSourceSha256: shellSourceHash, primitivesSourceSha256: primitivesSourceHash, conversationSourceSha256: conversationSourceHash, previewSourceSha256: previewSourceHash, markdownSourceSha256: MARKDOWN_SOURCE_SHA256 } }
   const serialized = JSON.stringify(assembly)
   assert.ok(!serialized.includes(cookie), '生成产物不得包含 owner 凭据')
   assert.ok(!serialized.includes(origin), '生成产物不得包含构建 Host 地址')

@@ -123,7 +123,7 @@ public final class JdbcQuotaPolicyStore implements QuotaPolicyStore {
         if (type == QuotaSubjectType.ALL_MEMBERS) return subjectId == null;
         if (subjectId == null) return false;
         // for key share 与 AccessGroupService.delete 的 for update 互斥：写策略事务持锁期间组不可删除，
-        // 组删除先提交时存在性查询落空拒绝创建，双向阻断孤儿策略（沿用 MCP lockSubject 模式）。
+        // 组删除先提交时存在性查询落空拒绝创建，双向阻断孤儿策略。
         if (type == QuotaSubjectType.ACCESS_GROUP) {
             return !jdbc.queryForList(
                 "select id from ent_access_group where tenant_id = ? and id = ? for key share",

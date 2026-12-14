@@ -12,20 +12,9 @@
 - id: llm-pi-ai
   disabled: true
 
-# 官方新默认 fleet 可另建未受管连接；企业连接仍由 OwnDsh 独立 fiber 负责。
-- id: mcp-manager
-  disabled: true
-
 - id: ui-settings-models
   disabled: true
 
 - insert:
-    - id: owndsh-plugin-market
-      name: '@deepseek-ai/dsh-plugin-market'
-      # 官方可选 bundle 已经插入同模块行时保留官方设置 entry；否则 OwnDsh 自己提供市场服务。
-      disabled: !!js "ctx.loader.entries().some(entry => entry.options.name === '@deepseek-ai/dsh-plugin-market' && entry.options.id !== 'owndsh-plugin-market')"
-    - id: owndsh-ui-plugin-market
-      name: '@deepseek-ai/dsh-client-ui-plugin-market'
-      disabled: !!js "ctx.loader.entries().some(entry => entry.options.name === '@deepseek-ai/dsh-client-ui-plugin-market' && entry.options.id !== 'owndsh-ui-plugin-market')"
     - id: owndsh
       name: 'owndsh-plugin'

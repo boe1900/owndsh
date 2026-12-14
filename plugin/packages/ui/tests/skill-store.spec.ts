@@ -7,7 +7,7 @@ const availableSkill = { releaseId: '990', name: 'sample-skill', displayName: 'S
 
 function api(overrides: Partial<EnterpriseLocalApi> = {}): EnterpriseLocalApi {
   return {
-    status: vi.fn(), refresh: vi.fn(), setServerUrl: vi.fn(), bootstrap: vi.fn(), plugins: vi.fn(), startLogin: vi.fn(), cancelLogin: vi.fn(), logout: vi.fn(), uninstall: vi.fn(), mcpStatus: vi.fn(), startMcpOAuth: vi.fn(), mcpOAuthStatus: vi.fn(), cancelMcpOAuth: vi.fn(), connectMcp: vi.fn(), pauseMcp: vi.fn(), reconnectMcp: vi.fn(), disconnectMcp: vi.fn(),
+    status: vi.fn(), refresh: vi.fn(), setServerUrl: vi.fn(), bootstrap: vi.fn(), plugins: vi.fn(), startLogin: vi.fn(), cancelLogin: vi.fn(), logout: vi.fn(), uninstall: vi.fn(),
     skills: vi.fn(async () => [skill]),
     availableSkills: vi.fn(async () => []),
     installSkill: vi.fn(async () => undefined),

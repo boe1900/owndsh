@@ -18,11 +18,9 @@ describe('enterprise Client plugin', () => {
     })
     const inject = vi.fn((_name, callback: () => unknown) => callback())
     const slots = { inject, register }
-    const configForm = { getSnapshot: vi.fn(), subscribe: vi.fn(), mutate: vi.fn() }
     const remoteEvents: string[] = []
     apply({
       slots,
-      configForms: { get: vi.fn(() => configForm) },
       remote: { $on: (event) => { remoteEvents.push(event); return () => undefined } },
       on: vi.fn(() => () => undefined),
       effect: effect => { effect() },
@@ -43,8 +41,6 @@ describe('enterprise Client plugin', () => {
     const stores = registrations.map(item => (item.options['inject'] as () => { store: unknown })().store)
     expect(stores[0]).toBe(stores[1])
     expect(stores[0]).toBe(stores[2])
-    const settings = registrations.find(item => item.options['id'] === 'enterprise')!
-    expect((settings.options['inject'] as () => { configForm: unknown })().configForm).toBe(configForm)
   })
 
   it('only registers remote banner and barrier for a validated fixed view', () => {

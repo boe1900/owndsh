@@ -115,7 +115,6 @@ describe('generated enterprise contracts', () => {
     // 后端 AccessGroupInUseDetails 恒返回四字段；strict schema 必须同步协议，否则新响应被拒绝
     const real = {
       modelGrantCount: 1,
-      mcpGrantCount: 0,
       quotaPolicyCount: 2,
       externalGroupMappingCount: 0,
     }

@@ -176,8 +176,9 @@ class EnterpriseMigrationTest {
             where table_schema = 'public' and table_name like 'ent_%'
             """, Integer.class);
         // Skill only has release/catalog facts; user/device assignment tables are intentionally absent.
-        // 含 V56 窗口归档与 V57 两张 Remote 表，V58 删除设备插件库存；新增 ent_ 表时同步更新
-        assertThat(tableCount).isEqualTo(38);
+        // 含 V56 窗口归档与 V57 两张 Remote 表，V58 删除设备插件库存，V60 归档 V59 的连接器目录
+        assertThat(tableCount).isEqualTo(39);
+        assertThat(database.jdbc().queryForObject("select count(*) from ent_connector_archive", Integer.class)).isZero();
         assertThat(database.jdbc().queryForObject("select count(*) from information_schema.tables where table_schema='public' and table_name in ('ent_skill_assignment','ent_skill_device_inventory','ent_device_plugin')", Integer.class)).isZero();
         assertThat(database.jdbc().queryForObject("select count(*) from sys_menu where perms in ('ent:skill:read','ent:skill:write')", Integer.class)).isZero();
         assertThat(database.jdbc().queryForObject(
@@ -274,11 +275,11 @@ class EnterpriseMigrationTest {
                     '{}','{"type":"none"}','{}',?)
             """, userId, userId);
         var flyway = PostgresTestDatabase.migrate(database, null);
-        assertThat(database.jdbc().queryForObject("select auth_json::text from ent_mcp_server where server_name='legacy'", String.class))
+        assertThat(database.jdbc().queryForObject("select auth_json::text from ent_mcp_server_archive where server_name='legacy'", String.class))
             .doesNotContain("valuePrefix").contains("Authorization");
-        assertThat(database.jdbc().queryForObject("select headers_json->>'X-Apifox-Api-Version' from ent_mcp_server where server_name='legacy'", String.class)).isEqualTo("2025-09-01");
-        assertThat(database.jdbc().queryForObject("select revision from ent_mcp_server where server_name='legacy'", Long.class)).isEqualTo(1);
-        assertThat(database.jdbc().queryForObject("select revision from ent_mcp_server where server_name='public'", Long.class)).isZero();
+        assertThat(database.jdbc().queryForObject("select headers_json->>'X-Apifox-Api-Version' from ent_mcp_server_archive where server_name='legacy'", String.class)).isEqualTo("2025-09-01");
+        assertThat(database.jdbc().queryForObject("select revision from ent_mcp_server_archive where server_name='legacy'", Long.class)).isEqualTo(1);
+        assertThat(database.jdbc().queryForObject("select revision from ent_mcp_server_archive where server_name='public'", Long.class)).isZero();
         assertThat(database.jdbc().queryForObject("select revision from ent_platform_revision where tenant_id='000000' and scope='BOOTSTRAP'", Long.class)).isEqualTo(2);
         assertThat(flyway.migrate().migrationsExecuted).isZero();
     }

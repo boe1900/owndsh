@@ -41,6 +41,41 @@ class SkillArchiveValidatorTest {
     }
 
     @Test
+    void matchesDshInvocationFlagsAndMultilineDescriptions() {
+        var result = validator.validate(new ByteArrayInputStream(zip("SKILL.md", """
+            ---
+            name: code-review
+            version: 1.2.3
+            description: >-
+              Review
+              code
+            author: OwnDsh
+            categories: [dev, code]
+            user-invocable: "OFF"
+            disable-model-invocation: 1
+            ---
+            """)));
+        assertThat(result.description()).isEqualTo("Review code");
+        assertThat(result.categories()).containsExactly("dev", "code");
+        assertThat(result.userInvocable()).isFalse();
+        assertThat(result.modelInvocable()).isFalse();
+    }
+
+    @Test
+    void rejectsFrontmatterThatDshIgnores() {
+        for (String fields : new String[] {
+            "description_zh: 文档", "description: 42", "description: ok\nuserInvocable: true",
+            "description: ok\nmodelInvocable: false", "description: ok\n'disableModelInvocation': false",
+            "description: ok\nuser-invocable: maybe", "description: ok\ndisable-model-invocation: [1]",
+            "description: ok\ndisable-model-invocation: null", "description: ok\ndescription: duplicate"
+        }) {
+            String content = "---\nname: code-review\nversion: 1.0.0\nauthor: OwnDsh\n" + fields + "\n---\n";
+            assertThatThrownBy(() -> validator.validate(new ByteArrayInputStream(zip("SKILL.md", content))))
+                .as(fields).isInstanceOf(SkillArchiveValidator.SkillArchiveException.class);
+        }
+    }
+
+    @Test
     void rejectsTraversal() {
         assertThatThrownBy(() -> validator.validate(new ByteArrayInputStream(zip(
             "repo/skill/SKILL.md", "---\nname: another\nversion: 1.0.0\ndescription: x\nauthor: y\n---\n",

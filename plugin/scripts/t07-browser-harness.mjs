@@ -1,3 +1,4 @@
+import { bundleVersion, harnessLock } from './harness-release.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -18,9 +19,8 @@ function option(name, fallback) {
   return index === -1 ? fallback : args[index + 1]
 }
 
-const tgz = resolve(option('--tgz', resolve(PROJECT_ROOT, 'artifacts', 'owndsh-plugin-0.1.0-beta.22.tgz')))
+const tgz = resolve(option('--tgz', resolve(PROJECT_ROOT, 'artifacts', `owndsh-plugin-${bundleVersion}.tgz`)))
 const harnessRoot = resolve(option('--harness-root', DEFAULT_HARNESS_ROOT))
-const harnessLock = JSON.parse(await readFile(resolve(PROJECT_ROOT, 'upstream', 'deepseek-harness.lock.json'), 'utf8'))
 const temporaryDshHome = await mkdtemp(resolve(tmpdir(), 'enterprise-t07-browser-'))
 
 function run(command, commandArgs, options = {}) {

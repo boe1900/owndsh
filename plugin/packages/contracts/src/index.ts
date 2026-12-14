@@ -1,6 +1,5 @@
 export { z } from 'zod'
 
-export type McpExposure = 'codemode' | 'deferred' | 'direct' | 'hidden'
 export {
   parseEnterpriseDeviceId,
   parseEnterpriseUserId,
@@ -319,7 +318,6 @@ export {
   zSessionSequence,
   zSessionStatus,
   zRevision,
-  zMcpSnapshotResponse,
   zRuntimePluginAssignment,
   zRuntimePluginAssignments,
   zRuntimePluginAssignmentsResponse,

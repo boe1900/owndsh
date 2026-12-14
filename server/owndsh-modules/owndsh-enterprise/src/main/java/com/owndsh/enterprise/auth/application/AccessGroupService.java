@@ -166,15 +166,11 @@ public final class AccessGroupService {
                 + " where p.tenant_id = ? and p.subject_type = 'ACCESS_GROUP' and s.subject_id = ?",
             Long.class, tenantId, id
         );
-        long mcpGrantCount = jdbc.queryForObject(
-            "select count(*) from ent_mcp_grant where tenant_id = ? and subject_type = 'GROUP' and subject_id = ?",
-            Long.class, tenantId, id
-        );
         long externalGroupMappingCount = jdbc.queryForObject(
             "select count(*) from ent_external_group_mapping where tenant_id = ? and access_group_id = ?",
             Long.class, tenantId, id
         );
-        return new AccessGroupDeleteBlockers(modelGrantCount, mcpGrantCount, quotaPolicyCount, externalGroupMappingCount);
+        return new AccessGroupDeleteBlockers(modelGrantCount, quotaPolicyCount, externalGroupMappingCount);
     }
 
     private AccessGroup lock(String tenantId, long id) {

@@ -7,7 +7,7 @@ import {
 import type { TokenRequest, TokenResponse } from '@owndsh/contracts'
 import type { InstallationRecord } from './installation.js'
 
-const PLATFORM_GRANT_KEY = credentialKey('owndsh', 'platform')
+export const PLATFORM_GRANT_KEY = credentialKey('owndsh', 'platform')
 const REFRESH_TOKEN = /^dshr_[A-Za-z0-9_-]{43}$/
 
 interface PlatformGrantPayload {
@@ -46,6 +46,7 @@ function readPlatformGrant(record: CredentialRecord | undefined): PlatformGrantP
 export class PlatformCredentialManager {
   private accessTokenValue: string | undefined
   private accessExpiresAtValue = 0
+  private pendingGrant: GrantRecord | undefined
   private refreshTask: Promise<boolean> | undefined
   private generation = 0
   private readonly tasks = new Set<Promise<unknown>>()
@@ -70,6 +71,7 @@ export class PlatformCredentialManager {
 
   clearAccess(): void {
     this.generation++
+    this.pendingGrant = undefined
     this.accessTokenValue = undefined
     this.accessExpiresAtValue = 0
   }
@@ -78,21 +80,29 @@ export class PlatformCredentialManager {
     return [...this.tasks]
   }
 
-  async store(token: PlatformTokenData, serverUrl: string): Promise<void> {
-    const generation = this.generation
-    const installation = await this.installation
-    await this.track(this.credentials.modifyRecord(PLATFORM_GRANT_KEY, async () =>
-      generation !== this.generation || !this.canApply(serverUrl) ? undefined : platformGrant({
-      version: 1,
-      serverUrl,
-      installationId: installation.installationId,
+  /** 登记设备和首次读取配置时只使用内存令牌，验证通过后才提交续期凭据。 */
+  stageLogin(token: PlatformTokenData, serverUrl: string, installationId: string): void {
+    this.apply(token)
+    this.pendingGrant = platformGrant({
+      version: 1, serverUrl, installationId,
       refreshToken: token.refreshToken,
       refreshExpiresAt: this.now().getTime() + token.refreshExpiresIn * 1_000,
-    })))
-    if (generation === this.generation && this.canApply(serverUrl)) this.apply(token)
+    })
+  }
+
+  async commitLogin(commit: (grant: GrantRecord) => Promise<void>): Promise<void> {
+    const grant = this.pendingGrant
+    if (!grant) throw new DOMException('enterprise session changed', 'AbortError')
+    await this.track(commit(grant))
+    if (this.pendingGrant === grant) this.pendingGrant = undefined
+  }
+
+  hasPendingLogin(): boolean {
+    return this.pendingGrant !== undefined
   }
 
   refresh(baseUrl: URL, signal: AbortSignal): Promise<boolean> {
+    if (this.pendingGrant) return Promise.resolve(false)
     if (this.refreshTask !== undefined) return this.refreshTask
     const task = this.track(this.rotate(baseUrl, signal))
     this.refreshTask = task
@@ -108,6 +118,7 @@ export class PlatformCredentialManager {
   }
 
   discard(): void {
+    if (this.pendingGrant) return
     void this.track(this.credentials.deleteRecord(PLATFORM_GRANT_KEY).catch(() => {
       this.warnDeleteFailure()
     }))

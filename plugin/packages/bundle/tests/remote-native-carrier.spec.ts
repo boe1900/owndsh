@@ -12,13 +12,8 @@ import {
 import { openDshCarrier, type DshCarrier } from '../src/remote/dsh-carrier.js'
 import { nativeGatewayFixture } from './remote-carrier-fixture.js'
 
-it('shares the official rc.5 API Peer between HTTP and in-process events and revokes its Cookie on close', async () => {
+it('shares an official Peer across the Fetch handler and events and disposes it on close', async () => {
   const ctx = new Context()
-  let credential: unknown
-  ctx.provide('credentials', { async modifyRecord(_key: unknown, modify: (current: unknown) => Promise<unknown>) {
-    credential = await modify(credential) ?? credential
-    return credential
-  } })
   ctx.provide('typert', {})
   ctx.provide('remoteAccess', {})
   const connectionFiber = ctx.plugin({ inject: connectionInject, apply: applyConnection })
@@ -27,35 +22,16 @@ it('shares the official rc.5 API Peer between HTTP and in-process events and rev
   const unregister = gateway.registerRemoteEvents(async function* (signal) {
     await delay(60_000, undefined, { signal }).catch(error => { if (!signal.aborted) throw error })
   }, { home: '/tmp/owndsh-test' })
-  let admitRequest: Parameters<typeof ctx.connection.admit>[0] | undefined
   let streamPeer: Parameters<typeof gateway.wireStream.open>[3] | undefined
   let httpPeer: typeof streamPeer
-  const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect?')) {
-      ctx.connection.authorizeConnect(request, response)
-      return
-    }
-    const admission = ctx.connection.admit(request)
-    if ('rejection' in admission) {
-      response.writeHead(admission.rejection).end()
-      return
-    }
-    httpPeer = admission.peer
-    response.writeHead(200).end()
+  const stop = ctx.connection.rpc.intercept('/api', name => name === 'session/list', async (_method, _payload, _signal, peer) => {
+    httpPeer = peer
+    return { ok: true, value: [] }
   })
   const lifetime = new AbortController()
   try {
-    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
-    const address = server.address()
-    if (!address || typeof address === 'string') throw new Error('listener unavailable')
     const carrier = await openDshCarrier({
-      connection: {
-        authenticatedUrl: url => ctx.connection.authenticatedUrl(url),
-        admitConnection: request => {
-          admitRequest = request
-          return ctx.connection.admitConnection(request)
-        },
-      },
+      connection: ctx.connection,
       typertGateway: { wireStream: {
         open: (endpoint, payload, uplink, peer, signal) => {
           streamPeer = peer
@@ -63,14 +39,17 @@ it('shares the official rc.5 API Peer between HTTP and in-process events and rev
         },
         failure: gateway.wireStream.failure,
       } },
-      webServer: { getOrigin: () => `http://127.0.0.1:${address.port}` },
+      webServer: { getOrigin: () => 'http://127.0.0.1' },
       workspaceRegistry: { list: () => [] },
     }, lifetime.signal)
     const mux = await carrier.openMux()
     const reader = mux.messages[Symbol.asyncIterator]()
     await mux.send(open('events', '$events'))
     expect(JSON.parse((await reader.next()).value!)).toMatchObject({ streamId: 'events', value: { type: 'ready' } })
-    const response = await carrier.fetch('/api/session/list', { method: 'POST', headers: {} })
+    const response = await carrier.fetch('/api/session/list', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: Response.json({ type: 'client-request', rpcId: crypto.randomUUID(), method: 'session/list', payload: { args: {} } }).body!,
+    })
     expect(response.ok).toBe(true)
     await response.body?.cancel()
     expect(streamPeer).toBeDefined()
@@ -78,11 +57,10 @@ it('shares the official rc.5 API Peer between HTTP and in-process events and rev
     expect(streamPeer?.id).not.toBe(ctx.connection.browserPeer.id)
     await carrier.close()
     await vi.waitFor(() => expect(streamPeer?.signal.aborted).toBe(true))
-    expect(ctx.connection.admit(admitRequest!)).toEqual({ rejection: 401 })
+    await expect(carrier.openMux()).rejects.toThrow()
   } finally {
     lifetime.abort()
-    server.closeAllConnections()
-    await Promise.all([unregister(), new Promise<void>(resolve => server.close(() => resolve()))])
+    await Promise.all([stop(), unregister()])
     await connectionFiber.dispose()
   }
 })
@@ -98,10 +76,6 @@ async function withGateway(
   const httpPaths: string[] = []
   const server = createServer((request, response) => {
     httpPaths.push(request.url ?? '')
-    if (request.url?.startsWith('/connect?')) {
-      response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end()
-      return
-    }
     response.writeHead(404).end()
   })
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -156,7 +130,7 @@ it('delivers an oversized Unicode session snapshot intact before live deltas whi
     }
     expect(messages.get('session')).toEqual([serialized, JSON.stringify({ type: 'item', streamId: 'session', value: delta })])
     expect(messages.get('workspace')).toEqual([JSON.stringify({ type: 'item', streamId: 'workspace', value: { type: 'ready' } })])
-    expect(httpPaths).toEqual(['/connect?interactions=answer'])
+    expect(httpPaths).toEqual([])
     expect(carrier.signal?.aborted).toBe(false)
   })
 })
@@ -255,9 +229,6 @@ it('reads plugin inventory from the remote owner while keeping unrelated managem
   const inventory = { entries: [{ entryId: 'remote-only', moduleName: '@example/nas-only-plugin', enabled: true, fiberPhase: 'active' }] }
   const requests: { path: string | undefined; cookie: string | undefined }[] = []
   const server = createServer((request, response) => {
-    if (request.url?.startsWith('/connect?')) {
-      response.writeHead(302, { 'set-cookie': 'native-owner=remote-inventory-owner; HttpOnly' }).end(); return
-    }
     requests.push({ path: request.url, cookie: request.headers.cookie })
     response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(inventory))
   })
@@ -295,7 +266,7 @@ it('reads plugin inventory from the remote owner while keeping unrelated managem
       } }),
     })
     expect(await response.json()).toEqual(inventory)
-    expect(requests).toEqual([{ path: '/api/pluginInventory/list', cookie: 'native-owner=remote-inventory-owner' }])
+    expect(requests).toEqual([{ path: '/api/pluginInventory/list', cookie: undefined }])
     const mux = await carrier.openMux()
     await mux.send(JSON.stringify({ type: 'open', streamId: 'after-denial', endpoint: 'workspace/follow', payload: { args: {} } }))
     expect(JSON.parse((await mux.messages[Symbol.asyncIterator]().next()).value!))
@@ -312,10 +283,6 @@ it('keeps native owner credentials on Host and closes the native operator with i
   const requests: { path: string; cookie: string | undefined; authorization: string | undefined }[] = []
   const server = createServer((request, response) => {
     requests.push({ path: request.url!, cookie: request.headers.cookie, authorization: request.headers.authorization })
-    if (request.url?.startsWith('/connect?')) {
-      expect(request.url).toContain('interactions=answer')
-      response.writeHead(302, { 'set-cookie': 'native-owner=private-owner-token; HttpOnly', location: '/api/remote.mux' }); response.end(); return
-    }
     response.writeHead(200, { 'content-type': 'application/octet-stream', 'set-cookie': 'forbidden=secret' })
     request.pipe(response)
   })
@@ -324,10 +291,8 @@ it('keeps native owner credentials on Host and closes the native operator with i
   if (!address || typeof address === 'string') throw new Error('listener unavailable')
   const origin = `http://127.0.0.1:${address.port}`
   const lifetime = new AbortController()
-  let nativeCookie: string | null = null
   const released = vi.fn()
   const carrier = await openDshCarrier({ ...nativeGatewayFixture({
-    onAdmit: headers => { nativeCookie = headers.get('cookie') },
     onRelease: released,
     async *open(_endpoint, _payload, _input, _peer, signal) {
       yield { type: 'baseline', items: [] }
@@ -340,9 +305,8 @@ it('keeps native owner credentials on Host and closes the native operator with i
       body: new ReadableStream({ start(c) { c.enqueue(bytes); c.close() } }) })
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes)
     expect(response.headers.has('set-cookie')).toBe(false)
-    expect(requests[1]?.cookie).toBe('native-owner=private-owner-token')
-    expect(requests[1]?.authorization).toBeUndefined()
-    expect(nativeCookie).toBe('native-owner=private-owner-token')
+    expect(requests[0]?.cookie).toBeUndefined()
+    expect(requests[0]?.authorization).toBeUndefined()
     const mux = await carrier.openMux()
     await mux.send(JSON.stringify({ type: 'open', streamId: 'workspace', endpoint: 'workspace/follow', payload: { args: {} } }))
     expect((await mux.messages[Symbol.asyncIterator]().next()).value).toContain('baseline')
@@ -353,7 +317,7 @@ it('keeps native owner credentials on Host and closes the native operator with i
     expect(carrier.signal?.aborted).toBe(false)
     await expect(carrier.fetch('/api/pluginManager/install', { method: 'POST', headers: {} })).rejects.toThrow('DENIED')
     await expect(carrier.fetch('http://other/api/session/list', { method: 'POST', headers: {} })).rejects.toThrow('DENIED')
-    expect(requests).toHaveLength(2)
+    expect(requests).toHaveLength(1)
     lifetime.abort()
     await vi.waitFor(() => expect(released).toHaveBeenCalledOnce())
     expect(carrier.signal?.aborted).toBe(true)
@@ -364,7 +328,7 @@ it('keeps native owner credentials on Host and closes the native operator with i
 })
 
 it('reclaims canceled native streams without terminal frames and ignores their late items', async () => {
-  const server = createServer((_request, response) => response.writeHead(302, { 'set-cookie': 'native-owner=test-only; HttpOnly' }).end())
+  const server = createServer((_request, response) => response.writeHead(404).end())
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()
   if (!address || typeof address === 'string') throw new Error('listener unavailable')

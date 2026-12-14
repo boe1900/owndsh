@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import type { Context } from '@deepseek-ai/cordis'
 import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
 import type {
@@ -7,6 +8,7 @@ import type {
 import { buildEnterpriseProfiles } from './profiles.js'
 import {
   startEnterpriseProxy,
+  type EnterpriseProxyHandle,
   type EnterpriseProxyPlatformPort,
 } from './proxy.js'
 
@@ -21,51 +23,52 @@ export interface EnterpriseGatewayOptions {
   readonly bundleVersion: string
 }
 
-/** 挂载并动态配置官方 adapter；返回 disposer，不自行实现任何 LLM wire 语义。 */
-export async function registerEnterpriseGateway(ctx: Context, options: EnterpriseGatewayOptions): Promise<() => Promise<void>> {
-  const proxy = await startEnterpriseProxy(options)
-  const profiles = () => buildEnterpriseProfiles(
-    options.platform.bootstrap(),
-    proxy.baseURL,
-    proxy.authorization,
-  )
-  const initial = { providers: profiles() }
-  const official = ctx.isolate('settings').plugin(LlmPiAi, initial)
-  let fingerprint = JSON.stringify(initial)
-  let active = true
-  let updates = Promise.resolve()
+interface RegisteredRoute {
+  profile: LlmPiAi.PiAiProviderProfile
+  registration: LlmPiAi.PiAiProviderRegistration
+}
 
-  const refresh = (): void => {
-    const next = { providers: profiles() }
-    const nextFingerprint = JSON.stringify(next)
-    if (!active || nextFingerprint === fingerprint) return
-    fingerprint = nextFingerprint
-    updates = updates.then(async () => {
-      await official
-      if (active) await official.update(next, true)
-    }).catch((error: unknown) => {
-      ctx.logger.error('enterprise llm: official profile update failed')
-      ctx.logger.error(error)
-    })
-  }
-  const unsubscribe = options.platform.subscribe(refresh)
-  try {
-    await official
-  } catch (error) {
-    unsubscribe()
-    await proxy.dispose()
-    throw error
-  }
-
-  return async () => {
-    if (!active) return
-    active = false
-    unsubscribe()
-    try {
-      await updates
-      await official.dispose()
-    } finally {
-      await proxy.dispose()
+function registerRoutes(ctx: Context, platform: EnterprisePlatformPort, proxy: EnterpriseProxyHandle): void {
+  const routes = new Map<string, RegisteredRoute>()
+  const refresh = (initial: boolean): void => {
+    const profiles = buildEnterpriseProfiles(platform.bootstrap(), proxy.baseURL, proxy.authorization)
+    for (const [provider, route] of routes) {
+      if (profiles[provider]) continue
+      route.registration()
+      routes.delete(provider)
+    }
+    for (const [provider, profile] of Object.entries(profiles)) {
+      const current = routes.get(provider)
+      try {
+        if (!current) {
+          const registration = ctx.piAiProviders.register(provider, profile)
+          routes.set(provider, { profile, registration })
+        } else if (!isDeepStrictEqual(current.profile, profile)) {
+          current.registration.replace(profile)
+          current.profile = profile
+        }
+      } catch (error) {
+        if (initial) throw error
+        ctx.logger.error(`enterprise llm: failed to refresh provider ${provider}`)
+        ctx.logger.error(error)
+      }
     }
   }
+  refresh(true)
+  ctx.effect(() => platform.subscribe(() => refresh(false)))
+}
+
+/** 仅向企业专用 adapter 注册平台提供的路由，凭据和请求仍由本地代理处理。 */
+export async function registerEnterpriseGateway(ctx: Context, options: EnterpriseGatewayOptions): Promise<() => Promise<void>> {
+  return ctx.effect(async function* () {
+    const proxy = await startEnterpriseProxy(options)
+    yield proxy.dispose
+    const isolated = ctx.isolate('settings').isolate('piAiProviders')
+    const adapter = isolated.plugin(LlmPiAi, { providers: {} })
+    yield adapter.dispose
+    await adapter
+    const providers = isolated.inject(['piAiProviders'], child => registerRoutes(child, options.platform, proxy))
+    yield providers.dispose
+    await providers
+  })
 }

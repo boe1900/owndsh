@@ -53,7 +53,7 @@ try {
     private: true,
     type: 'module',
     dependencies: {
-      '@deepseek-ai/cordis': '4.0.1',
+      '@deepseek-ai/cordis': '4.2.0',
       '@owndsh/contracts': `file:${contractsTgz}`,
       '@owndsh/platform-client': `file:${platformTgz}`,
     },

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)" />
 <title>OwnDsh · 真正拥有你的 DeepSeek Harness</title>
-<meta name="description" content="OwnDsh 是 DeepSeek Harness（DSH）的开源自托管团队控制面。统一管理身份、模型、API Key、访问策略、插件、技能、MCP 与审计，员工继续在自己的 DSH Desktop / Harness Web 中工作。" />
+<meta name="description" content="OwnDsh 是 DeepSeek Harness（DSH）的开源自托管团队控制面。统一管理身份、模型、API Key、访问策略、插件、技能与审计，员工继续在自己的 DSH Desktop / Harness Web 中工作。" />
 <meta name="keywords" content="DeepSeek Harness, DSH, DSH Desktop, OwnDsh, owndsh-plugin, 自托管, 团队控制面, 模型治理, 开源" />
 <link rel="canonical" href="https://owndsh.1024300.xyz/" />
 <meta property="og:type" content="website" />
@@ -32,7 +32,7 @@
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Linux, macOS, Windows",
   "url": "https://owndsh.1024300.xyz/",
-  "description": "DeepSeek Harness（DSH）的开源自托管团队控制面：身份、模型、密钥、访问策略、插件、技能、MCP 与审计集中治理，员工继续在本地工作。",
+  "description": "DeepSeek Harness（DSH）的开源自托管团队控制面：身份、模型、密钥、访问策略、插件、技能与审计集中治理，员工继续在本地工作。",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
@@ -66,7 +66,7 @@
     <div>
       <span class="status"><span class="dot"></span>开源进行时</span>
       <h1>真正拥有你的<br />DeepSeek Harness<em>。</em></h1>
-      <p class="sub">OwnDsh 是 DeepSeek Harness 的开源自托管团队控制面——身份、模型、密钥、访问策略、插件、技能、MCP 与审计，集中在你自己的服务器上；工作区，仍在每个人手中。</p>
+      <p class="sub">OwnDsh 是 DeepSeek Harness 的开源自托管团队控制面——身份、模型、密钥、访问策略、插件、技能与审计，集中在你自己的服务器上；工作区，仍在每个人手中。</p>
       <div class="cta">
         <div class="dl-pop">
           <a class="btn btn-lime dl-toggle" href="https://github.com/boe1900/owndsh-desktop/releases/latest" target="_blank" rel="noopener" aria-haspopup="menu" aria-expanded="false"><span>下载 OwnDsh Desktop</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
@@ -123,7 +123,7 @@
         <span class="tag">Console</span>
         <h3>产品控制台</h3>
         <p class="who">企业管理员 · 模型管理员 · 插件管理员 · 审计员</p>
-        <p>配置身份源与成员、接入供应商与模型、设定授权与配额、发布插件 / 技能 / MCP，查询用量与审计。</p>
+        <p>配置身份源与成员、接入供应商与模型、设定授权与配额、发布插件和技能，查询用量与审计。</p>
         <ul>
           <li>LOCAL / LDAP / OIDC，接着用团队已有的账号体系</li>
           <li>模型、授权、配额、扩展与成员，一处管理</li>
@@ -176,8 +176,8 @@
         <div class="cards">
           <article class="card">
             <div class="no">03</div><h3>插件</h3>
-            <p>npm 包名与版本登记即发布；员工在官方插件市场搜索安装，升级、回滚、卸载全程有数，每台设备装了什么一目了然。</p>
-            <div class="kw">官方市场 / 版本管理 / 设备库存</div>
+            <p>管理员登记 npm 包名和版本，发布团队插件和自研连接器。员工从 dsh 插件市场安装，按需更新或卸载。</p>
+            <div class="kw">插件市场 / 版本管理 / 自主安装</div>
           </article>
           <article class="card">
             <div class="no">04</div><h3>技能<span class="live" title="新能力"></span></h3>
@@ -185,9 +185,9 @@
             <div class="kw">版本锚定 / 发布回滚 / 按需安装</div>
           </article>
           <article class="card">
-            <div class="no">05</div><h3>MCP<span class="live" title="新能力"></span></h3>
-            <p>MCP 服务器配置一次，全员零配置连接；连接授权托管在平台，员工侧不用碰任何凭据。</p>
-            <div class="kw">统一配置 / 托管授权 / 零配置</div>
+            <div class="no">05</div><h3>dsh 原生连接器</h3>
+            <p>员工在 dsh 的「插件 → 连接器」中安装飞书、Notion 等官方连接器，也可以自行添加或导入 MCP 服务器。</p>
+            <div class="kw">官方连接器 / 自定义 MCP / 个人授权</div>
           </article>
         </div>
       </div>
@@ -240,7 +240,7 @@
           <rect x="255" y="50" width="170" height="138" style="fill:var(--paper)" stroke="#bdf36a" stroke-width="2"/>
           <text x="340" y="82" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--accent-ink)">OwnDsh Server</text>
           <text x="340" y="106" text-anchor="middle" font-size="11" style="fill:var(--text-secondary)">身份 · 授权 · 配额</text>
-          <text x="340" y="124" text-anchor="middle" font-size="11" style="fill:var(--text-secondary)">插件 · 技能 · MCP · 审计</text>
+          <text x="340" y="124" text-anchor="middle" font-size="11" style="fill:var(--text-secondary)">插件 · 技能 · 审计</text>
           <text x="340" y="156" text-anchor="middle" font-size="10" style="fill:var(--text-helper)">你的服务器 · 你的数据</text>
           <rect x="494" y="66" width="170" height="106" style="fill:var(--paper);stroke:var(--line)"/>
           <text x="579" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">模型供应商</text>
@@ -336,7 +336,7 @@ dsh --profile web</pre>
           <div class="s6"><div class="n">3</div><div><div class="t">组模型集</div><div class="d">把模型组织成集合，复用授权与策略</div></div></div>
           <div class="s6"><div class="n">4</div><div><div class="t">定授权</div><div class="d">面向全员、用户组或成员发放模型访问</div></div></div>
           <div class="s6"><div class="n">5</div><div><div class="t">设策略</div><div class="d">按需叠加 Token 四窗口与 RPM / 并发</div></div></div>
-          <div class="s6"><div class="n">6</div><div><div class="t">发扩展</div><div class="d">登记插件、导入技能、配置 MCP</div></div></div>
+          <div class="s6"><div class="n">6</div><div><div class="t">发扩展</div><div class="d">登记插件、导入技能</div></div></div>
         </div>      </div>
     </div>
   </div>

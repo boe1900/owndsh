@@ -66,10 +66,10 @@ describe('enterprise local API', () => {
     await new Promise<void>(resolve => server.close(() => resolve()))
   })
 
-  it('does not expose the retired local plugin directory routes', async () => {
-    registerEnterpriseLocalApi(webServer, { platform });
-    expect((await fetch(`${baseUrl}/enterprise/api/v1/local/plugins`)).status).toBe(404)
-  });
+  it.each(['plugins', 'connectors'])('does not expose the retired local %s directory', async directory => {
+    registerEnterpriseLocalApi(webServer, { platform })
+    expect((await fetch(`${baseUrl}/enterprise/api/v1/local/${directory}`)).status).toBe(404)
+  })
 
   it('serves desensitized state and bootstrap without CORS or Token fields', async () => {
     registerEnterpriseLocalApi(webServer, { platform })

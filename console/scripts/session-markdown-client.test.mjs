@@ -1,3 +1,4 @@
+import React from 'react'
 import { createRequire } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -30,7 +31,8 @@ function copyAction(fetcher, clipboard = {}) {
       let state = initial
       return { getSnapshot: () => state, set: value => { state = value }, update: fn => { state = structuredClone(state); fn(state) } }
     } }
-    if (name === '@deepseek-ai/dsh-client-ui-primitives') return { writeClipboard: writeText }
+    if (name === '@deepseek-ai/dsh-client-ui-primitives/client') return { writeClipboard: writeText }
+    if (name === 'react') return React
     if (name === 'react/jsx-runtime') return {}
     throw new Error('Unexpected client dependency: ' + name)
   }) } }

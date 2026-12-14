@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
 import type { Logger } from '@deepseek-ai/cordis'
 import type { TypertGateway } from '@deepseek-ai/dsh-api-gateway'
@@ -11,7 +12,9 @@ import { authorizeFilePayload, authorizeSearchPayload, authorizeOfficePayload, a
 import { DshStreamMux } from './dsh-stream-mux.js'
 
 export interface DshCarrierContext extends EgoContext {
-  readonly connection: Pick<HostConnectionHandle, 'authenticatedUrl' | 'admitConnection'>
+  readonly connection: Pick<HostConnectionHandle, 'createPeer' | 'createSharedFetchHandler'> & {
+    readonly authentication: Pick<HostConnectionHandle['authentication'], 'register'>
+  }
   readonly typertGateway: Pick<TypertGateway, 'wireStream'>
   readonly webServer: { getOrigin(): string }
   readonly workspaceRegistry: WorkspaceCatalog
@@ -27,37 +30,40 @@ export async function openDshCarrier(ctx: DshCarrierContext, signal: AbortSignal
   }
   const origin = new URL(ctx.webServer.getOrigin())
   if (!['http:', 'https:'].includes(origin.protocol) || !['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname)) throw new Error('ENT_REMOTE_LOOPBACK_REQUIRED')
-  const url = new URL(ctx.connection.authenticatedUrl(new URL('/connect', origin).href))
-  url.searchParams.set('interactions', 'answer')
-  const response = await fetch(url, { redirect: 'manual', signal })
-  await response.body?.cancel().catch(() => {})
-  if (response.status !== 302) throw new Error('ENT_REMOTE_OPERATOR_FAILED')
-  let cookie = response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
-  if (!cookie) throw new Error('ENT_REMOTE_OPERATOR_FAILED')
-  const admission = ctx.connection.admitConnection({ headers: { host: origin.host, cookie } })
-  if ('rejection' in admission) throw new Error('ENT_REMOTE_OPERATOR_FAILED')
-  const { peer, release } = admission
-  if (signal.aborted || peer.signal.aborted || peer.principal.kind !== 'owner' || peer.interactions !== 'answer') {
-    await release()
-    throw new Error('ENT_REMOTE_OPERATOR_FAILED')
-  }
+  signal.throwIfAborted()
+  const api = ctx.connection.createSharedFetchHandler('/api')
+  const peer = ctx.connection.createPeer({ principal: { kind: 'owner' }, interactions: 'answer' })
+  const dispatch = (request: Request) => api.fetch(request, peer)
   const lifetime = new AbortController()
   const combined = AbortSignal.any([signal, peer.signal, lifetime.signal])
-  let cleanupCookie = cookie
   const ego = createEgoPolicy(ctx, async (path, method, body, requestSignal) => {
-    const response = await fetch(new URL(path, origin), { method, headers: { cookie: cleanupCookie, ...(body ? { 'content-type': 'application/json' } : {}) },
-      ...(body ? { body: Buffer.from(body) } : {}), signal: requestSignal, redirect: 'manual' })
-    if (response.status >= 300 && response.status < 400) { await response.body?.cancel(); throw new Error('ENT_REMOTE_DENIED') }
-    return new Response(response.body, { status: response.status, headers: safeHeaders(response.headers) })
+    // Ego 0.9.14 在 WebServer 直接挂载路由，注册仅本次请求可用的凭据。
+    const key = 'x-owndsh-ego'
+    const nonce = randomUUID()
+    // dsh 0.3 的 WebServer 用 http://x 解析请求目标，Connection 将完整 href 传给验证器。
+    const webTarget = new URL(path, 'http://x').href
+    const unregister = ctx.connection.authentication.register({
+      authenticate({ headers, url, method: verb }) {
+        const value = headers instanceof Headers ? headers.get(key) : headers[key]
+        if ((url === path || url === webTarget) && verb === method && value === nonce) return peer
+        return undefined
+      },
+    })
+    try {
+      const response = await fetch(new URL(path, origin), {
+        method, headers: { [key]: nonce, ...(body ? { 'content-type': 'application/json' } : {}) },
+        ...(body ? { body: Buffer.from(body) } : {}), signal: requestSignal, redirect: 'manual',
+      })
+      if (response.status >= 300 && response.status < 400) { await response.body?.cancel(); throw new Error('ENT_REMOTE_DENIED') }
+      return new Response(response.body, { status: response.status, headers: safeHeaders(response.headers) })
+    } finally {
+      await unregister()
+    }
   })
   const close = () => {
     if (lifetime.signal.aborted) return
     lifetime.abort()
-    cookie = ''
-    void ego.close().finally(async () => {
-      cleanupCookie = ''
-      await release()
-    }).catch(() => {})
+    void ego.close().finally(() => peer.dispose()).catch(() => {})
   }
   let claimed = false
   const mux = new DshStreamMux(ctx.typertGateway.wireStream, peer, ctx.workspaceRegistry, combined, close, (endpoint, kind, bytes) => {
@@ -99,12 +105,12 @@ export async function openDshCarrier(ctx: DshCarrierContext, signal: AbortSignal
         body = new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close() } })
       }
       const request = new Request(new URL(target.pathname + target.search, origin), {
-        method: init.method, headers: { ...headers, cookie }, redirect: 'manual',
+        method: init.method, headers, redirect: 'manual',
         signal: AbortSignal.any([combined, ...(init.signal ? [init.signal] : [])]),
         ...(body === undefined ? {} : { body, duplex: 'half' }),
       })
       const result = target.pathname === '/api/file'
-        ? await fetchVersionedMedia(request, origin, ctx.workspaceRegistry) : await fetch(request)
+        ? await fetchVersionedMedia(request, origin, ctx.workspaceRegistry, dispatch) : await dispatch(request)
       if (result.status >= 300 && result.status < 400) { await result.body?.cancel(); throw new Error('ENT_REMOTE_DENIED') }
       return new Response(result.body, { status: result.status, headers: safeHeaders(result.headers) })
     },
@@ -145,8 +151,8 @@ async function authorizeMediaUrl(catalog: WorkspaceCatalog, url: URL): Promise<v
   await authorizeMedia(catalog, url.searchParams.get('path') ?? '')
 }
 
-/** 只跟随官方同文件版本重定向，owner cookie 与 Location 均留在 Host。 */
-async function fetchVersionedMedia(request: Request, origin: URL, catalog: WorkspaceCatalog): Promise<Response> {
+/** 只跟随官方同文件版本重定向，Location 留在 Host。 */
+async function fetchVersionedMedia(request: Request, origin: URL, catalog: WorkspaceCatalog, dispatch: (request: Request) => Promise<Response>): Promise<Response> {
   const path = new URL(request.url).searchParams.get('path')
   const visited = new Set<string>()
   for (let hop = 0; hop < 4; hop++) {
@@ -154,7 +160,7 @@ async function fetchVersionedMedia(request: Request, origin: URL, catalog: Works
     if (target.origin !== origin.origin || target.username || target.password || target.searchParams.get('path') !== path || visited.has(target.href)) throw new Error('ENT_REMOTE_DENIED')
     await authorizeMediaUrl(catalog, target)
     visited.add(target.href)
-    const result = await fetch(request)
+    const result = await dispatch(request)
     if (result.status < 300 || result.status >= 400) return result
     const location = result.headers.get('location')
     await result.body?.cancel()

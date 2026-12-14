@@ -25,8 +25,6 @@ import com.owndsh.enterprise.model.application.ModelSetInUseException;
 import com.owndsh.enterprise.model.application.ProviderInUseException;
 import com.owndsh.enterprise.model.application.ProviderConnectionInUseException;
 import com.owndsh.enterprise.crypto.SecretCipherException;
-import com.owndsh.enterprise.mcp.application.McpResourceNotFoundException;
-import com.owndsh.enterprise.mcp.application.McpIdempotencyConflictException;
 import com.owndsh.enterprise.model.gateway.GatewayException;
 import com.owndsh.enterprise.quota.application.QuotaExceededException;
 import com.owndsh.enterprise.quota.application.QuotaResourceNotFoundException;
@@ -160,16 +158,6 @@ public final class EnterpriseExceptionHandler {
         return error(HttpStatus.NOT_FOUND, "ENT_RESOURCE_NOT_FOUND", "身份资源不存在", false, null, request);
     }
 
-    @ExceptionHandler(McpResourceNotFoundException.class)
-    public ResponseEntity<EnterpriseErrorResponse> mcpNotFound(HttpServletRequest request) {
-        return error(HttpStatus.NOT_FOUND, "ENT_RESOURCE_NOT_FOUND", "MCP 资源不存在", false, null, request);
-    }
-
-    @ExceptionHandler(McpIdempotencyConflictException.class)
-    public ResponseEntity<EnterpriseErrorResponse> mcpIdempotencyConflict(HttpServletRequest request) {
-        return error(HttpStatus.CONFLICT, "ENT_IDEMPOTENCY_CONFLICT", "幂等键已经用于其他请求", false, null, request);
-    }
-
     @ExceptionHandler(MemberManagementException.class)
     public ResponseEntity<EnterpriseErrorResponse> member(
         MemberManagementException exception,
@@ -290,7 +278,7 @@ public final class EnterpriseExceptionHandler {
             "该用户组仍被授权或外部组映射引用，请先解除相关关联。",
             false,
             new AccessGroupInUseDetails(
-                blockers.modelGrantCount(), blockers.mcpGrantCount(), blockers.quotaPolicyCount(),
+                blockers.modelGrantCount(), blockers.quotaPolicyCount(),
                 blockers.externalGroupMappingCount()
             ),
             request

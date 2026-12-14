@@ -1,3 +1,4 @@
+import { bundleVersion, harnessLock } from './harness-release.mjs'
 import { spawn } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -16,7 +17,7 @@ function option(name, fallback) {
   return index === -1 ? fallback : args[index + 1]
 }
 
-const tgz = resolve(option('--tgz', resolve(PROJECT_ROOT, 'artifacts', 'owndsh-plugin-0.1.0-beta.22.tgz')))
+const tgz = resolve(option('--tgz', resolve(PROJECT_ROOT, 'artifacts', `owndsh-plugin-${bundleVersion}.tgz`)))
 const harnessRoot = resolve(option('--harness-root', DEFAULT_HARNESS_ROOT))
 const keep = args.includes('--keep')
 const home = await mkdtemp(resolve(tmpdir(), 'enterprise-t01-harness-'))
@@ -80,10 +81,6 @@ async function stop(child) {
 
 let web
 try {
-  const harnessLock = JSON.parse(await readFile(
-    resolve(PROJECT_ROOT, 'upstream', 'deepseek-harness.lock.json'),
-    'utf8',
-  ))
   const harnessHead = (await run('git', ['rev-parse', 'HEAD'], {
     cwd: harnessRoot,
     env: process.env,
@@ -134,7 +131,7 @@ try {
   assert.deepEqual(await unconfigured.json(), {
     data: {
       state: 'UNCONFIGURED',
-      bundleVersion: '0.1.0',
+      bundleVersion: bundleVersion,
       platformUrl: null,
       transport: 'webServer.register',
     },
@@ -150,7 +147,7 @@ try {
   const status = await fetch(`${ready.url}/enterprise/api/v1/local/status`)
   assert.equal(status.status, 200)
   const statusBody = await status.json()
-  assert.equal(statusBody.data.bundleVersion, '0.1.0')
+  assert.equal(statusBody.data.bundleVersion, bundleVersion)
   assert.equal(statusBody.data.platformUrl, 'http://127.0.0.1:65535')
   assert.ok(['SIGNED_OUT', 'BOOTSTRAPPING', 'REFRESHING'].includes(statusBody.data.state))
   assert.match(

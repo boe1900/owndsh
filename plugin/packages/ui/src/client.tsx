@@ -5,7 +5,6 @@ import { EnterpriseSkillStore } from './skill-store.js'
 import {
   EnterpriseAccessGate,
   EnterpriseSettingsSection,
-  type EnterpriseConfigForm,
 } from './account-view.js'
 import { createEnterpriseLocalApi } from './local-api.js'
 import { createRemoteLocalApi, readRemoteView } from './remote-api.js'
@@ -20,9 +19,6 @@ interface ClientRuntime {
     register(options: Readonly<Record<string, unknown>>, component: (props: never) => ReactNode): unknown
   }
   readonly remote: ClientContext['remote']
-  readonly configForms: {
-    get(namespace: string): EnterpriseConfigForm
-  }
   effect(effect: () => () => void, label: string): void
   on(event: string, listener: () => void): () => void
 }
@@ -39,7 +35,7 @@ declare global {
 
 /** Required Client service; target declaration lifetime is handled by `slots.inject()`. */
 export const inject = [
-  'slots', 'remote', 'configForms',
+  'slots', 'remote',
 ]
 
 /** 企业设置、侧栏账号入口与门禁共享账号状态；插件市场由官方 Discover 页面负责。 */
@@ -81,7 +77,6 @@ export function apply(ctx: ClientContext): void {
     inject: () => ({
       store,
       skillStore,
-      configForm: runtime.configForms.get('owndsh'),
     }),
   }, EnterpriseSettingsSection as (props: never) => ReactNode))
   runtime.slots.inject('shell.overlay', () => runtime.slots.register({

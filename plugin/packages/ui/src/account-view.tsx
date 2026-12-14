@@ -30,17 +30,10 @@ import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { EnterpriseAccountSnapshot } from './account-store.js'
 import { EnterpriseAccountStore } from './account-store.js'
 import { ConfirmAction } from './confirm-action.js'
-import {
-  ExposureSelect,
-  McpToolDetails,
-  readMcpServerPreference,
-  useConfigFormSnapshot,
-} from './mcp-exposure-settings.js'
 import { EnterpriseSkillMarket } from './skill-market.js'
 import type { EnterpriseSkillStore } from './skill-store.js'
 import type {
   EnterpriseConnectionState,
-  McpExposure,
 } from './local-api.js'
 
 const OWNDSH_ICON = 'data:image/png;base64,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'
@@ -53,24 +46,10 @@ export interface EnterpriseStoreInjected {
 
 export interface EnterpriseSettingsSectionProps extends EnterpriseStoreInjected {
   readonly close: () => void
-  readonly configForm: EnterpriseConfigForm
   readonly skillStore: EnterpriseSkillStore
 }
 
 export interface EnterpriseAccessGateProps extends EnterpriseStoreInjected {}
-
-interface EnterpriseConfigFormSnapshot {
-  readonly status: 'loading' | 'ready' | 'unavailable'
-  readonly value: unknown
-  readonly revision?: number
-  readonly writable: boolean
-}
-
-export interface EnterpriseConfigForm {
-  getSnapshot(): EnterpriseConfigFormSnapshot
-  subscribe(listener: () => void): () => void
-  mutate(ops: readonly { readonly op: 'set' | 'unset'; readonly path: readonly string[]; readonly value?: unknown }[]): Promise<boolean>
-}
 
 interface StatePresentation {
   readonly title: string
@@ -523,7 +502,6 @@ function EnterpriseAccountContent({ store }: EnterpriseStoreInjected): ReactNode
   </div>
 }
 
-/** 官方 `settings.section` 内的 OwnDsh 账号、技能和 MCP tabs。 */
 export function EnterpriseSettingsSection(props: EnterpriseSettingsSectionProps): ReactNode {
   useEffect(() => { void props.store.refresh(true) }, [props.store])
   const state = useAccount(props.store).status?.state
@@ -533,11 +511,10 @@ export function EnterpriseSettingsSection(props: EnterpriseSettingsSectionProps)
   const headingId = useId()
   const tabsId = useId()
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const [activeTab, setActiveTab] = useState<'account' | 'skills' | 'mcp'>('account')
+  const [activeTab, setActiveTab] = useState<'account' | 'skills'>('account')
   const rows = [
     { id: 'account', label: '账号' },
     { id: 'skills', label: '技能' },
-    { id: 'mcp', label: 'MCP' },
   ] as const
   return <section className="own-settings" style={page} aria-labelledby={headingId}>
     <style>{`
@@ -575,7 +552,6 @@ export function EnterpriseSettingsSection(props: EnterpriseSettingsSectionProps)
           style={tabStyle(selected)}
           onClick={() => {
             setActiveTab(row.id)
-            if (row.id === 'mcp') void props.store.refreshMcp()
           }}
           onKeyDown={(event) => {
             let nextIndex: number
@@ -590,7 +566,6 @@ export function EnterpriseSettingsSection(props: EnterpriseSettingsSectionProps)
             const next = rows[nextIndex]
             if (next === undefined) return
             setActiveTab(next.id)
-            if (next.id === 'mcp') void props.store.refreshMcp()
             tabRefs.current[nextIndex]?.focus()
           }}
         >{row.label}</button>
@@ -602,86 +577,7 @@ export function EnterpriseSettingsSection(props: EnterpriseSettingsSectionProps)
     <div id={`${tabsId}-panel-skills`} role="tabpanel" aria-labelledby={`${tabsId}-tab-skills`} hidden={activeTab !== 'skills'}>
       {activeTab === 'skills' ? <EnterpriseSkillMarket store={props.skillStore} active /> : null}
     </div>
-    <div id={`${tabsId}-panel-mcp`} role="tabpanel" aria-labelledby={`${tabsId}-tab-mcp`} hidden={activeTab !== 'mcp'}>
-      {activeTab === 'mcp' ? <EnterpriseMcpSettings store={props.store} configForm={props.configForm} /> : null}
-    </div>
   </section>
-}
-
-function EnterpriseMcpSettings({ store, configForm }: { store: EnterpriseAccountStore; configForm: EnterpriseConfigForm }): ReactNode {
-  const snapshot = useAccount(store)
-  const configSnapshot = useConfigFormSnapshot(configForm)
-  const [apiKeys, setApiKeys] = useState<Record<string, string>>({})
-  const assignments = snapshot.mcpStatus?.assignments ?? []
-  const [expanded, setExpanded] = useState<string>()
-  const [savingPath, setSavingPath] = useState<string>()
-  const [writeError, setWriteError] = useState<string>()
-  const toolsId = useId()
-  const errors: Record<string, string> = {
-    MCP_OAUTH_FAILED: '授权未完成，请重试。',
-    MCP_OAUTH_TIMEOUT: '等待授权超时，请重新连接。',
-  }
-  const canEditExposure = configSnapshot.status === 'ready' && configSnapshot.writable
-  const saveExposure = async (path: readonly string[], value: McpExposure | undefined): Promise<void> => {
-    const pathKey = path.join('.')
-    setSavingPath(pathKey)
-    setWriteError(undefined)
-    try {
-      const accepted = await configForm.mutate([value === undefined ? { op: 'unset', path } : { op: 'set', path, value }])
-      if (!accepted) setWriteError('曝光设置未保存，请刷新后重试。')
-    } catch {
-      setWriteError('曝光设置暂不可用，请稍后重试。')
-    } finally {
-      setSavingPath(undefined)
-    }
-  }
-  return <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
-    {snapshot.mcpErrorCode ? <div role="alert" style={{ color: 'var(--dsw-alias-status-error, #c4320a)', padding: 12, fontSize: 13 }}>{errors[snapshot.mcpErrorCode] ?? `操作失败，请重试（${snapshot.mcpErrorCode}）`}</div> : null}
-    {configSnapshot.status === 'unavailable' || !configSnapshot.writable ? <div role="status" style={{ color: 'var(--dsw-alias-label-tertiary, #667085)', fontSize: 12 }}>当前 Host 未提供可写的本地曝光设置。</div> : null}
-    {writeError ? <div role="alert" style={{ color: 'var(--dsw-alias-status-error, #c4320a)', fontSize: 12 }}>{writeError}</div> : null}
-    {assignments.map(item => {
-      const flow = snapshot.mcpOAuth?.serverName === item.serverName ? snapshot.mcpOAuth : undefined
-      const authRequired = item.errorCode === 'MCP_AUTH_REQUIRED'
-      const disabled = item.desiredConnected === false && item.configured
-      const showTools = expanded === item.serverName && (item.tools?.length ?? 0) > 0
-      const preference = readMcpServerPreference(configSnapshot.value, item.serverName)
-      return <section key={item.serverName} aria-label={`MCP ${item.displayName}`} style={{ ...detailList, ...detailRow, display: 'flex', flexDirection: 'row', flexWrap: 'wrap', marginTop: 0, alignItems: 'start' }}>
-        <div style={{ flex: '1 1 200px', minWidth: 0 }}><div style={{ fontSize: 13, fontWeight: 500 }}>{item.displayName}</div><div style={{ color: 'var(--dsw-alias-label-tertiary, #667085)', fontSize: 11 }}>{item.serverName} · {item.authType === 'oauth' ? 'OAuth' : item.authType === 'api-key' ? 'API Key' : '无认证'}</div>
-          <div style={{ ...detailValue, fontSize: 12 }}>{authRequired ? '需要重新授权' : item.connected ? '已连接' : disabled ? '已禁用' : '未连接'}{disabled ? null : <> · <button type="button"
-            aria-label={`查看 ${item.displayName} 的 ${item.discoveredToolCount ?? 0} 个工具`} aria-expanded={showTools} aria-controls={`${toolsId}-${item.serverName}`}
-            disabled={!item.tools?.length} onClick={() => setExpanded(showTools ? undefined : item.serverName)}
-            style={{ border: 0, padding: 0, background: 'none', font: 'inherit', color: item.tools?.length ? 'var(--dsw-alias-accent-primary, #2563eb)' : 'inherit', cursor: item.tools?.length ? 'pointer' : 'default', textDecoration: item.tools?.length ? 'underline' : 'none', textUnderlineOffset: 3 }}>
-            {item.discoveredToolCount ?? 0}</button> 个工具</>}</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 9 }}>
-            <ExposureSelect label="服务器曝光" value={preference.exposure} placeholder="自动选择（推荐）" disabled={!canEditExposure} busy={savingPath === `mcp.servers.${item.serverName}.exposure`}
-              onChange={value => { void saveExposure(['mcp', 'servers', item.serverName, 'exposure'], value) }} />
-            <span style={{ color: 'var(--dsw-alias-label-tertiary, #667085)', fontSize: 11, alignSelf: 'center' }}>当前：{item.exposure ?? 'deferred'}</span>
-          </div>
-          {authRequired ? <div style={{ ...detailValue, fontSize: 12 }}>授权已失效，重新授权后可继续当前对话。</div> : null}
-          {flow ? <div role="status" style={{ ...detailValue, fontSize: 12 }}>请在浏览器完成授权，此处会自动更新。</div> : null}
-          {item.errorCode === 'MCP_CLEANUP_REQUIRED' ? <div style={{ ...detailValue, fontSize: 12, color: 'var(--dsw-alias-status-error, #c4320a)' }}>凭据清理失败，请重试“断开连接”。</div> : null}
-        </div>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
-          {flow ? <Button variant="outline" size="sm" disabled={!flow.flowId} onClick={() => { if (flow.flowId) void store.cancelMcpOAuth(flow.flowId) }}>取消授权</Button> : <>
-            {item.authType === 'oauth' && item.errorCode !== 'MCP_CLEANUP_REQUIRED' ? <Button variant="outline" size="sm" disabled={snapshot.mcpOAuth !== undefined} onClick={() => void store.startMcpOAuth(item.serverName)}>{authRequired || item.configured ? '重新授权' : '连接 OAuth'}</Button> : null}
-            {item.errorCode === 'MCP_CLEANUP_REQUIRED' ? <Button variant="outline" size="sm" onClick={() => void store.disconnectMcp(item.serverName)}>重试清理</Button>
-              : disabled ? <Button variant="outline" size="sm" onClick={() => void store.reconnectMcp(item.serverName)}>启用</Button>
-                : item.authType === 'api-key' && !item.configured ? <><input type="password" value={apiKeys[item.serverName] ?? ''} onChange={event => setApiKeys({ ...apiKeys, [item.serverName]: event.target.value })} placeholder="完整认证值，如 Bearer xxx" title="按服务要求填写完整认证值，将原样发送" aria-label={`${item.displayName} API Key`} style={{ ...detailValue, border: '1px solid var(--dsw-alias-border-l2, #e4e7ec)', borderRadius: 6, padding: '4px 7px' }} /><Button variant="outline" size="sm" onClick={() => void store.connectMcp(item.serverName, apiKeys[item.serverName] ?? '')}>连接</Button></>
-                  : item.connected ? <Button variant="outline" size="sm" onClick={() => { setExpanded(undefined); void store.pauseMcp(item.serverName) }}>禁用</Button>
-                    : item.configured && !authRequired ? <Button variant="outline" size="sm" onClick={() => void store.reconnectMcp(item.serverName)}>连接</Button> : null}
-            {item.configured && item.authType !== 'none' && item.errorCode !== 'MCP_CLEANUP_REQUIRED' ? <Button variant="outline" size="sm" onClick={() => { setExpanded(undefined); void store.disconnectMcp(item.serverName) }}>断开连接</Button> : null}
-          </>}
-        </div>
-        {showTools ? <div id={`${toolsId}-${item.serverName}`} role="region" aria-label={`${item.displayName} 工具简介`} tabIndex={0}
-          style={{ width: '100%', maxHeight: 360, overflowY: 'auto', marginTop: 12, borderTop: '1px solid var(--dsw-alias-border-l2, #e4e7ec)' }}>
-          {item.tools?.map(tool => <McpToolDetails key={tool.name} name={tool.name} description={tool.description} exposure={preference.toolExposure?.[tool.name]} effectiveExposure={tool.exposure}
-            disabled={!canEditExposure} busy={savingPath === `mcp.servers.${item.serverName}.toolExposure.${tool.name}`}
-            onExposureChange={value => { void saveExposure(['mcp', 'servers', item.serverName, 'toolExposure', tool.name], value) }} />)}
-        </div> : null}
-      </section>
-    })}
-    {!snapshot.mcpLoading && assignments.length === 0 ? <div style={{ color: 'var(--dsw-alias-label-tertiary, #667085)', padding: 14, fontSize: 13 }}>暂无可用 MCP 服务</div> : null}
-  </div>
 }
 
 /** 官方 `shell.overlay` 全局门禁；未配置、未登录和失效状态都阻断宿主交互。 */

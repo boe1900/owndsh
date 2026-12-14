@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
@@ -8,7 +8,7 @@ import ts from 'typescript'
 const root = new URL('../', import.meta.url)
 const paths = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
   cwd: fileURLToPath(root), encoding: 'utf8',
-}).split('\0').filter(path => /\.(?:java|[cm]?[jt]sx?)$/.test(path) && !/\/generated\/|\.gen\./.test(path))
+}).split('\0').filter(path => existsSync(new URL(path, root)) && /\.(?:java|[cm]?[jt]sx?)$/.test(path) && !/\/generated\/|\.gen\./.test(path))
 const source = path => readFileSync(new URL(path, root), 'utf8')
 
 // 只给已有长文件保留当前行数，新增文件统一适用 800 行上限。

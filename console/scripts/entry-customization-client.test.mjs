@@ -22,12 +22,13 @@ function menus() {
   cleanups.push(() => { window.__ModuleLoader__ = loader })
   const button = ({ children, onSelect, onClick, 'aria-label': label }) => React.createElement('button', { onClick: onSelect ?? onClick, 'aria-label': label }, children)
   window.__ModuleLoader__ = { load: ({ factory }) => { plugin = factory(name => {
+    if (name === 'react') return React
     if (name === 'react/jsx-runtime') return jsxRuntime
     if (name === '@deepseek-ai/dsh-client-store') return { createSnapshotStore: initial => {
       let state = initial
       return { getSnapshot: () => state, set: value => { state = value } }
     } }
-    if (name === '@deepseek-ai/dsh-client-ui-primitives') return {
+    if (name === '@deepseek-ai/dsh-client-ui-primitives/client') return {
       MenuItemButton: button, Button: button, Tooltip: ({ children }) => children,
       IconCheckOutlineRegular: () => null, IconPinOutlineRegular: () => null,
       IconPluginPinwheelOutlineRegular: () => null, IconPlusOutlineRegular: () => null,

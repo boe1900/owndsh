@@ -1,3 +1,4 @@
+import { bundleVersion, harnessLock } from './harness-release.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chmod, mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
@@ -19,7 +20,7 @@ function option(name, fallback) {
   return index === -1 ? fallback : args[index + 1]
 }
 
-const tgz = resolve(option('--tgz', resolve(PROJECT_ROOT, 'artifacts', 'owndsh-plugin-0.1.0-beta.22.tgz')))
+const tgz = resolve(option('--tgz', resolve(PROJECT_ROOT, 'artifacts', `owndsh-plugin-${bundleVersion}.tgz`)))
 const harnessRoot = resolve(option('--harness-root', DEFAULT_HARNESS_ROOT))
 const keep = args.includes('--keep')
 const temporaryDshHome = await mkdtemp(resolve(tmpdir(), 'enterprise-t11-model-'))
@@ -457,10 +458,6 @@ export function apply(ctx) {
 let harness
 let platformUrl
 try {
-  const harnessLock = JSON.parse(await readFile(
-    resolve(PROJECT_ROOT, 'upstream', 'deepseek-harness.lock.json'),
-    'utf8',
-  ))
   const harnessHead = (await run('git', ['rev-parse', 'HEAD'], { cwd: harnessRoot, env: process.env })).stdout.trim()
   assert.equal(harnessHead, harnessLock.commit, 'Harness checkout does not match the product lock')
   assert.equal((await run('git', ['status', '--porcelain'], {
@@ -507,7 +504,7 @@ try {
     assert.match(dump.stdout, new RegExp(`id: ${id}[\\s\\S]{0,160}disabled: true`))
   }
   const profileLock = await readFile(resolve(profileDir, 'pnpm-lock.yaml'), 'utf8')
-  assert.match(profileLock, new RegExp(`'@deepseek-ai/dsh-llm': \\^${harnessLock.version.replaceAll('.', '\\.').replaceAll('-', '\\-')}`))
+  assert.match(profileLock, new RegExp(`'@deepseek-ai/dsh-llm': ${harnessLock.version.replaceAll('.', '\\.').replaceAll('-', '\\-')}`))
 
   harness = spawn('corepack', [
     'pnpm@11.7.0', '--dir', harnessRoot, 'dsh', '--profile', 'web', '--port', '0',
@@ -661,7 +658,7 @@ try {
     assert.equal(gatewayRequest.headers.authorization, `Bearer ${PLATFORM_TOKEN}`)
     assert.equal(gatewayRequest.headers.accept, 'text/event-stream, application/json')
     assert.equal(gatewayRequest.headers['x-harness-version'], harnessLock.version)
-    assert.equal(gatewayRequest.headers['x-enterprise-bundle-version'], '0.1.0')
+    assert.equal(gatewayRequest.headers['x-enterprise-bundle-version'], bundleVersion)
     assert.match(gatewayRequest.headers['idempotency-key'], /^[0-9a-f-]{36}$/i)
     assert.equal(gatewayRequest.headers['x-api-key'], undefined)
     assert.equal(gatewayRequest.body.thinking, undefined)

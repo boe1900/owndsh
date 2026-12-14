@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { platform as hostPlatform } from 'node:os'
 import { Context, Service } from '@deepseek-ai/cordis'
+import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
 import type { SettingsForms } from '@deepseek-ai/dsh-settings'
 import {
@@ -9,20 +10,13 @@ import {
   zTokenResponse,
   type DeviceEnrollRequest,
   type EnterpriseErrorCode,
-  type TokenRequest,
 } from '@owndsh/contracts'
-import { openSystemBrowser } from './browser.js'
-import { openSystemPath } from './browser.js'
-import {
-  loadOrCreateInstallation,
-  type InstallationRecord,
-} from './installation.js'
-import {
-  registerEnterpriseLocalApi,
-  type WebServerRoutePort,
-} from './local-api.js'
-import { createPkceS256, PkceLoopbackError, startLoopbackCallback, type LoopbackCallback } from './pkce.js'
-import { PlatformCredentialManager } from './platform-credentials.js'
+import { openSystemBrowser, openSystemPath } from './browser.js'
+import { loadOrCreateInstallation, type InstallationRecord } from './installation.js'
+import { registerEnterpriseLocalApi, type WebServerRoutePort } from './local-api.js'
+import { PkceLoopbackError } from './pkce.js'
+import { authorizePlatform, browserLoginRequest } from './platform-authorization.js'
+import { PLATFORM_GRANT_KEY, PlatformCredentialManager } from './platform-credentials.js'
 import {
   EnterpriseSkillRuntime,
   type SkillArtifactDownload,
@@ -78,12 +72,6 @@ interface ResolvedConfig {
   readonly installationName?: string
 }
 
-interface LoginTransaction {
-  readonly flowId: string
-  readonly abort: AbortController
-  callback?: LoopbackCallback
-}
-
 function positiveInteger(value: number | undefined, fallback: number, name: string): number {
   const resolved = value ?? fallback
   if (!Number.isSafeInteger(resolved) || resolved <= 0) throw new TypeError(`${name} must be a positive safe integer`)
@@ -130,10 +118,11 @@ function isAbort(error: unknown): boolean {
 
 /** Host 独占的企业控制面，也是内存平台 Token 的唯一读取者。 */
 export class EnterprisePlatformService extends Service {
-  static inject = ['webServer', 'credentials']
+  static inject = ['webServer', 'credentials', 'authorization']
 
   private readonly config: ResolvedConfig
   private readonly fetch: typeof globalThis.fetch
+  private readonly authorization: Context['authorization']
   private readonly platformCredentials: PlatformCredentialManager
   private readonly openBrowser: (url: string, signal: AbortSignal) => Promise<void>
   private readonly now: () => Date
@@ -154,7 +143,7 @@ export class EnterprisePlatformService extends Service {
   private settings: SettingsForms | undefined
   private bootstrapSnapshot: BootstrapSnapshot | undefined
   private connectedAt: string | undefined
-  private login: LoginTransaction | undefined
+  private login: EnterpriseLoginFlow | undefined
   private loginTask: Promise<void> | undefined
   private refreshTask: Promise<void> | undefined
   private restoreRetryTimer: NodeJS.Timeout | undefined
@@ -175,6 +164,7 @@ export class EnterprisePlatformService extends Service {
     const resolvedConfig = resolveConfig(config)
     const baseUrl = resolveBaseUrl(readLiveValue(config.baseUrl as LiveValue<string>))
     super(ctx, 'enterprisePlatform')
+    this.authorization = ctx.authorization
     this.config = resolvedConfig
     this.baseUrl = baseUrl
     this.fetch = internals.fetch ?? globalThis.fetch
@@ -303,19 +293,14 @@ export class EnterprisePlatformService extends Service {
     }
     this.deviceRevoked = false
     this.clearSession()
-    const transaction: LoginTransaction = {
-      flowId: this.createFlowId(),
-      abort: new AbortController(),
-    }
+    const transaction = { flowId: this.createFlowId() }
     this.login = transaction
-    this.transition('AUTHORIZING', { flowId: transaction.flowId })
-    this.loginTask = this.runLogin(transaction)
+    this.loginTask = authorizePlatform(this.authorization, session => this.runLogin(transaction, session))
+      .then(() => { if (this.login === transaction) this.transition('READY') })
       .catch(error => { this.finishLoginFailure(transaction, error) })
-      .finally(() => {
-        transaction.callback?.cancel()
-        if (this.login === transaction) this.login = undefined
-      })
-    return { flowId: transaction.flowId }
+      .finally(() => { if (this.login === transaction) this.login = undefined })
+    this.transition('AUTHORIZING', transaction)
+    return { ...transaction }
   }
 
   /** 中心可达时撤销当前会话，之后始终清空全部本地认证状态。 */
@@ -594,50 +579,25 @@ export class EnterprisePlatformService extends Service {
     }
   }
 
-  private async runLogin(transaction: LoginTransaction): Promise<void> {
+  private async runLogin(transaction: EnterpriseLoginFlow, { signal, commit }: AuthorizationSession): Promise<void> {
     const baseUrl = this.requireBaseUrl()
     const installation = await this.installation
-    transaction.abort.signal.throwIfAborted()
-    const state = this.createState()
-    const pkce = createPkceS256()
-    const callback = await startLoopbackCallback({
-      expectedState: state,
-      timeoutMs: this.config.callbackTimeoutMs,
-      signal: transaction.abort.signal,
-      successRedirectUri: new URL('/authorized', baseUrl).toString(),
-    })
-    transaction.callback = callback
-    const authorizeUrl = new URL(`${AUTH_PATH}/authorize`, baseUrl)
-    authorizeUrl.search = new URLSearchParams({
-      client_id: 'dsh-desktop',
-      redirect_uri: callback.redirectUri,
-      state,
-      code_challenge: pkce.challenge,
-      code_challenge_method: pkce.method,
-      installation_id: installation.installationId,
-    }).toString()
-    const [, result] = await Promise.all([
-      this.openBrowser(authorizeUrl.toString(), transaction.abort.signal),
-      callback.result,
-    ])
-    transaction.abort.signal.throwIfAborted()
-
-    const tokenRequest: TokenRequest = {
-      grantType: 'authorization_code',
-      code: result.code,
-      clientId: 'dsh-desktop',
-      redirectUri: callback.redirectUri,
-      codeVerifier: pkce.verifier,
+    signal.throwIfAborted()
+    const tokenRequest = await browserLoginRequest({
+      baseUrl, signal,
       installationId: installation.installationId,
-    }
+      state: this.createState(),
+      timeoutMs: this.config.callbackTimeoutMs,
+      openBrowser: this.openBrowser,
+    })
+    signal.throwIfAborted()
     const tokenResponse = zTokenResponse.parse(await this.fetchPublicJson(
       `${AUTH_PATH}/token`,
       { body: JSON.stringify(tokenRequest), headers: { 'content-type': 'application/json' }, method: 'POST' },
-      transaction.abort.signal,
+      signal,
     ))
-    transaction.abort.signal.throwIfAborted()
-    await this.platformCredentials.store(tokenResponse.data, baseUrl.origin)
-    transaction.abort.signal.throwIfAborted()
+    signal.throwIfAborted()
+    this.platformCredentials.stageLogin(tokenResponse.data, baseUrl.origin, installation.installationId)
     this.transition('ENROLLING', { flowId: transaction.flowId })
 
     const enrollRequest: DeviceEnrollRequest = {
@@ -651,15 +611,14 @@ export class EnterprisePlatformService extends Service {
       body: JSON.stringify(enrollRequest),
       headers: { 'content-type': 'application/json' },
       method: 'POST',
-      signal: transaction.abort.signal,
+      signal,
     })).json())
     if (enrolled.data.status !== 'ACTIVE') {
       throw new EnterprisePlatformError('ENT_DEVICE_REVOKED', 'enterprise device is revoked')
     }
-    this.transition('BOOTSTRAPPING', { flowId: transaction.flowId })
-    await this.loadBootstrap(transaction.abort.signal)
-    transaction.abort.signal.throwIfAborted()
-    this.transition('READY')
+    signal.throwIfAborted()
+    this.transition('BOOTSTRAPPING', transaction)
+    await this.loadBootstrap(signal, commit)
   }
 
   private async ensureAccessToken(force = false): Promise<void> {
@@ -720,7 +679,7 @@ export class EnterprisePlatformService extends Service {
         return
       }
       const code = error instanceof EnterprisePlatformError ? error.code : 'ENT_PLATFORM_UNAVAILABLE'
-      if (error instanceof EnterprisePlatformError && !error.retryable) {
+      if (this.platformCredentials.hasPendingLogin() || (error instanceof EnterprisePlatformError && !error.retryable)) {
         this.transition('FAILED', { errorCode: code })
         return
       }
@@ -761,9 +720,9 @@ export class EnterprisePlatformService extends Service {
     }
   }
 
-  private async loadBootstrap(signal?: AbortSignal): Promise<void> {
+  private async loadBootstrap(signal: AbortSignal, commit?: AuthorizationSession['commit']): Promise<void> {
     const generation = this.sessionGeneration
-    const response = await this.request(`${API_PATH}/bootstrap`, signal === undefined ? {} : { signal })
+    const response = await this.request(`${API_PATH}/bootstrap`, { signal })
     let value: unknown
     try {
       value = await response.json()
@@ -783,6 +742,11 @@ export class EnterprisePlatformService extends Service {
     if (parsed.data.data.device.installationId !== installation.installationId) {
       throw new EnterprisePlatformError('ENT_DEVICE_REVOKED', 'bootstrap device does not match this installation')
     }
+    if (commit) await this.platformCredentials.commitLogin(commit)
+    else if (this.platformCredentials.hasPendingLogin()) {
+      await authorizePlatform(this.authorization, session => this.platformCredentials.commitLogin(session.commit))
+    }
+    if (generation !== this.sessionGeneration) throw new DOMException('enterprise session changed', 'AbortError')
     this.bootstrapSnapshot = parsed.data.data
     this.connectedAt = this.now().toISOString()
   }
@@ -865,17 +829,14 @@ export class EnterprisePlatformService extends Service {
     }
   }
 
-  private finishLoginFailure(transaction: LoginTransaction, error: unknown): void {
+  private finishLoginFailure(transaction: EnterpriseLoginFlow, error: unknown): void {
     if (this.disposed || this.login !== transaction) return
-    this.clearSession()
-    if (transaction.abort.signal.aborted
-      || error instanceof PkceLoopbackError && error.code === 'ENT_AUTH_CANCELLED'
+    const retryBootstrap = this.currentStatus.state === 'BOOTSTRAPPING'
+      && error instanceof EnterprisePlatformError && error.retryable && this.platformCredentials.hasPendingLogin()
+    if (!retryBootstrap) this.clearSession()
+    if (error instanceof PkceLoopbackError && error.code === 'ENT_AUTH_CANCELLED'
       || isAbort(error)) {
       this.transition('CANCELLED', { flowId: transaction.flowId, errorCode: 'ENT_AUTH_CANCELLED' })
-      return
-    }
-    if (error instanceof PkceLoopbackError && error.code === 'ENT_AUTH_TIMEOUT') {
-      this.transition('FAILED', { flowId: transaction.flowId, errorCode: 'ENT_AUTH_TIMEOUT' })
       return
     }
     if (error instanceof PkceLoopbackError) {
@@ -891,8 +852,7 @@ export class EnterprisePlatformService extends Service {
     const transaction = this.login
     if (transaction === undefined) return false
     if (silent) this.login = undefined
-    transaction.abort.abort(new DOMException('login cancelled', 'AbortError'))
-    transaction.callback?.cancel()
+    this.authorization.cancel(PLATFORM_GRANT_KEY)
     return true
   }
 

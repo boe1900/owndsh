@@ -62,8 +62,10 @@ globalThis.Date = class extends NativeDate {
     void handle(request, response).catch(error => { serverErrors.push(error.message); response.writeHead(500).end() })
   })
   async function handle(request, response) {
-    totalCalls++
     const url = new URL(request.url, 'http://127.0.0.1')
+    if (url.pathname === '/favicon.ico') return response.writeHead(204).end()
+    if (url.pathname === '/authorized') return response.writeHead(200, { 'content-type': 'text/html' }).end('<title>Authorized</title>')
+    totalCalls++
     if (url.pathname === '/enterprise/auth/v1/authorize') {
       const code = randomBytes(32).toString('base64url')
       codes.set(code, url.searchParams.get('code_challenge'))
@@ -117,8 +119,6 @@ globalThis.Date = class extends NativeDate {
         quotas: [], plugins: { revision: 1, assignments: [] }, skills: { revision: 1, skills: [] },
         sessionPolicy: { enabled: false, retentionDays: 90, maxBatchBytes: 1048576 },
       } })
-    } else if (url.pathname.endsWith('/mcp/assignments')) {
-      json(response, 200, { data: { schemaVersion: 1, revision: 1, validForMs: 60000, assignments: [] } })
     } else if (url.pathname.endsWith('/chat/completions')) {
       await readBody(request)
       gatewayCalls++
@@ -137,10 +137,9 @@ globalThis.Date = class extends NativeDate {
   }
   await new Promise(resolve => backend.listen(0, '127.0.0.1', resolve))
   const platformUrl = `http://127.0.0.1:${backend.address().port}`
-  await writeFile(join(home, 'settings.yaml'), `owndsh:\n  baseUrl: ${platformUrl}\n`)
   await cp(profile, join(home, 'profiles/web'), { recursive: true })
   await mkdir(join(home, 'workspace'))
-  await writeFile(join(home, 'profiles/web/cordis.patch.yml'), '- id: session-title-llm\n  disabled: true\n')
+  await writeFile(join(home, 'profiles/web/cordis.patch.yml'), `- id: owndsh\n  config:\n    baseUrl: '${platformUrl}'\n- id: session-title-llm\n  disabled: true\n`)
   const packaged = existsSync(join(runtime, 'bin/node')) && existsSync(join(runtime, 'launcher.mjs'))
   const command = packaged ? join(runtime, 'bin/node') : process.execPath
   const args = packaged
@@ -168,7 +167,7 @@ globalThis.Date = class extends NativeDate {
       child.stdout.on('data', inspect)
       child.stderr.on('data', inspect)
     })
-    browser = await chromium.launch({ headless: true })
+    browser = await chromium.launch({ headless: true, ...(process.env.OWNDSH_CHROMIUM_PATH ? { executablePath: process.env.OWNDSH_CHROMIUM_PATH } : {}) })
     const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1400, height: 900 } })
     const requests = []
     page.on('request', request => { if (request.url().includes('/enterprise/api/v1/local/')) requests.push(new URL(request.url()).pathname) })
@@ -216,7 +215,12 @@ globalThis.Date = class extends NativeDate {
     }
     async function idle() {
       // 超过 Access Token 有效期，确认没有提前续期、后台配置请求或常驻 SSE。
-      await delay(500)
+      // 登录后的账户与技能刷新完成后，再观察是否存在持续轮询。
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const pending = requests.length
+        await delay(1_200)
+        if (requests.length === pending) break
+      }
       const before = totalCalls
       const localBefore = requests.length
       clockOffset += 13 * 60 * 60 * 1000

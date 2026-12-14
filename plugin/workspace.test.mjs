@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
@@ -9,51 +8,27 @@ import { fileURLToPath } from 'node:url'
 
 const WORKSPACE_ROOT = dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = resolve(WORKSPACE_ROOT, '..')
-const HARNESS_ROOT = resolve(PROJECT_ROOT, '..', 'deepseek-harness')
-const DESKTOP_ROOT = resolve(PROJECT_ROOT, '..', 'dsh-desktop')
 
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'))
 }
 
-test('workspace uses the locked Desktop-owned Harness baseline and toolchain', async () => {
-  const [workspace, harnessLock, desktopLock] = await Promise.all([
-    readJson(resolve(WORKSPACE_ROOT, 'package.json')),
-    readJson(resolve(PROJECT_ROOT, 'upstream', 'deepseek-harness.lock.json')),
-    readJson(resolve(PROJECT_ROOT, 'upstream', 'dsh-desktop.lock.json')),
-  ])
-
+test('every plugin package and the Console workspace target the same official Harness release', async () => {
+  const workspace = await readJson(resolve(WORKSPACE_ROOT, 'package.json'))
+  const runtime = await readJson(resolve(PROJECT_ROOT, 'console/native-runtime/package.json'))
+  const version = runtime.dependencies['@deepseek-ai/dsh']
+  assert.equal(version, '0.3.0-rc.1')
   assert.equal(workspace.private, true)
   assert.equal(workspace.packageManager, 'pnpm@11.7.0')
-  assert.deepEqual(workspace.engines, { node: '>=24.9.0' })
-  assert.deepEqual(desktopLock.harness, {
-    repository: harnessLock.repository,
-    version: harnessLock.version,
-    commit: harnessLock.commit,
-  })
-  if (!existsSync(HARNESS_ROOT) || !existsSync(DESKTOP_ROOT)) return
-
-  const [harness, desktop] = await Promise.all([
-    readJson(resolve(HARNESS_ROOT, 'package.json')),
-    readJson(resolve(DESKTOP_ROOT, 'package.json')),
-  ])
-  assert.equal(workspace.packageManager, harness.packageManager)
-  assert.equal(desktop.version, desktopLock.version)
-  assert.equal(harness.version, harnessLock.version)
-  assert.equal(
-    execFileSync('git', ['-C', DESKTOP_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    desktopLock.commit,
-  )
-  assert.equal(
-    execFileSync('git', ['-C', HARNESS_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    harnessLock.commit,
-  )
-  assert.equal(
-    execFileSync('git', ['-C', resolve(DESKTOP_ROOT, 'deepseek-harness'), 'rev-parse', 'HEAD'], {
-      encoding: 'utf8',
-    }).trim(),
-    harnessLock.commit,
-  )
+  assert.deepEqual(workspace.engines, { node: '^24.22.3 || >=26.13.1' })
+  for (const name of await readdir(resolve(WORKSPACE_ROOT, 'packages'))) {
+    const pkg = await readJson(resolve(WORKSPACE_ROOT, 'packages', name, 'package.json'))
+    for (const deps of [pkg.dependencies, pkg.devDependencies, pkg.peerDependencies]) {
+      for (const [id, range] of Object.entries(deps ?? {})) {
+        if (id.startsWith('@deepseek-ai/dsh-')) assert.equal(range, version, name + ' ' + id)
+      }
+    }
+  }
 })
 
 test('workspace only discovers product packages below packages', async () => {

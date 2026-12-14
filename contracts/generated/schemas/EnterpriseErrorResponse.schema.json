@@ -48,8 +48,6 @@
             "ENT_SESSION_SOURCE_DEVICE_CONFLICT",
             "ENT_IDENTITY_ALREADY_LINKED",
             "ENT_DEVICE_ALREADY_BOUND",
-            "ENT_MCP_CONFLICT",
-            "ENT_MCP_CATALOG_STALE",
             "ENT_IDEMPOTENCY_CONFLICT",
             "ENT_REMOTE_DISABLED",
             "ENT_REMOTE_BUSY",
@@ -57,8 +55,6 @@
             "ENT_REMOTE_LEASE_EXPIRED",
             "ENT_REMOTE_TICKET_EXPIRED",
             "ENT_REMOTE_INVALID_MESSAGE",
-            "ENT_MCP_POLICY_INVALID",
-            "ENT_MCP_UNSUPPORTED",
             "ENT_REQUEST_TOO_LARGE",
             "ENT_SESSION_BATCH_TOO_LARGE",
             "ENT_QUOTA_FIVE_HOURS_EXCEEDED",
@@ -257,16 +253,11 @@
               "additionalProperties": false,
               "required": [
                 "modelGrantCount",
-                "mcpGrantCount",
                 "quotaPolicyCount",
                 "externalGroupMappingCount"
               ],
               "properties": {
                 "modelGrantCount": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "mcpGrantCount": {
                   "type": "integer",
                   "minimum": 0
                 },

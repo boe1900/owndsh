@@ -1,5 +1,10 @@
 package com.owndsh.enterprise.skill.application;
 
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
+import org.yaml.snakeyaml.error.YAMLException;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -11,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -25,7 +31,7 @@ public final class SkillArchiveValidator {
     public static final int MAX_FILE_BYTES = 8 * 1024 * 1024;
     public static final int MAX_FILES = 1_000;
 
-    private static final Pattern NAME = Pattern.compile("^[a-z0-9][a-z0-9._-]*$");
+    private static final Pattern NAME = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
     private static final Pattern VERSION = Pattern.compile(
         "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$");
 
@@ -137,49 +143,46 @@ public final class SkillArchiveValidator {
     }
 
     private static Frontmatter parseFrontmatter(byte[] skillFile) {
-        String text = new String(skillFile, StandardCharsets.UTF_8);
-        String[] lines = text.split("\\R", -1);
-        int first = 0;
-        if (lines.length > 0 && lines[0].startsWith("\uFEFF")) lines[0] = lines[0].substring(1);
-        if (lines.length == 0 || !lines[first].trim().equals("---")) throw invalid("SKILL.md frontmatter 缺失");
-        int end = -1;
-        for (int i = first + 1; i < lines.length; i++) {
-            if (lines[i].trim().equals("---")) {
-                end = i;
-                break;
-            }
+        if (skillFile.length > 256 * 1024) throw invalid("SKILL.md 超过 256 KiB");
+        String text = new String(skillFile, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        if (!text.startsWith("---\n")) throw invalid("SKILL.md frontmatter 缺失");
+        int end = (text + "\n").indexOf("\n---\n", 3);
+        if (end < 4) throw invalid("SKILL.md frontmatter 未闭合");
+        LoaderOptions options = new LoaderOptions();
+        options.setAllowDuplicateKeys(false);
+        Object parsed;
+        try {
+            parsed = new Yaml(new SafeConstructor(options)).load(text.substring(4, end + 1));
+        } catch (YAMLException exception) {
+            throw invalid("SKILL.md frontmatter YAML 非法");
         }
-        if (end < 0) throw invalid("SKILL.md frontmatter 未闭合");
-        Map<String, String> fields = new HashMap<>();
-        for (int i = first + 1; i < end; i++) {
-            String line = lines[i].trim();
-            if (line.isBlank() || line.startsWith("#")) continue;
-            int colon = line.indexOf(':');
-            if (colon <= 0) throw invalid("SKILL.md frontmatter 行无效");
-            String key = line.substring(0, colon).trim();
-            String value = unquote(line.substring(colon + 1).trim());
-            if (fields.putIfAbsent(key, value) != null) throw invalid("SKILL.md frontmatter 字段重复: " + key);
+        if (!(parsed instanceof Map<?, ?> fields)) throw invalid("SKILL.md frontmatter 必须是映射");
+        for (String legacy : List.of("userInvocable", "modelInvocable", "disableModelInvocation")) {
+            if (fields.containsKey(legacy)) throw invalid("SKILL.md 不支持字段 " + legacy);
         }
         String name = required(fields, "name");
         String version = required(fields, "version");
         String description = required(fields, "description");
         String author = required(fields, "author");
-        String license = fields.getOrDefault("license", "");
+        String license = fields.get("license") instanceof String value ? value : "";
         boolean userInvocable = booleanField(fields, "user-invocable", true);
         boolean modelInvocable = !booleanField(fields, "disable-model-invocation", false);
         List<String> categories = categories(fields);
         return new Frontmatter(name, version, description, license, author, userInvocable, modelInvocable, categories);
     }
 
-    private static List<String> categories(Map<String, String> fields) {
-        String value = fields.get("categories");
+    private static List<String> categories(Map<?, ?> fields) {
+        Object value = fields.get("categories");
         if (value == null) value = fields.get("category");
-        if (value == null || value.isBlank()) return List.of();
-        String body = value.startsWith("[") && value.endsWith("]")
-            ? value.substring(1, value.length() - 1) : value;
+        if (value == null) return List.of();
+        List<?> items;
+        if (value instanceof List<?> list) items = list;
+        else if (value instanceof String text) items = List.of(text.split(","));
+        else throw invalid("skill categories 非法");
         List<String> values = new ArrayList<>();
-        for (String item : body.split(",")) {
-            String category = unquote(item.trim());
+        for (Object item : items) {
+            if (!(item instanceof String text)) throw invalid("skill categories 非法");
+            String category = text.trim();
             if (!category.isBlank() && !values.contains(category)) values.add(category);
         }
         if (values.size() > 12 || values.stream().anyMatch(item -> item.length() > 40)) {
@@ -188,17 +191,27 @@ public final class SkillArchiveValidator {
         return List.copyOf(values);
     }
 
-    private static boolean booleanField(Map<String, String> fields, String key, boolean defaultValue) {
-        String value = fields.get(key);
-        if (value == null) return defaultValue;
-        if ("true".equalsIgnoreCase(value)) return true;
-        if ("false".equalsIgnoreCase(value)) return false;
+    private static boolean booleanField(Map<?, ?> fields, String key, boolean defaultValue) {
+        if (!fields.containsKey(key)) return defaultValue;
+        Object value = fields.get(key);
+        if (value instanceof Boolean flag) return flag;
+        if (value instanceof Number number) {
+            if (number.doubleValue() == 1) return true;
+            if (number.doubleValue() == 0) return false;
+        }
+        if (value instanceof String text) {
+            switch (text.toLowerCase(Locale.ROOT)) {
+                case "true", "yes", "on", "1" -> { return true; }
+                case "false", "no", "off", "0" -> { return false; }
+            }
+        }
         throw invalid("skill frontmatter 布尔字段非法: " + key);
     }
 
-    private static String required(Map<String, String> fields, String key) {
-        String value = fields.get(key);
-        if (value == null || value.isBlank() || value.length() > 2000) throw invalid("skill frontmatter 缺少 " + key);
+    private static String required(Map<?, ?> fields, String key) {
+        if (!(fields.get(key) instanceof String value) || value.isBlank() || value.length() > 2000) {
+            throw invalid("skill frontmatter 缺少 " + key);
+        }
         return value;
     }
 
@@ -235,14 +248,6 @@ public final class SkillArchiveValidator {
             if (part.isBlank() || ".".equals(part) || "..".equals(part)) throw invalid("skill 归档路径穿越");
         }
         return normalized;
-    }
-
-    private static String unquote(String value) {
-        if (value.length() >= 2 && ((value.startsWith("\"") && value.endsWith("\""))
-            || (value.startsWith("'") && value.endsWith("'")))) {
-            return value.substring(1, value.length() - 1);
-        }
-        return value;
     }
 
     private static byte[] readLimited(InputStream input, int max, String message) {

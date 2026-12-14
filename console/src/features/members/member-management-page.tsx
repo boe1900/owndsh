@@ -63,7 +63,7 @@ const ROLE_LABELS: Record<AuthBuiltInRole, string> = {
 const ROLE_META: Record<AuthBuiltInRole, { label: string; description: string; variant: 'default' | 'info' | 'secondary' | 'warning' | 'outline' }> = {
   enterprise_admin: { label: '企业管理员', description: '拥有全平台最高管理权限', variant: 'default' },
   model_admin: { label: '模型管理员', description: '管理供应商、连接通道与模型集', variant: 'info' },
-  plugin_admin: { label: '插件管理员', description: '管理 MCP、插件与技能扩展', variant: 'secondary' },
+  plugin_admin: { label: '插件管理员', description: '管理插件和技能', variant: 'secondary' },
   auditor: { label: '审计员', description: '查看活动记录、配额与安全审计日志', variant: 'warning' },
   employee: { label: '成员', description: '基础模型调用与工作台使用权限', variant: 'outline' }
 };

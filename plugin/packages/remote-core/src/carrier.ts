@@ -1,5 +1,5 @@
 import { z } from 'zod'
-export const DSH_CARRIER_VERSION = '0.2.2-rc.5'
+export const DSH_CARRIER_VERSION = '0.3.0-rc.1'
 export const OWNDSH_CARRIER_REVISION = 2
 export const CARRIER_CHUNK_BYTES = 24_576
 export const CARRIER_WINDOW_BYTES = CARRIER_CHUNK_BYTES * 4

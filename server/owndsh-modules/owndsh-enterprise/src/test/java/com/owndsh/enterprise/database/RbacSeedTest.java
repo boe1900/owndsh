@@ -39,7 +39,6 @@ class RbacSeedTest {
             "ent:model:read", "ent:model:write",
             "ent:grant:read", "ent:grant:write",
             "ent:plugin:read", "ent:plugin:write",
-            "ent:mcp:read", "ent:mcp:write", "ent:mcp:grant",
             "ent:session:read", "ent:session:delete", "ent:session:content:read",
             "ent:audit:read", "ent:member:read", "ent:member:write", "ent:usage:read"
         );
@@ -47,7 +46,7 @@ class RbacSeedTest {
 
     @Test
     void grantsSpecializedRolesOnlyTheirFrozenPermissionSets() {
-        assertThat(permissionsFor("enterprise_admin")).contains("ent:mcp:read", "ent:mcp:write", "ent:mcp:grant");
+        assertThat(permissionsFor("enterprise_admin")).contains("ent:plugin:read", "ent:plugin:write");
         assertThat(permissionsFor("model_admin")).containsExactlyInAnyOrder(
             "ent:model:read", "ent:model:write", "ent:grant:read", "ent:grant:write", "ent:member:read",
             "ent:usage:read"
@@ -56,7 +55,7 @@ class RbacSeedTest {
             "ent:plugin:read", "ent:plugin:write", "ent:member:read"
         );
         assertThat(permissionsFor("auditor")).containsExactlyInAnyOrder(
-            "ent:usage:read", "ent:session:read", "ent:session:content:read", "ent:audit:read", "ent:mcp:read"
+            "ent:usage:read", "ent:session:read", "ent:session:content:read", "ent:audit:read"
         );
         assertThat(permissionsFor("employee")).isEmpty();
     }

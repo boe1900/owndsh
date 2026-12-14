@@ -87,8 +87,8 @@ Server 日志仅输出到 stdout/stderr，由 Docker/K8s 与日志平台采集�
 2. 在“模型”中添加供应商、API Key 和受管模型。
 3. 创建模型集，并向全部成员、用户组或指定成员授权。
 4. 按需配置 Token 配额、RPM 和并发限制。
-5. 按需登记 npm 精确包名和版本，发布企业插件；服务端输出标准 DSH plugin market index，插件包自身通过 `peerDependencies` 声明范围，安装时由官方 Host 校验。
-6. 邀请员工安装 OwnDsh 并登录；员工在官方 Plugins → Discover 页面发现和安装已发布插件。
+5. 在「插件」中登记 npm 包名和精确版本，发布企业插件。自研连接器也按插件发布。服务端提供标准 dsh 插件索引，官方 Host 安装时校验插件声明的 `peerDependencies`。
+6. 邀请员工安装 OwnDsh 并登录，按需在「插件 → 发现」中安装已发布的插件。
 
 员工设备不会得到供应商 API Key；每次模型请求都由 OwnDsh 网关重新校验身份、授权和额度。
 
@@ -126,7 +126,7 @@ pnpm --dir /path/to/deepseek-harness dsh \
 
 Server 地址和 Refresh Token 由 Harness Host 的官方 settings/credentials 服务持久化。Access Token 只存在 Host 内存，浏览器页面不会读取或保存 Token；正常重启会静默恢复登录。主动退出、设备撤销、成员停用、改密或 30 天有效期结束后需要重新登录。
 
-官方 Plugins → Discover 页面展示已安装、内置和企业索引插件。OwnDsh 不维护第二套市场页或安装状态；点击安装或更新后，官方 `pluginMarket`/`pluginManager` 负责索引刷新、兼容校验、安装、启停、卸载、进度和重启状态。
+OwnDsh Desktop 默认启用官方连接器和插件市场。Harness Web 或社区桌面端可在插件管理中启用 `@deepseek-ai/dsh-client-ui-connectors` 和 `@deepseek-ai/dsh-experimental-plugin-market-bundle`。官方「插件 → 发现」页面负责企业插件的发现、安装和更新。关闭市场后仍可使用企业登录、模型、技能和连接器。详见[插件说明](plugin/packages/bundle/README.md)。
 
 OwnDsh 闲置时不建立企业 SSE、不定时拉配置或提前续期。用户请求时按需续期，服务端认证 401 最多续期重试一次；Refresh Token 失效或设备撤销时显示登录门禁，重新登录后可继续对话。网络暂不可达保留凭据，可再次发起请求或在 OwnDsh 设置点击刷新；模型目录按需刷新；插件发现和安装由官方 Plugins → Discover 读取 OwnDsh Server 的标准自定义索引。
 

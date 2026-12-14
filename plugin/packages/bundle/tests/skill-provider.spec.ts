@@ -1,10 +1,12 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { homedir, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
 import { createScope, scopeOf } from '@deepseek-ai/dsh-scope'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import SkillRegistry from '@deepseek-ai/dsh-skill'
+import { EnterpriseSkillRuntime } from '@owndsh/platform-client'
 import { mountEnterpriseSkillProvider } from '../src/skill-provider.js'
 
 describe('enterprise skill provider', () => {
@@ -21,7 +23,10 @@ describe('enterprise skill provider', () => {
     process.env.DSH_HOME = dshHome
     const ctx = new Context()
     try {
+      await ctx.plugin(SkillRegistry)
+      const registrations = vi.spyOn(ctx.skills, 'registerProvider')
       const invalidate = mountEnterpriseSkillProvider(ctx)
+      const runtime = new EnterpriseSkillRuntime({ dshHome, invalidate })
       const root = join(dshHome, 'enterprise', 'skills', 'local')
       await mkdir(root, { recursive: true })
       await writeFile(join(root, 'SKILL.md'), '---\nname: local\ndescription: before\n---\n\nbefore\n')
@@ -31,7 +36,6 @@ describe('enterprise skill provider', () => {
       await expect(ctx.skills.list({ cwd: dshHome })).resolves.toMatchObject([{ name: 'local', source: 'custom', provider: 'owndsh' }])
       await rm(root, { recursive: true })
       invalidate()
-      await new Promise<void>(resolve => setImmediate(resolve))
       await expect(ctx.skills.list({ cwd: dshHome })).resolves.toEqual([])
       await expect(ctx.skills.get('local', { cwd: dshHome })).resolves.toBeUndefined()
 
@@ -43,14 +47,16 @@ describe('enterprise skill provider', () => {
       await writeFile(join(root, 'SKILL.md'), await readFile(next))
       await rm(next)
       invalidate()
-      await new Promise<void>(resolve => setImmediate(resolve))
       await expect(ctx.skills.list({ cwd: dshHome })).resolves.toMatchObject([{ name: 'local', description: 'after' }])
       await expect(ctx.skills.get('local', { cwd: dshHome })).resolves.toMatchObject({ description: 'after' })
-      await mkdir(join(dshHome, 'enterprise'), { recursive: true })
-      await writeFile(join(dshHome, 'enterprise', 'skill-manifest.json'), '{"version":1,"skills":{"local":{"enabled":false}}}\n')
-      invalidate()
-      await new Promise<void>(resolve => setImmediate(resolve))
+      await runtime.setEnabled('local', false)
       await expect(ctx.skills.list({ cwd: dshHome })).resolves.toEqual([])
+      await expect(ctx.skills.get('local', { cwd: dshHome })).resolves.toBeUndefined()
+      await runtime.setEnabled('local', true)
+      await expect(ctx.skills.get('local', { cwd: dshHome })).resolves.toMatchObject({ description: 'after' })
+      await runtime.remove('local')
+      await expect(ctx.skills.list({ cwd: dshHome })).resolves.toEqual([])
+      expect(registrations).toHaveBeenCalledOnce()
     } finally {
       await ctx.fiber.dispose()
       if (previous === undefined) delete process.env.DSH_HOME

@@ -23,10 +23,10 @@
     "@owndsh/platform-client": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-llm-pi-ai": "0.2.2-rc.5"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.3.0-rc.1"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-llm-pi-ai": "0.2.2-rc.5"
+    "@deepseek-ai/dsh-llm-pi-ai": "0.3.0-rc.1"
   }
 }

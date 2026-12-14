@@ -137,25 +137,59 @@ describe('enterprise skill runtime', () => {
     expect(invalidate).toHaveBeenCalledOnce()
   })
 
-  it('rejects invalid metadata and symbolic links', async () => {
+  it('isolates broken copies during discovery and rejects direct access to them', async () => {
+
     const dshHome = await home()
     const root = resolveEnterpriseSkillRoot({ dshHome })
     await mkdir(root, { recursive: true })
     await mkdir(join(root, 'broken'), { recursive: true })
     await writeFile(join(root, 'broken', 'SKILL.md'), '---\nname: other\ndescription: broken\n---\n')
     const runtime = new EnterpriseSkillRuntime({ dshHome })
-    await expect(runtime.list()).rejects.toMatchObject({ code: 'ENT_SKILL_LOCAL_INVALID' })
+    await skill(dshHome, 'working', 'user-invocable: "OFF"\ndisable-model-invocation: 1\n')
+    await mkdir(join(root, 'missing'))
+    await expect(runtime.list()).resolves.toMatchObject([{ name: 'working', userInvocable: false }])
+    await expect(runtime.assertInstalled('broken')).rejects.toMatchObject({ code: 'ENT_SKILL_LOCAL_INVALID' })
+    await expect(runtime.setEnabled('working', false)).resolves.toBeUndefined()
 
     await rm(join(root, 'broken'), { recursive: true })
     const outside = join(dshHome, 'outside')
     await mkdir(outside, { recursive: true })
     await symlink(outside, join(root, 'linked'))
-    await expect(runtime.list()).rejects.toBeInstanceOf(EnterpriseSkillRuntimeError)
+    await expect(runtime.list()).resolves.toMatchObject([{ name: 'working', enabled: false }])
+    await expect(runtime.assertInstalled('linked')).rejects.toBeInstanceOf(EnterpriseSkillRuntimeError)
 
     await rm(join(root, 'linked'))
     await skill(dshHome, 'icon-link')
     await symlink(join(dshHome, 'outside'), join(root, 'icon-link', '_icon.png'))
     await expect(runtime.readIcon('icon-link')).rejects.toMatchObject({ code: 'ENT_SKILL_LOCAL_INVALID' })
+  })
+
+  it.each([
+    'description_zh: 说明',
+    'description: ok\nuserInvocable: true',
+    'description: ok\nmodelInvocable: false',
+    'description: ok\ndisableModelInvocation: true',
+    'description: ok\ndisable-model-invocation: 3',
+    'description: ok\nuser-invocable: null',
+    'description: [invalid',
+  ])('omits invalid local copies and refuses the same archive before installation: %s', async fields => {
+    const dshHome = await home()
+    const invalidate = vi.fn()
+    const runtime = new EnterpriseSkillRuntime({ dshHome, invalidate })
+    const content = `---\nname: bad\n${fields}\n---\n`
+    const artifact = zipSkill('bad', content)
+    await expect(runtime.install({
+      releaseId: '990',
+      metadata: { name: 'bad', version: '1.0.0', description: 'review', license: 'MIT', author: 'test', userInvocable: true, modelInvocable: true },
+      artifactSizeBytes: artifact.byteLength,
+      artifactSha256: createHash('sha256').update(artifact).digest('hex'),
+    }, async () => artifact)).rejects.toMatchObject({ code: 'ENT_SKILL_LOCAL_INVALID' })
+    expect(invalidate).not.toHaveBeenCalled()
+    await expect(readFile(runtime.resolveFile('bad'))).rejects.toMatchObject({ code: 'ENOENT' })
+    await skill(dshHome, 'good')
+    await mkdir(runtime.resolveDirectory('bad'))
+    await writeFile(runtime.resolveFile('bad'), content)
+    await expect(runtime.list()).resolves.toMatchObject([{ name: 'good' }])
   })
 
   it('downloads, verifies and atomically installs a selected catalog skill', async () => {

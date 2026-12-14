@@ -82,7 +82,7 @@ function ConsoleSidebar({
   const navItemFor = (to: ProductRoute) => availableRoutes.find((item) => item.to === to);
   const navGroups = [
     { label: '模型', items: (['/', '/access'] as const).flatMap((to) => navItemFor(to) ?? []) },
-    { label: '扩展', items: (['/plugins', '/skills', '/mcp'] as const).flatMap((to) => navItemFor(to) ?? []) },
+    { label: '扩展', items: (['/plugins', '/skills'] as const).flatMap((to) => navItemFor(to) ?? []) },
     { label: '团队', items: (['/members', '/activity'] as const).flatMap((to) => navItemFor(to) ?? []) },
     { label: '个人', items: (['/usage'] as const).flatMap((to) => navItemFor(to) ?? []) }
   ].filter((group) => group.items.length > 0);

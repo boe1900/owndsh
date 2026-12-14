@@ -1,5 +1,3 @@
-import type { McpExposure } from '@owndsh/contracts'
-export type { McpExposure } from '@owndsh/contracts'
 
 const LOCAL_API_PREFIX = '/enterprise/api/v1/local'
 
@@ -18,12 +16,6 @@ export const ENTERPRISE_CONNECTION_STATES = [
 ] as const
 
 export type EnterpriseConnectionState = typeof ENTERPRISE_CONNECTION_STATES[number]
-
-const exposures = { codemode: true, deferred: true, direct: true, hidden: true } satisfies Record<McpExposure, true>
-
-export function isMcpExposure(value: unknown): value is McpExposure {
-  return typeof value === 'string' && Object.hasOwn(exposures, value)
-}
 
 export interface EnterpriseStatusUser {
   readonly id: string
@@ -85,23 +77,6 @@ export interface EnterpriseAvailableSkill {
   readonly installedVersion?: string
 }
 
-export interface EnterpriseMcpAssignment {
-  readonly serverName: string
-  readonly displayName: string
-  readonly authType: 'none' | 'api-key' | 'oauth'
-  readonly configured: boolean
-  readonly desiredConnected?: boolean
-  readonly connected?: boolean
-  readonly discoveredToolCount?: number
-  readonly exposure?: McpExposure
-  readonly tools?: readonly { readonly name: string; readonly description: string; readonly exposure?: McpExposure }[]
-  readonly errorCode?: 'MCP_BUDGET_EXCEEDED' | 'MCP_CLEANUP_REQUIRED' | 'MCP_AUTH_REQUIRED'
-}
-
-export interface EnterpriseMcpStatus {
-  readonly assignments: readonly EnterpriseMcpAssignment[]
-}
-
 export interface EnterpriseLocalApi {
   status(signal: AbortSignal): Promise<EnterpriseLocalStatus>
   refresh(signal: AbortSignal): Promise<EnterpriseLocalStatus>
@@ -118,14 +93,6 @@ export interface EnterpriseLocalApi {
   cancelLogin(signal: AbortSignal): Promise<{ readonly cancelled: boolean }>
   logout(signal: AbortSignal): Promise<{ readonly loggedOut: true }>
   uninstall(signal: AbortSignal): Promise<{ readonly uninstalled: true; readonly restartRequested: boolean }>
-  mcpStatus(signal: AbortSignal): Promise<EnterpriseMcpStatus>
-  startMcpOAuth(serverName: string, signal: AbortSignal): Promise<{ readonly flowId: string }>
-  mcpOAuthStatus(flowId: string, signal: AbortSignal): Promise<{ readonly flowId: string; readonly serverName: string; readonly status: 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' }>
-  cancelMcpOAuth(flowId: string, signal: AbortSignal): Promise<{ readonly cancelled: boolean }>
-  connectMcp(serverName: string, apiKey: string | undefined, signal: AbortSignal): Promise<{ readonly configured: boolean }>
-  pauseMcp(serverName: string, signal: AbortSignal): Promise<{ readonly paused: boolean }>
-  reconnectMcp(serverName: string, signal: AbortSignal): Promise<{ readonly reconnected: boolean }>
-  disconnectMcp(serverName: string, signal: AbortSignal): Promise<{ readonly disconnected: boolean }>
 }
 
 export class EnterpriseLocalApiError extends Error {
@@ -329,39 +296,6 @@ function errorCode(value: unknown): string {
   return nonEmptyString(code) ? code : 'ENT_PLATFORM_UNAVAILABLE'
 }
 
-function decodeMcpStatus(value: unknown): EnterpriseMcpStatus {
-  const source = record(value)
-  if (source === undefined || !hasExactKeys(source, ['assignments']) || !Array.isArray(source['assignments']) || source['assignments'].length > 512) {
-    throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-  }
-  const assignments = source['assignments'].map(item => {
-    const row = record(item)
-    if (row === undefined || !hasExactKeys(row, ['serverName', 'displayName', 'authType', 'configured'], ['connected', 'desiredConnected', 'discoveredToolCount', 'exposure', 'tools', 'errorCode'])
-      || !nonEmptyString(row['serverName']) || !nonEmptyString(row['displayName'])
-      || !(['none', 'api-key', 'oauth'] as const).includes(row['authType'] as 'none' | 'api-key' | 'oauth')
-      || typeof row['configured'] !== 'boolean'
-      || (row['desiredConnected'] !== undefined && typeof row['desiredConnected'] !== 'boolean')
-      || (row['connected'] !== undefined && typeof row['connected'] !== 'boolean')
-      || (row['discoveredToolCount'] !== undefined && (!Number.isSafeInteger(row['discoveredToolCount']) || (row['discoveredToolCount'] as number) < 0 || (row['discoveredToolCount'] as number) > 512))
-      || (row['errorCode'] !== undefined && !['MCP_BUDGET_EXCEEDED', 'MCP_CLEANUP_REQUIRED', 'MCP_AUTH_REQUIRED'].includes(row['errorCode'] as string))) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-    if (row['exposure'] !== undefined && !isMcpExposure(row['exposure'])) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-    if (row['tools'] !== undefined) {
-      if (!Array.isArray(row['tools']) || row['tools'].length > 512 || row['tools'].length !== row['discoveredToolCount']) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      const names = new Set<string>()
-      for (const value of row['tools']) {
-        const tool = record(value)
-        if (tool === undefined || !hasExactKeys(tool, ['name', 'description'], ['exposure']) || !nonEmptyString(tool['name'])
-          || tool['name'].length > 16 * 1024 || typeof tool['description'] !== 'string' || tool['description'].length > 16 * 1024
-          || (tool['exposure'] !== undefined && !isMcpExposure(tool['exposure']))
-          || names.has(tool['name'])) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-        names.add(tool['name'])
-      }
-    }
-    return row as unknown as EnterpriseMcpAssignment
-  })
-  return { assignments }
-}
-
 async function requestJson(
   path: string,
   init: RequestInit,
@@ -477,45 +411,6 @@ export function createEnterpriseLocalApi(
         throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
       }
       return { uninstalled: true, restartRequested: data['restartRequested'] }
-    },
-    mcpStatus: async signal => decodeMcpStatus(await requestJson('/mcp/status', getInit(signal), fetcher)),
-    startMcpOAuth: async (serverName, signal) => {
-      const data = record(await requestJson('/mcp/oauth/start', jsonInit('POST', { serverName }, signal), fetcher))
-      if (data === undefined || !hasExactKeys(data, ['started', 'flowId']) || data['started'] !== true || !nonEmptyString(data['flowId'])) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      return { flowId: data['flowId'] }
-    },
-    mcpOAuthStatus: async (flowId, signal) => {
-      const data = record(await requestJson(`/mcp/oauth/status?flowId=${encodeURIComponent(flowId)}`, getInit(signal), fetcher))
-      if (data === undefined || !hasExactKeys(data, ['flowId', 'serverName', 'status'], ['error'])
-        || data['flowId'] !== flowId || !nonEmptyString(data['serverName'])
-        || !['PENDING', 'SUCCEEDED', 'FAILED', 'CANCELLED'].includes(data['status'] as string)
-        || (data['error'] !== undefined && data['error'] !== 'OAUTH_FAILED')) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      return { flowId, serverName: data['serverName'], status: data['status'] as 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' }
-    },
-    cancelMcpOAuth: async (flowId, signal) => {
-      const data = record(await requestJson('/mcp/oauth/cancel', jsonInit('POST', { flowId }, signal), fetcher))
-      if (data === undefined || !hasExactKeys(data, ['cancelled']) || typeof data['cancelled'] !== 'boolean') throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      return { cancelled: data['cancelled'] }
-    },
-    connectMcp: async (serverName, apiKey, signal) => {
-      const data = record(await requestJson('/mcp/connect', jsonInit('POST', { serverName, apiKey }, signal), fetcher))
-      if (data === undefined || !hasExactKeys(data, ['configured']) || data['configured'] !== true) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      return { configured: true }
-    },
-    pauseMcp: async (serverName, signal) => {
-      const data = record(await requestJson('/mcp/pause', jsonInit('POST', { serverName }, signal), fetcher))
-      if (data === undefined || !hasExactKeys(data, ['paused']) || data['paused'] !== true) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      return { paused: true }
-    },
-    reconnectMcp: async (serverName, signal) => {
-      const data = record(await requestJson('/mcp/reconnect', jsonInit('POST', { serverName }, signal), fetcher))
-      if (data === undefined || !hasExactKeys(data, ['reconnected']) || data['reconnected'] !== true) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      return { reconnected: true }
-    },
-    disconnectMcp: async (serverName, signal) => {
-      const data = record(await requestJson('/mcp/disconnect', jsonInit('POST', { serverName }, signal), fetcher))
-      if (data === undefined || !hasExactKeys(data, ['disconnected']) || data['disconnected'] !== true) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      return { disconnected: true }
     },
   }
 }

@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import type { CredentialKey, CredentialProvider, CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import type { TokenResponse } from '@owndsh/contracts'
+import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
+import { MemoryCredentials, provideAuthorization } from './memory-credentials.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   EnterprisePlatformError,
@@ -13,7 +13,7 @@ import {
   type EnterprisePlatformStatus,
   type WebServerRoutePort,
 } from '../src/index.js'
-import { PlatformCredentialManager } from '../src/platform-credentials.js'
+import { PLATFORM_GRANT_KEY } from '../src/platform-credentials.js'
 
 type Route = Parameters<WebServerRoutePort['register']>[0]
 type BootstrapMode = 'ok' | 'invalid' | 'unavailable' | 'revoked'
@@ -68,24 +68,6 @@ function settingsDocument(settings: MemorySettings): Record<string, unknown> {
   return structuredClone(settings.document)
 }
 
-class MemoryCredentials {
-  record: CredentialRecord | undefined
-
-  async modifyRecord(
-    _key: CredentialKey,
-    mutate: (current: CredentialRecord | undefined) => Promise<CredentialRecord | undefined>,
-  ): Promise<CredentialRecord | undefined> {
-    const next = await mutate(this.record === undefined ? undefined : structuredClone(this.record))
-    if (next !== undefined) this.record = structuredClone(next)
-    return this.record === undefined ? undefined : structuredClone(this.record)
-  }
-
-  deleteRecord(_key: CredentialKey): Promise<void> {
-    this.record = undefined
-    return Promise.resolve()
-  }
-}
-
 function json(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, { 'content-type': 'application/json' })
   response.end(JSON.stringify(body))
@@ -120,6 +102,7 @@ describe('EnterprisePlatformService', () => {
     readonly requestTimeoutMs?: number
     readonly now?: () => Date
     readonly forgedCallbackState?: boolean
+    readonly revokedEnrollment?: boolean
     readonly withSettings?: boolean
     readonly startUnconfigured?: boolean
   } = {}): Promise<Environment> {
@@ -185,7 +168,7 @@ describe('EnterprisePlatformService', () => {
             pluginInventoryDigest: null,
             pendingSessionEvents: 0,
             lastSuccessfulSyncAt: null,
-            status: 'ACTIVE',
+            status: options.revokedEnrollment ? 'REVOKED' : 'ACTIVE',
             lastSeenAt: '2026-08-18T00:00:00+00:00',
             revokedAt: null,
             revision: 1,
@@ -323,8 +306,7 @@ describe('EnterprisePlatformService', () => {
     }
     const ctx = new Context()
     ctx.reflect.provide('webServer', webServer)
-    const credentials = new MemoryCredentials()
-    ctx.reflect.provide('credentials', credentials as unknown as CredentialProvider)
+    const credentials = provideAuthorization(ctx)
     let settings: MemorySettings | undefined
     if (options.withSettings === true) {
       settings = new MemorySettings()
@@ -393,12 +375,14 @@ describe('EnterprisePlatformService', () => {
 
   async function login(env: Environment): Promise<void> {
     const first = await env.service.startLogin()
+    expect(env.context.authorization.list()).toMatchObject([{ inFlight: true }])
     const second = await env.service.startLogin()
     expect(second).toEqual(first)
     await vi.waitFor(() => {
       const status = env.service.status()
       expect(status.state, JSON.stringify({ status, requests: env.platformRequests })).toBe('READY')
     }, { timeout: 2_000 })
+    expect(env.context.authorization.list()).toEqual([])
   }
 
   it('accepts credential-free HTTP and HTTPS origins and rejects other URL shapes', async () => {
@@ -407,7 +391,7 @@ describe('EnterprisePlatformService', () => {
     const create = (baseUrl: string): EnterprisePlatformService => {
       const ctx = new Context()
       ctx.reflect.provide('webServer', webServer)
-      ctx.reflect.provide('credentials', new MemoryCredentials() as unknown as CredentialProvider)
+      provideAuthorization(ctx)
       return new EnterprisePlatformService(
         ctx as Context & { readonly webServer: WebServerRoutePort, readonly credentials: CredentialProvider },
         { baseUrl, harnessVersion: '0.1.0-rc.7', bundleVersion: '0.1.0', dshHome: home },
@@ -500,42 +484,27 @@ describe('EnterprisePlatformService', () => {
     await vi.waitFor(() => expect(env.service.status().state).toBe('SIGNED_OUT'))
   })
 
-  it.each(['server switch', 'logout'])('does not apply a pending refresh after %s', async reason => {
-    const credentials = new MemoryCredentials()
-    const installation = Promise.resolve({
-      installationId: '11111111-1111-4111-8111-111111111111',
-      name: 'Race Workstation',
-      createdAt: '2026-08-18T00:00:00.000Z',
+  it.each(['ENROLLING', 'BOOTSTRAPPING'])('cancels during %s without committing a renewable grant', async phase => {
+    const env = await environment()
+    const previous = { kind: 'grant', payload: { unrelated: true } } as const
+    env.credentials.record = previous
+    const writes = vi.spyOn(env.credentials, 'modifyRecord')
+    env.service.subscribe(status => {
+      if (status.state === phase) env.context.authorization.cancel(PLATFORM_GRANT_KEY)
     })
-    let resolveRefresh: (token: TokenResponse['data']) => void = () => {}
-    let markStarted: () => void = () => {}
-    const refreshResponse = new Promise<TokenResponse['data']>(resolve => { resolveRefresh = resolve })
-    const started = new Promise<void>(resolve => { markStarted = resolve })
-    let currentOrigin = 'https://old.example'
-    const manager = new PlatformCredentialManager(
-      credentials as unknown as CredentialProvider,
-      installation,
-      () => new Date('2026-08-18T00:00:00.000Z'),
-      async () => { markStarted(); return refreshResponse },
-      origin => origin === currentOrigin,
-      () => {},
-    )
-    const token = (accessToken: string, refreshToken: string): TokenResponse['data'] => ({
-      accessToken, tokenType: 'Bearer', expiresIn: 43_200, clientId: 'dsh-desktop',
-      refreshToken, refreshExpiresIn: 2_592_000,
-    })
-    await manager.store(token('old-access', `dshr_${'a'.repeat(43)}`), currentOrigin)
-    manager.clearAccess()
+    await env.service.startLogin()
+    await vi.waitFor(() => expect(env.service.status().state).toBe('CANCELLED'))
+    expect(writes).not.toHaveBeenCalled()
+    expect(env.credentials.record).toEqual(previous)
+    expect(env.service.bootstrap()).toBeUndefined()
+  })
 
-    const refresh = manager.refresh(new URL(currentOrigin), new AbortController().signal)
-    await started
-    if (reason === 'server switch') currentOrigin = 'https://new.example'
-    else { manager.clearAccess(); await manager.delete() }
-    resolveRefresh(token('stale-access', `dshr_${'b'.repeat(43)}`))
-
-    await expect(refresh).resolves.toBe(false)
-    expect(manager.accessToken()).toBeUndefined()
-    if (reason === 'logout') expect(credentials.record).toBeUndefined()
+  it('does not keep a grant when enrollment returns a revoked device', async () => {
+    const env = await environment({ revokedEnrollment: true })
+    await env.service.startLogin()
+    await vi.waitFor(() => expect(env.service.status().state).toBe('DEVICE_REVOKED'))
+    expect(env.credentials.record).toBeUndefined()
+    expect(env.service.bootstrap()).toBeUndefined()
   })
 
   it('completes PKCE, enroll and bootstrap while keeping Token in Host memory only', async () => {
@@ -615,10 +584,25 @@ describe('EnterprisePlatformService', () => {
       expect.arrayContaining([expect.objectContaining({ code: expect.any(String), path: ['data', 'revision'] })]),
     ])
     expect(JSON.stringify(warnings)).not.toContain('secret-payload')
+    expect(env.credentials.record).toBeUndefined()
 
     env.setBootstrap('ok')
     await env.service.refresh()
     expect(env.service.status().state).toBe('READY')
+    expect(env.credentials.record?.kind).toBe('grant')
+  })
+
+  it('retries a failed grant write before publishing the first bootstrap', async () => {
+    const env = await environment()
+    env.setBootstrap('unavailable')
+    await env.service.startLogin()
+    await vi.waitFor(() => expect(env.service.status().state).toBe('FAILED'))
+    env.setBootstrap('ok')
+    vi.spyOn(env.credentials, 'modifyRecord').mockRejectedValueOnce(new Error('store unavailable'))
+    await env.service.refresh()
+    expect(env.service.bootstrap()).toBeUndefined()
+    expect((await env.service.refresh()).state).toBe('READY')
+    expect(env.credentials.record?.kind).toBe('grant')
   })
 
   it('rotates an elapsed access token and retries a transient restart failure automatically', async () => {
@@ -642,7 +626,7 @@ describe('EnterprisePlatformService', () => {
     }
     const ctx = new Context()
     ctx.reflect.provide('webServer', webServer)
-    ctx.reflect.provide('credentials', env.credentials as unknown as CredentialProvider)
+    provideAuthorization(ctx, env.credentials)
     let failFirstRestore = true
     const restarted = new EnterprisePlatformService(
       ctx as Context & { readonly webServer: WebServerRoutePort, readonly credentials: CredentialProvider },
@@ -676,6 +660,8 @@ describe('EnterprisePlatformService', () => {
   it('cancels one pending callback through strict local JSON and dispose removes every route', async () => {
     const env = await environment()
     env.setAutoCallback(false)
+    const settled = vi.fn()
+    env.context.on('authorization/settled', settled)
     const flow = await env.service.startLogin()
     expect(env.service.status()).toMatchObject({ state: 'AUTHORIZING', flowId: flow.flowId })
     const cancel = await fetch(`${env.localUrl}/enterprise/api/v1/local/auth/cancel`, {
@@ -683,10 +669,23 @@ describe('EnterprisePlatformService', () => {
     })
     expect(cancel.status).toBe(200)
     await vi.waitFor(() => { expect(env.service.status().state).toBe('CANCELLED') })
+    expect(settled).toHaveBeenCalledWith(expect.any(String), 'cancelled')
+    expect(env.context.authorization.list()).toEqual([])
 
     await env.service.dispose()
     expect((await fetch(`${env.localUrl}/enterprise/api/v1/local/status`)).status).toBe(404)
     await expect(env.service.startLogin()).rejects.toBeInstanceOf(EnterprisePlatformError)
+  })
+
+  it('withdraws a pending browser login on logout and lets the next attempt start', async () => {
+    const env = await environment()
+    env.setAutoCallback(false)
+    await env.service.startLogin()
+    await env.service.logout()
+    expect(env.service.status().state).toBe('SIGNED_OUT')
+    expect(env.context.authorization.list()).toEqual([])
+    env.setAutoCallback(true)
+    await login(env)
   })
 
   it('preserves a forged PKCE callback state as a stable terminal error', async () => {

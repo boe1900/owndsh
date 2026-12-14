@@ -1,8 +1,8 @@
-import { Activity, BarChart3, Boxes, CircleUserRound, Puzzle, ServerCog, ShieldCheck, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { Activity, BarChart3, Boxes, CircleUserRound, Puzzle, ShieldCheck, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import type { AuthBuiltInRole } from '@/api/generated/types.gen';
 
 type ProductRouteDefinition = {
-  to: '/' | '/access' | '/plugins' | '/skills' | '/mcp' | '/members' | '/activity' | '/usage';
+  to: '/' | '/access' | '/plugins' | '/skills' | '/members' | '/activity' | '/usage';
   label: string;
   icon: LucideIcon;
   allowedRoles: readonly AuthBuiltInRole[];
@@ -13,7 +13,6 @@ export const PRODUCT_ROUTES = [
   { to: '/access', label: '访问策略', icon: ShieldCheck, allowedRoles: ['enterprise_admin', 'model_admin'] },
   { to: '/plugins', label: '插件', icon: Puzzle, allowedRoles: ['enterprise_admin', 'plugin_admin'] },
   { to: '/skills', label: '技能', icon: Sparkles, allowedRoles: ['enterprise_admin', 'plugin_admin'] },
-  { to: '/mcp', label: 'MCP', icon: ServerCog, allowedRoles: ['enterprise_admin', 'plugin_admin'] },
   { to: '/members', label: '成员', icon: Users, allowedRoles: ['enterprise_admin'] },
   { to: '/activity', label: '活动记录', icon: Activity, allowedRoles: ['enterprise_admin', 'model_admin', 'auditor'] },
   { to: '/usage', label: '用量', icon: BarChart3, allowedRoles: ['enterprise_admin', 'model_admin', 'plugin_admin', 'auditor', 'employee'] }

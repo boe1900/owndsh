@@ -114,6 +114,19 @@ function stringField(value: Record<string, unknown>, key: string): string | unde
   return typeof candidate === 'string' && candidate.trim() !== '' ? candidate.trim() : undefined
 }
 
+function invocationFlag(fields: Record<string, unknown>, key: string): boolean | undefined {
+  if (!Object.hasOwn(fields, key)) return undefined
+  const value = fields[key]
+  if (typeof value === 'boolean') return value
+  if (value === 1 || value === 0) return value === 1
+  if (typeof value === 'string') {
+    const flag = value.toLowerCase()
+    if (['1', 'true', 'yes', 'on'].includes(flag)) return true
+    if (['0', 'false', 'no', 'off'].includes(flag)) return false
+  }
+  throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', `${key} must be boolean`)
+}
+
 function parseFrontmatter(text: string, directoryName: string): SkillFrontmatter {
   if (Buffer.byteLength(text, 'utf8') > MAX_SKILL_FILE_BYTES) {
     throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'SKILL.md is too large')
@@ -129,16 +142,18 @@ function parseFrontmatter(text: string, directoryName: string): SkillFrontmatter
     throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'SKILL.md frontmatter is invalid')
   }
   const fields = plainRecord(parsed)
-  const name = fields === undefined ? undefined : stringField(fields, 'name')
+  const name = fields?.['name']
   const description = fields === undefined ? undefined : stringField(fields, 'description')
-    ?? (fields === undefined ? undefined : stringField(fields, 'description_zh'))
-  if (fields === undefined || name === undefined || name !== directoryName || !isSkillName(name) || description === undefined) {
+  if (fields === undefined || name !== directoryName || !isSkillName(name) || description === undefined) {
     throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'SKILL.md identity or description is invalid')
   }
-  const userInvocable = fields['user-invocable']
-  if (userInvocable !== undefined && typeof userInvocable !== 'boolean') {
-    throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'user-invocable must be boolean')
+  for (const legacy of ['userInvocable', 'modelInvocable', 'disableModelInvocation']) {
+    if (Object.hasOwn(fields, legacy)) {
+      throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', `unsupported invocation field: ${legacy}`)
+    }
   }
+  invocationFlag(fields, 'disable-model-invocation')
+  const userInvocable = invocationFlag(fields, 'user-invocable')
   const category = stringField(fields, 'category')
   return {
     name,
@@ -290,30 +305,13 @@ export class EnterpriseSkillRuntime {
     }
     const skills: EnterpriseInstalledSkill[] = []
     for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        if (entry.isSymbolicLink()) throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'skill root contains a symbolic link')
-        continue
+      if (!entry.isDirectory() || !isSkillName(entry.name)) continue
+      try {
+        skills.push(await this.#readSkill(entry.name, manifest.skills[entry.name]))
+      } catch (error) {
+        // A broken local copy must not hide unrelated skills.
+        if (!(error instanceof EnterpriseSkillRuntimeError)) throw error
       }
-      if (!isSkillName(entry.name)) continue
-      const directory = this.#skillDirectory(entry.name)
-      const instructionPath = join(directory, 'SKILL.md')
-      const iconPath = join(directory, '_icon.png')
-      const instructionStat = await lstat(instructionPath).catch(() => undefined)
-      if (instructionStat === undefined || !instructionStat.isFile()) {
-        throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', `skill ${entry.name} has no regular SKILL.md`)
-      }
-      const metadata = parseFrontmatter(await readFile(instructionPath, 'utf8'), entry.name)
-      const iconStat = await lstat(iconPath).catch(() => undefined)
-      if (iconStat?.isSymbolicLink()) throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'skill icon cannot be a symbolic link')
-      const manifestEntry = manifest.skills[entry.name]
-      skills.push({
-        ...metadata,
-        ...(manifestEntry?.version === undefined ? {} : { version: manifestEntry.version }),
-        enabled: manifestEntry?.enabled ?? true,
-        hasIcon: iconStat?.isFile() === true,
-        ...(manifestEntry?.releaseId === undefined ? {} : { releaseId: manifestEntry.releaseId }),
-        ...(manifestEntry?.artifactSha256 === undefined ? {} : { artifactSha256: manifestEntry.artifactSha256 }),
-      })
     }
     return skills.sort((left, right) => left.displayName.localeCompare(right.displayName) || left.name.localeCompare(right.name))
   }
@@ -425,7 +423,34 @@ export class EnterpriseSkillRuntime {
   }
 
   async #find(name: string): Promise<EnterpriseInstalledSkill | undefined> {
-    return (await this.#list()).find(skill => skill.name === name)
+    const manifest = await readManifest(this.#manifestPath)
+    const directory = await lstat(this.#skillDirectory(name)).catch(error => {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+      throw error
+    })
+    if (directory === undefined) return undefined
+    if (!directory.isDirectory()) throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'invalid skill directory')
+    return this.#readSkill(name, manifest.skills[name])
+  }
+
+  async #readSkill(name: string, entry: SkillManifestEntry | undefined): Promise<EnterpriseInstalledSkill> {
+    const path = this.resolveFile(name)
+    const stat = await lstat(path).catch(() => undefined)
+    if (!stat?.isFile() || stat.size > MAX_SKILL_FILE_BYTES) {
+      throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'invalid SKILL.md')
+    }
+    const text = await readFile(path, 'utf8').catch(() => {
+      throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'SKILL.md cannot be read')
+    })
+    const metadata = parseFrontmatter(text, name)
+    const icon = await lstat(this.resolveFile(name, '_icon.png')).catch(() => undefined)
+    if (icon?.isSymbolicLink()) throw new EnterpriseSkillRuntimeError('ENT_SKILL_LOCAL_INVALID', 'skill icon cannot be a symbolic link')
+    return {
+      ...metadata,
+      ...entry,
+      enabled: entry?.enabled ?? true,
+      hasIcon: icon?.isFile() === true,
+    }
   }
 
   async #exclusive<T>(operation: () => Promise<T>): Promise<T> {

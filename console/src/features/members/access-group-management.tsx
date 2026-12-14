@@ -35,13 +35,12 @@ function message(error: unknown, fallback: string) {
     if (payload?.message) {
       if (payload.code === 'ENT_RESOURCE_IN_USE' && payload.details
         && typeof payload.details === 'object'
-        && 'modelGrantCount' in payload.details && 'mcpGrantCount' in payload.details
+        && 'modelGrantCount' in payload.details
         && 'quotaPolicyCount' in payload.details
         && 'externalGroupMappingCount' in payload.details) {
         const details = payload.details;
         const references = [
           details.modelGrantCount > 0 ? `模型访问授权 ${details.modelGrantCount} 条` : undefined,
-          details.mcpGrantCount > 0 ? `MCP 授权 ${details.mcpGrantCount} 条` : undefined,
           details.quotaPolicyCount > 0 ? `配额策略 ${details.quotaPolicyCount} 条` : undefined,
           details.externalGroupMappingCount > 0 ? `外部组映射 ${details.externalGroupMappingCount} 条` : undefined
         ].filter((value): value is string => value !== undefined);
@@ -237,7 +236,7 @@ export function AccessGroupManagement({ canWrite }: { canWrite: boolean }) {
         <ConfirmDialog
           title="确认删除"
           description={`确定删除“${deleting.name}”？`}
-          detail="如果该用户组已被模型/MCP 授权或外部组映射引用，需先解除关联。"
+          detail="如果模型访问授权、配额策略或外部组映射引用了该用户组，请先解除关联。"
           confirmLabel="删除"
           pendingLabel="删除中"
           saving={remove.isPending}

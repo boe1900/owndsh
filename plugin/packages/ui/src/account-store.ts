@@ -2,7 +2,6 @@ import type {
   EnterpriseAccountBootstrap,
   EnterpriseLocalApi,
   EnterpriseLocalStatus,
-  EnterpriseMcpStatus,
 } from './local-api.js'
 import { EnterpriseLocalApiError } from './local-api.js'
 
@@ -12,10 +11,6 @@ export interface EnterpriseAccountSnapshot {
   readonly phase: 'loading' | 'ready' | 'error'
   readonly status?: EnterpriseLocalStatus
   readonly bootstrap?: EnterpriseAccountBootstrap
-  readonly mcpStatus?: EnterpriseMcpStatus
-  readonly mcpLoading?: boolean
-  readonly mcpErrorCode?: string
-  readonly mcpOAuth?: { readonly serverName: string; readonly flowId?: string }
   readonly busy?: EnterpriseAccountAction
   readonly errorCode?: string
   readonly uninstallRestartRequested?: boolean
@@ -40,9 +35,6 @@ export class EnterpriseAccountStore {
   #loginDeadline = 0
   #refreshGeneration = 0
   #bootstrapLoading = false
-  #mcpLoading = false
-  #mcpOAuthTimer: ReturnType<typeof setTimeout> | undefined
-  #mcpOAuthDeadline = 0
 
   constructor(api: EnterpriseLocalApi) {
     this.#api = api
@@ -83,74 +75,6 @@ export class EnterpriseAccountStore {
       this.#acceptStatus(status)
       if (status.errorCode || !connected(status)) throw new EnterpriseLocalApiError(status.errorCode ?? 'ENT_AUTH_REQUIRED')
     })
-  }
-
-  async refreshMcp(): Promise<void> {
-    if (this.#snapshot.status === undefined || !connected(this.#snapshot.status)) return
-    await this.#loadMcp()
-  }
-
-  async startMcpOAuth(serverName: string): Promise<void> {
-    if (this.#snapshot.mcpOAuth || !this.#snapshot.status || !connected(this.#snapshot.status)) return
-    const signal = this.#accountSignal()
-    const { mcpErrorCode: _error, ...snapshot } = this.#snapshot
-    this.#set({ ...snapshot, mcpOAuth: { serverName } })
-    try {
-      const { flowId } = await this.#api.startMcpOAuth(serverName, AbortSignal.any([signal, AbortSignal.timeout(10_000)]))
-      if (signal.aborted) return
-      this.#set({ ...this.#snapshot, mcpOAuth: { serverName, flowId } })
-      this.#mcpOAuthDeadline = Date.now() + 330_000
-      await this.#pollMcpOAuth(flowId, signal)
-    } catch (error) { if (!signal.aborted) this.#finishMcpOAuth(failureCode(error)) }
-  }
-  async cancelMcpOAuth(flowId: string): Promise<void> {
-    const signal = this.#accountSignal()
-    try {
-      await this.#api.cancelMcpOAuth(flowId, AbortSignal.any([signal, AbortSignal.timeout(10_000)]))
-      if (!signal.aborted && this.#snapshot.mcpOAuth?.flowId === flowId) this.#finishMcpOAuth()
-    } catch (error) { if (!signal.aborted) this.#set({ ...this.#snapshot, mcpErrorCode: failureCode(error) }) }
-  }
-
-  async #pollMcpOAuth(flowId: string, signal: AbortSignal): Promise<void> {
-    try {
-      if (Date.now() >= this.#mcpOAuthDeadline) { this.#finishMcpOAuth('MCP_OAUTH_TIMEOUT'); return }
-      const result = await this.#api.mcpOAuthStatus(flowId, AbortSignal.any([signal, AbortSignal.timeout(10_000)]))
-      if (signal.aborted || this.#snapshot.mcpOAuth?.flowId !== flowId) return
-      if (result.serverName !== this.#snapshot.mcpOAuth.serverName) throw new EnterpriseLocalApiError('ENT_LOCAL_RESPONSE_INVALID')
-      if (result.status === 'PENDING') {
-        this.#mcpOAuthTimer = setTimeout(() => { void this.#pollMcpOAuth(flowId, signal) }, 1_000)
-      } else {
-        if (result.status === 'SUCCEEDED') await this.#loadMcp()
-        if (!signal.aborted && this.#snapshot.mcpOAuth?.flowId === flowId) this.#finishMcpOAuth(result.status === 'FAILED' ? 'MCP_OAUTH_FAILED' : undefined)
-      }
-    } catch (error) { if (!signal.aborted && this.#snapshot.mcpOAuth?.flowId === flowId) this.#finishMcpOAuth(failureCode(error)) }
-  }
-
-  #finishMcpOAuth(errorCode?: string): void {
-    clearTimeout(this.#mcpOAuthTimer)
-    this.#mcpOAuthTimer = undefined
-    const { mcpOAuth: _flow, ...snapshot } = this.#snapshot
-    this.#set({ ...snapshot, ...(errorCode === undefined ? {} : { mcpErrorCode: errorCode }) })
-  }
-  async connectMcp(serverName: string, apiKey?: string): Promise<void> {
-    const signal = this.#accountSignal()
-    try { await this.#api.connectMcp(serverName, apiKey, signal); if (!signal.aborted) await this.#loadMcp() }
-    catch (error) { if (!signal.aborted) this.#set({ ...this.#snapshot, mcpErrorCode: failureCode(error) }) }
-  }
-  async disconnectMcp(serverName: string): Promise<void> {
-    const signal = this.#accountSignal()
-    try { await this.#api.disconnectMcp(serverName, signal); if (!signal.aborted) await this.#loadMcp() }
-    catch (error) { if (!signal.aborted) this.#set({ ...this.#snapshot, mcpErrorCode: failureCode(error) }) }
-  }
-  async pauseMcp(serverName: string): Promise<void> {
-    const signal = this.#accountSignal()
-    try { await this.#api.pauseMcp(serverName, signal); if (!signal.aborted) await this.#loadMcp() }
-    catch (error) { if (!signal.aborted) this.#set({ ...this.#snapshot, mcpErrorCode: failureCode(error) }) }
-  }
-  async reconnectMcp(serverName: string): Promise<void> {
-    const signal = this.#accountSignal()
-    try { await this.#api.reconnectMcp(serverName, signal); if (!signal.aborted) await this.#loadMcp() }
-    catch (error) { if (!signal.aborted) this.#set({ ...this.#snapshot, mcpErrorCode: failureCode(error) }) }
   }
 
   async startLogin(): Promise<void> {
@@ -217,11 +141,7 @@ export class EnterpriseAccountStore {
   #resetAccountRequests(): void {
     this.#accountRequests.abort()
     this.#accountRequests = new AbortController()
-    this.#bootstrapLoading = this.#mcpLoading = false
-    clearTimeout(this.#mcpOAuthTimer)
-    this.#mcpOAuthTimer = undefined
-    const { mcpOAuth: _flow, ...snapshot } = this.#snapshot
-    this.#snapshot = snapshot
+    this.#bootstrapLoading = false
   }
 
   async #action(
@@ -261,16 +181,11 @@ export class EnterpriseAccountStore {
       ...(retain && this.#snapshot.bootstrap !== undefined
         ? { bootstrap: this.#snapshot.bootstrap }
         : {}),
-      ...(retain && this.#snapshot.mcpStatus !== undefined ? { mcpStatus: this.#snapshot.mcpStatus } : {}),
-      ...(retain && this.#snapshot.mcpLoading === true ? { mcpLoading: true } : {}),
-      ...(retain && this.#snapshot.mcpErrorCode !== undefined ? { mcpErrorCode: this.#snapshot.mcpErrorCode } : {}),
-      ...(retain && this.#snapshot.mcpOAuth !== undefined ? { mcpOAuth: this.#snapshot.mcpOAuth } : {}),
       ...(this.#snapshot.busy === undefined ? {} : { busy: this.#snapshot.busy }),
       ...(status.errorCode === undefined ? {} : { errorCode: status.errorCode }),
     })
     if (reload) {
       void this.#loadBootstrap()
-      void this.#loadMcp()
     }
   }
 
@@ -289,25 +204,6 @@ export class EnterpriseAccountStore {
     } finally {
       if (!signal.aborted) this.#bootstrapLoading = false
     }
-  }
-
-  async #loadMcp(): Promise<void> {
-    if (this.#mcpLoading) return
-    this.#mcpLoading = true
-    const signal = this.#accountSignal()
-    this.#set({ ...this.#snapshot, mcpLoading: true })
-    try {
-      const mcpStatus = await this.#api.mcpStatus(signal)
-      if (!signal.aborted && this.#snapshot.status !== undefined && connected(this.#snapshot.status)) {
-        const { mcpLoading: _loading, mcpErrorCode: _error, ...settled } = this.#snapshot
-        this.#set({ ...settled, mcpStatus })
-      }
-    } catch (error) {
-      if (!signal.aborted) {
-        const { mcpLoading: _loading, ...settled } = this.#snapshot
-        this.#set({ ...settled, mcpErrorCode: failureCode(error) })
-      }
-    } finally { if (!signal.aborted) this.#mcpLoading = false }
   }
 
   #set(snapshot: EnterpriseAccountSnapshot): void {
