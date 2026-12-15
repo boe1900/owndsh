@@ -5,32 +5,6 @@ import { z } from 'zod'
 export interface WorkspaceCatalog {
   list(): readonly { readonly id: string; readonly path: string; readonly sessionIds: readonly string[] }[]
 }
-export const DSH_UNARY_ENDPOINTS = new Set([
-  '$events/result',
-  'session/list', 'session/search', 'session/create', 'session/selectModel', 'session/modelCatalog',
-  'session/rename', 'session/fork', 'session/prompt', 'session/attachment', 'session/updateQueue',
-  'session/cancel', 'session/page', 'session/projections',
-  'workspace/rename', 'workspace/insertBefore', 'workspace/insertSessionBefore',
-  'workspace/archiveSession', 'workspace/unarchiveSession', 'workspace/pinSession', 'workspace/unpinSession',
-  'workspaceFiles/search', 'workspaceFiles/read', 'workspaceFiles/readBytes', 'workspaceFiles/stat', 'workspaceFiles/list',
-  'officeToPdf/generation', 'officeToPdf/render',
-  'terminal/environment', 'terminal/shells', 'terminal/list', 'terminal/create', 'terminal/rename', 'terminal/close',
-  'commands/list', 'commands/execute', 'subagents/prompt', 'subagents/interruptByUser', 'job/kill',
-  'agentTeams/setEnabled',
-  'agentPresets/list', 'agentPresets/read', 'agentPresets/select', 'permissionPresets/catalog', 'skills/list',
-  'pluginInventory/list',
-  'pluginManager/listBundles', 'pluginManager/listPlugins', 'pluginManager/registries', 'pluginManager/readBundleDetail',
-  'pluginManager/inspect', 'pluginManager/listVersions', 'pluginManager/setBundleEnabled', 'pluginManager/setPluginEnabled',
-  'pluginManager/removeBundle', 'pluginManager/installBundle', 'pluginManager/updateBundle', 'pluginManager/waitForInstall', 'pluginManager/cancelInstall',
-  'pluginRegistryProbe/fastest',
-  'pluginMarket/listIndexes', 'pluginMarket/setIndexes', 'pluginMarket/search', 'pluginMarket/readEntryDetail',
-  'schedule/catalog', 'schedule/deliveryLimits', 'schedule/create', 'schedule/edit', 'schedule/run', 'schedule/history', 'schedule/deleteInactive',
-])
-export const DSH_STREAM_ENDPOINTS = new Set([
-  '$events', 'remoteAccess/follow', 'workspace/follow', 'session/follow', 'session/control',
-  'workspaceFiles/changes', 'terminal/retain', 'terminal/attach',
-  'job/list', 'job/follow',
-])
 const filePayload = z.object({ args: z.object({ workspaceFileScopeId: z.string().min(1), path: z.string().max(8192),
   options: z.object({ baseFile: z.string().optional() }).passthrough().optional() }).passthrough() }).passthrough()
 
@@ -82,4 +56,5 @@ function contained(root: string, target: string): boolean {
   const part = relative(root, target)
   return part === '' || !isAbsolute(part) && part !== '..' && !part.startsWith(`..${sep}`)
 }
+export { DSH_STREAM_ENDPOINTS, DSH_UNARY_ENDPOINTS } from './dsh-endpoints.js'
 export { dshPath } from '@owndsh/remote-core'

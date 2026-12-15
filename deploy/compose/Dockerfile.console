@@ -10,6 +10,7 @@ COPY plugin/packages/remote-core/ /workspace/plugin/packages/remote-core/
 COPY plugin/tsconfig.base.json /workspace/plugin/tsconfig.base.json
 RUN pnpm install --frozen-lockfile
 COPY console/ ./
+COPY plugin/packages/bundle/src/remote/dsh-endpoints.ts /workspace/plugin/packages/bundle/src/remote/dsh-endpoints.ts
 COPY contracts/ /workspace/contracts/
 RUN pnpm build
 

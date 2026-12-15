@@ -6,11 +6,12 @@ const deferBatch = (globalThis as { setImmediate?: (callback: () => void) => unk
 const rank = { interactive: 0, standard: 1, bulk: 2 }
 const interactive = new Set([
   '/api/$events/result', '/api/session/cancel', '/api/session/prompt', '/api/session/updateQueue',
+  '/api/session/selectModel', '/api/subagents/selectModelByUser', '/api/userQuestions/answer', '/api/actionCards/act',
   '/api/job/kill', '/api/subagents/interruptByUser', '/api/subagents/prompt',
 ])
 const files = new Set([
   '/api/file', '/api/session/uploadFileBinary', '/api/session/attachment', '/api/session.markdown',
-  '/api/workspaceFiles/readBytes', '/api/officeToPdf/render',
+  '/api/workspaceFiles/readBytes', '/api/officeKit/render',
 ])
 
 // Both ends classify the channel from its existing route. No new on-wire

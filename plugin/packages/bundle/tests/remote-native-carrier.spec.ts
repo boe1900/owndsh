@@ -65,6 +65,60 @@ it('shares an official Peer across the Fetch handler and events and disposes it 
   }
 })
 
+it('routes the native model picker and subsequent prompt through one owner connection', async () => {
+  const ctx = new Context()
+  const connection = ctx.plugin({ inject: connectionInject, apply: applyConnection })
+  await connection
+  const selection = { provider: 'enterprise-openai-completions', model: 'second' }
+  const catalog = {
+    default: { provider: selection.provider, model: 'first' },
+    routableProviders: [selection.provider], failures: [],
+    groups: [{ id: selection.provider, name: 'Enterprise', models: [{ id: 'first', name: 'First' }, { id: 'second', name: 'Second' }] }],
+  }
+  const calls: { method: string; payload: unknown; peerId: string }[] = []
+  const stop = ctx.connection.rpc.intercept('/api', () => true, async (method, payload, _signal, peer) => {
+    calls.push({ method, payload, peerId: peer.id })
+    if (method === 'models/catalog') return { ok: true, value: catalog }
+    if (method === 'session/prompt') return { ok: true, value: { accepted: true } }
+    return { ok: true, value: { selected: selection } }
+  })
+  const carrier = await openDshCarrier({
+    connection: ctx.connection, typertGateway: nativeGatewayFixture().typertGateway,
+    webServer: { getOrigin: () => 'http://127.0.0.1' }, workspaceRegistry: { list: () => [] },
+  }, new AbortController().signal)
+  const rpc = async (method: string, args: Record<string, unknown> = {}) => {
+    const rpcId = crypto.randomUUID()
+    const response = await carrier.fetch(`/api/${method}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: Response.json({ type: 'client-request', rpcId, method, payload: { args } }).body!,
+    })
+    expect(response.ok).toBe(true)
+    const envelope = await response.json()
+    expect(envelope).toMatchObject({ rpcId, result: { ok: true } })
+    return envelope
+  }
+  try {
+    const main = { request: { sessionId: 'main', ...selection } }
+    const child = { request: { childSessionId: 'child', ...selection } }
+    const prompt = { request: { sessionId: 'main', mode: 'queue', requestId: crypto.randomUUID(), content: [{ type: 'text', text: 'hello' }] } }
+    expect(await rpc('models/catalog')).toMatchObject({ result: { value: catalog } })
+    await rpc('session/selectModel', main)
+    await rpc('subagents/selectModelByUser', child)
+    for (const endpoint of ['session/modelCatalog', 'models/initializeDefaultModel', 'credentials/describe',
+      'llm/discoverModels', 'settings/mutate', 'account/getProfile']) {
+      await expect(rpc(endpoint)).rejects.toThrow('ENT_REMOTE_DENIED')
+    }
+    await rpc('session/prompt', prompt)
+    expect(calls.map(call => call.method)).toEqual(['models/catalog', 'session/selectModel', 'subagents/selectModelByUser', 'session/prompt'])
+    expect(calls.map(call => call.payload)).toEqual([{}, main, child, prompt].map(args => ({ args })))
+    expect(new Set(calls.map(call => call.peerId)).size).toBe(1)
+  } finally {
+    await carrier.close()
+    await stop()
+    await connection.dispose()
+  }
+})
+
 function open(streamId: string, endpoint = 'session/follow'): string {
   return JSON.stringify({ type: 'open', streamId, endpoint, payload: { args: {} } })
 }
@@ -97,6 +151,33 @@ async function withGateway(
     await new Promise<void>(resolve => server.close(() => resolve()))
   }
 }
+
+it('opens native workspace subscriptions only on the mux and keeps mutations on RPC', async () => {
+  const streams = ['sessionStatus/follow', 'terminal/watch', 'toolResults/watch', 'userQuestions/attachWait']
+  const unary = ['sessionStatus/mark', 'session/events', 'workspace/initializeDefault', 'workspace/archiveAllSessions',
+    'agentPresets/composed', 'userQuestions/answer', 'actionCards/act', 'fileReferences/list',
+    'sessionReferenceResolver/candidates', 'terminal/handBack', 'goals/get', 'goals/edit', 'goals/pause', 'goals/resume', 'goals/clear']
+  await withGateway(nativeGatewayFixture({
+    async *open(endpoint, _payload, _input, _peer, signal) {
+      yield { endpoint }
+      await delay(60_000, undefined, { signal })
+    },
+  }), async (carrier, controller, paths) => {
+    const mux = await controller.openMux()
+    const reader = mux.messages[Symbol.asyncIterator]()
+    for (const endpoint of streams) {
+      await mux.send(open(endpoint, endpoint))
+      expect(JSON.parse((await reader.next()).value!)).toMatchObject({ type: 'item', value: { endpoint } })
+      await expect(carrier.fetch(`/api/${endpoint}`, { method: 'POST', headers: {} })).rejects.toThrow('ENT_REMOTE_DENIED')
+    }
+    for (const endpoint of unary) {
+      await mux.send(open(endpoint, endpoint))
+      expect(JSON.parse((await reader.next()).value!)).toMatchObject({ type: 'error', streamId: endpoint })
+      await (await carrier.fetch(`/api/${endpoint}`, { method: 'POST', headers: {} })).body?.cancel()
+    }
+    expect(paths).toEqual(unary.map(endpoint => `/api/${endpoint}`))
+  })
+})
 
 const largeTransferTimeout = 20_000
 

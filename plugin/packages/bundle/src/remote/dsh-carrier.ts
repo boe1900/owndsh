@@ -100,11 +100,11 @@ export async function openDshCarrier(ctx: DshCarrierContext, signal: AbortSignal
           || /[\u0000-\u001f\u007f-\u009f]/u.test(sessionId)) throw new Error('ENT_REMOTE_DENIED')
       } else if (init.method !== 'POST' || target.search || !DSH_UNARY_ENDPOINTS.has(target.pathname.slice(5))) throw new Error('ENT_REMOTE_DENIED')
       const headers = safeHeaders(new Headers(init.headers))
-      if (target.pathname.startsWith('/api/workspaceFiles/') || target.pathname.startsWith('/api/officeToPdf/')) {
+      if (target.pathname.startsWith('/api/workspaceFiles/') || target.pathname.startsWith('/api/officeKit/')) {
         const bytes = await boundedBody(body, 65_536)
         const envelope = clientRequestSchema.parse(JSON.parse(new TextDecoder().decode(bytes)))
         if (envelope.method !== target.pathname.slice(5)) throw new Error('ENT_REMOTE_DENIED')
-        if (envelope.method === 'officeToPdf/render') await authorizeOfficePayload(ctx.workspaceRegistry, envelope.payload)
+        if (envelope.method === 'officeKit/render') await authorizeOfficePayload(ctx.workspaceRegistry, envelope.payload)
         else if (envelope.method === 'workspaceFiles/search') await authorizeSearchPayload(ctx.workspaceRegistry, envelope.payload)
         else if (envelope.method.startsWith('workspaceFiles/')) await authorizeFilePayload(ctx.workspaceRegistry, envelope.payload)
         body = new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close() } })

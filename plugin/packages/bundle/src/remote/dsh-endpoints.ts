@@ -1,0 +1,30 @@
+// Host 逐项授权，原生工作区构建时用同一份清单校验 DSH 的方法名和传输方式。
+export const DSH_UNARY_ENDPOINTS: ReadonlySet<string> = new Set([
+  '$events/result',
+  'session/list', 'session/search', 'session/create', 'session/selectModel', 'models/catalog',
+  'session/rename', 'session/fork', 'session/prompt', 'session/attachment', 'session/updateQueue',
+  'session/cancel', 'session/page', 'session/events', 'session/projections', 'sessionStatus/mark',
+  'fileReferences/list', 'sessionReferenceResolver/candidates', 'workspace/initializeDefault',
+  'workspace/rename', 'workspace/insertBefore', 'workspace/insertSessionBefore',
+  'workspace/archiveAllSessions', 'workspace/archiveSession', 'workspace/unarchiveSession', 'workspace/pinSession', 'workspace/unpinSession',
+  'workspaceFiles/search', 'workspaceFiles/read', 'workspaceFiles/readBytes', 'workspaceFiles/stat', 'workspaceFiles/list',
+  'officeKit/generation', 'officeKit/render',
+  'terminal/environment', 'terminal/shells', 'terminal/list', 'terminal/create', 'terminal/rename', 'terminal/close', 'terminal/handBack',
+  'commands/list', 'commands/execute', 'subagents/prompt', 'subagents/interruptByUser', 'job/kill',
+  'subagents/selectModelByUser', 'agentTeams/setEnabled', 'userQuestions/answer', 'actionCards/act',
+  'goals/get', 'goals/edit', 'goals/pause', 'goals/resume', 'goals/clear',
+  'agentPresets/list', 'agentPresets/read', 'agentPresets/composed', 'agentPresets/select', 'permissionPresets/catalog', 'skills/list',
+  'pluginInventory/list', 'pluginRecommendations/describe',
+  'pluginManager/listBundles', 'pluginManager/listPlugins', 'pluginManager/registries', 'pluginManager/readBundleDetail',
+  'pluginManager/inspect', 'pluginManager/listVersions', 'pluginManager/setBundleEnabled', 'pluginManager/setPluginEnabled',
+  'pluginManager/removeBundle', 'pluginManager/installBundle', 'pluginManager/updateBundle', 'pluginManager/waitForInstall', 'pluginManager/cancelInstall',
+  'pluginRegistryProbe/fastest',
+  'pluginMarket/listIndexes', 'pluginMarket/setIndexes', 'pluginMarket/search', 'pluginMarket/readEntryDetail',
+  'schedule/catalog', 'schedule/deliveryLimits', 'schedule/create', 'schedule/edit', 'schedule/run', 'schedule/history', 'schedule/deleteInactive',
+])
+export const DSH_STREAM_ENDPOINTS: ReadonlySet<string> = new Set([
+  '$events', 'remoteAccess/follow', 'workspace/follow', 'session/follow', 'session/control',
+  'sessionStatus/follow', 'userQuestions/attachWait', 'toolResults/watch',
+  'workspaceFiles/changes', 'terminal/watch', 'terminal/retain', 'terminal/attach',
+  'job/list', 'job/follow',
+])

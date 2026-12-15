@@ -13,7 +13,7 @@ OwnDsh 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) �
 
 OwnDsh 不 fork 官方 Harness Web UI，不接管员工工作区，也不远程执行员工工具。员工可以安装标准 Harness 插件 `owndsh-plugin`，或使用预装插件和运行环境的 [OwnDsh Desktop](https://github.com/boe1900/owndsh-desktop)，客户端由独立仓库构建 macOS Intel、Apple Silicon 与 Windows x64 安装包。
 
-> npm 正式版 `owndsh-plugin@0.2.0` 适配 Harness `0.3.0-rc.2`。Docker 镜像可固定到 `0.2.0`，也可用 `next` 跟随主分支。
+> npm 正式版 `owndsh-plugin@0.2.1` 适配 Harness `0.3.0-rc.2`。Docker 镜像可固定到 `0.2.1`，也可用 `next` 跟随主分支。
 
 ## 能力
 

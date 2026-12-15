@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DSH_STREAM_ENDPOINTS, DSH_UNARY_ENDPOINTS } from '../../plugin/packages/bundle/src/remote/dsh-endpoints.ts'
 import { patchRemoteImages } from './remote-images.mjs'
 import { EGO_FACTORY, patchEgoClient } from './ego-client.mjs'
 import { MARKDOWN_FACTORY, MARKDOWN_SOURCE_SHA256, patchSessionMarkdownClient } from './session-markdown-client.mjs'
@@ -17,6 +18,27 @@ const runtime = createRequire(join(consoleRoot, 'native-runtime/package.json'))
 const cliManifestPath = runtime.resolve('@deepseek-ai/dsh/package.json')
 const official = createRequire(cliManifestPath)
 assert.equal(JSON.parse(await readFile(cliManifestPath, 'utf8')).version, version)
+// rc.2 的 api-remotes 将各生成的 /remote 贡献打包进客户端，依赖列在 devDependencies。
+// 仅校验明确开放的接口。DSH 增加新方法时不会自动向远程用户授权。
+async function verifyCarrierEndpoints() {
+  const remotes = official('@deepseek-ai/dsh-api-remotes/package.json')
+  const methods = new Map()
+  for (const name of [...Object.keys(remotes.devDependencies), '@deepseek-ai/dsh-api-remote-access']) {
+    if (!name.startsWith('@deepseek-ai/dsh-') || !official(name + '/package.json').exports?.['./remote']) continue
+    const { default: remote } = await import(official.resolve(name + '/remote'))
+    for (const [endpoint, descriptor] of Object.entries(remote.methods)) {
+      methods.set(endpoint, descriptor.mode ?? 'unary')
+    }
+  }
+  // $events 与 $events/result 由 Gateway 直接提供，没有 Typert 描述。
+  for (const [endpoints, mode] of [[DSH_UNARY_ENDPOINTS, 'unary'], [DSH_STREAM_ENDPOINTS, 'stream']]) {
+    for (const endpoint of endpoints) {
+      if (endpoint === '$events' || endpoint === '$events/result') continue
+      assert.equal(methods.get(endpoint), mode, `DSH ${version} 远程接口缺失或传输类型不匹配: ${endpoint}`)
+    }
+  }
+}
+await verifyCarrierEndpoints()
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const shellSourceHash = 'fa5e7c3de1ce21db37cc95ab88214e12127ddd3f1a25dec898c1fa81a58df504'
 const conversationSourceHash = '6bc8a50d7032c42eca5ba2b16b73777a5cf3624fb1586ee1b98f0df95b623d53'
@@ -101,6 +123,8 @@ try {
   await mkdir(profile, { recursive: true })
   // 只裁剪未开放的 UI 入口，保留原生会话、审批、工作区和文件预览依赖。
   const disabled = ['product-analytics', 'client-hmr', 'ui-open-in-app', 'ui-settings-account',
+    // 设备管理和账号授权留在本机，避免远程页面启动时订阅这些 Host 专属服务。
+    'device-hub', 'remote-connection', 'ui-account-notifications', 'ui-connector-account',
     'ui-settings-models', 'ui-settings-plugin-inventory', 'ui-cordis',
     'ui-sidebar-browser', 'ui-message-feedback', 'ui-deliverables',
     'directory-picker', 'ui-directory-picker-browse', 'ui-directory-picker-native',
@@ -146,7 +170,7 @@ try {
   assert.ok(graphMatch, '缺少官方 boot graph')
   const graph = JSON.parse(graphMatch[1])
   assert.ok(Array.isArray(graph.entries) && Array.isArray(graph.batches))
-  for (const name of ['ui-plugin-manager', 'ui-plugin-market', 'ui-schedule', 'ui-entry-customization', 'ui-agent-preset']) {
+  for (const name of ['ui-plugin-manager', 'ui-plugin-market', 'ui-schedule', 'ui-entry-customization', 'ui-agent-preset', 'ui-model-selection']) {
     assert.ok(graph.entries.some(row => row.id === `@deepseek-ai/dsh-client-${name}`), `原生导航模块缺失: ${name}`)
   }
   for (const row of [...graph.entries, ...graph.batches]) await fetchResource(new URL(row.url, origin).pathname + new URL(row.url, origin).search)

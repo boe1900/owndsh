@@ -85,8 +85,8 @@ it('admits native Office previews and authorizes the actual source path before f
   const envelope = (method: string, args: unknown) => ({ type: 'client-request', rpcId: crypto.randomUUID(), method, payload: { args } })
   const init = (value: unknown) => ({ method: 'POST', headers: { 'content-type': 'application/json' },
     body: new ReadableStream<Uint8Array>({ start(controller) { controller.enqueue(new TextEncoder().encode(JSON.stringify(value))); controller.close() } }) })
-  const generation = 'officeToPdf/generation'
-  const render = 'officeToPdf/render'
+  const generation = 'officeKit/generation'
+  const render = 'officeKit/render'
   try {
     const generationRequest = envelope(generation, {})
     expect(await (await carrier.fetch(`/api/${generation}`, init(generationRequest))).json()).toEqual(generationRequest)
@@ -106,7 +106,8 @@ it('admits native Office previews and authorizes the actual source path before f
     await expect(carrier.fetch(`/api/${generation}`, init(envelope(render, { workspaceFileScopeId: 'session', path: '../outside.docx' })))).rejects.toThrow('ENT_REMOTE_DENIED')
     await expect(carrier.fetch(`/api/${render}`, init(envelope(generation, {})))).rejects.toThrow('ENT_REMOTE_DENIED')
     await expect(carrier.fetch(`/api/${render}`, init({ args: { workspaceFileScopeId: 'session', path: 'inside.docx' } }))).rejects.toThrow()
-    await expect(carrier.fetch('/api/officeToPdf/convert', init(envelope('officeToPdf/convert', {})))).rejects.toThrow('ENT_REMOTE_DENIED')
+    await expect(carrier.fetch('/api/officeToPdf/render', init(envelope('officeToPdf/render', {})))).rejects.toThrow('ENT_REMOTE_DENIED')
+    await expect(carrier.fetch('/api/officeKit/convert', init(envelope('officeKit/convert', {})))).rejects.toThrow('ENT_REMOTE_DENIED')
     await expect(carrier.fetch(`/api/${render}`, init(envelope(render, { workspaceFileScopeId: 'session', path: 'x'.repeat(65_536) })))).rejects.toThrow('ENT_REMOTE_LIMIT')
     expect(forwarded).toBe(4)
     expect(carrier.signal?.aborted).toBe(false)

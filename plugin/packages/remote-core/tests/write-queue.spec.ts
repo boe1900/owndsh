@@ -46,16 +46,18 @@ it('selects small interactive commands ahead of queued file chunks and ordinary 
   const sent: string[] = []
   const queue = new LinkWriteQueue(async frame => { if ('id' in frame) sent.push(frame.id) }, vi.fn())
   const ops = [
+    ['preview', '/api/officeKit/render'],
     ['upload', '/api/session/uploadFileBinary?name=f'],
     ['browse', '/api/session/list'],
     ['stop', '/api/session/cancel'],
+    ['select', '/api/session/selectModel'],
     ['approval', '/api/$events/result'],
   ] as const
   await Promise.all(ops.map(([id, path]) => {
     const frame = { kind: 'data', bytes: new Uint8Array(256), last: true, id } as const
     return queue.send(frame, priorityOf(frame, httpTraffic(path)))
   }))
-  expect(sent).toEqual(['stop', 'approval', 'browse', 'upload'])
+  expect(sent).toEqual(['stop', 'select', 'approval', 'browse', 'preview', 'upload'])
   expect(priorityOf(file('large-mux'), 'interactive')).toBe('bulk')
 })
 

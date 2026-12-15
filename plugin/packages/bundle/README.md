@@ -2,7 +2,7 @@
 
 OwnDsh 的 DeepSeek Harness 官方扩展点插件。它把 DSH Desktop 或 Harness Web 连接到自托管 OwnDsh Server，让员工使用企业身份、受管模型和受管插件，而不在本机保存供应商 API Key。
 
-> 本包版本为 `0.2.0`，面向 Harness `0.3.0-rc.2`，Node.js 版本要求为 `^24.22.3 || >=26.13.1`。请先升级 OwnDsh Server 至 0.2.0，再升级插件。
+> 本包版本为 `0.2.1`，面向 Harness `0.3.0-rc.2`，Node.js 版本要求为 `^24.22.3 || >=26.13.1`。请先升级 OwnDsh Server 至 0.2.0，再升级插件。
 
 ## 安装
 
@@ -39,6 +39,21 @@ Harness 的 settings 服务保存 Server 地址。企业登录使用官方 autho
 主动退出、设备撤销、成员停用、改密或 30 天有效期结束后需要重新登录。
 
 闲置时没有企业 SSE、定时配置请求或提前续期。请求遇到 Access Token 到期才续期，并合并并发续期；服务端认证 401 最多续期重试一次。Refresh Token 失效时显示登录门禁，网络故障保留凭据供下次请求重试。打开 OwnDsh 设置或点击刷新时更新目录；页面复用 Harness 已有通知读取本机状态，登录中仅作有截止时间的临时查询。
+
+## 远程选择模型
+
+远程页面通过被控设备上的插件读取 DSH 的 `models/catalog`。如果这里报 `ENT_REMOTE_DENIED`，请核对被控端插件与原生工作区的版本。更新插件并重启被控端后重新连接，无需撤销设备或清除会话。
+
+如果模型切换成功，但续聊报 `MODEL_SWITCH_COMPACTION_FAILED` 且提示 `leaving no pressure budget`，请检查目标模型的真实上下文窗口、最大输出和压缩预留。DSH rc.2 默认额外预留 65,536 个 token。对于窗口为 65,536、最大输出为 4,096 的模型，可以在实际使用的 Agent 预设内，找到 `compaction` 组下的 `compaction-basic`，将下列策略合并到它的 `config` 中。
+
+```yaml
+modelPolicies:
+  - provider: enterprise-openai-completions
+    model: your-model-alias
+    headroomTokens: 4096
+```
+
+将 `provider` 和 `model` 换成错误信息中的实际路由与模型别名。同一路由已有策略时直接修改该项。Web 预设有各自的压缩配置，修改顶层 `compaction-basic` 对这些预设无效。验证时在同一会话先得到一次回复，再切到目标模型继续发送。
 
 ## 更新与卸载
 

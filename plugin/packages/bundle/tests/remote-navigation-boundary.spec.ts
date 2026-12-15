@@ -8,6 +8,7 @@ const methods = [
   'pluginManager/inspect', 'pluginManager/listVersions', 'pluginManager/setBundleEnabled', 'pluginManager/setPluginEnabled',
   'pluginManager/removeBundle', 'pluginManager/installBundle', 'pluginManager/updateBundle', 'pluginManager/waitForInstall', 'pluginManager/cancelInstall',
   'pluginRegistryProbe/fastest', 'pluginMarket/listIndexes', 'pluginMarket/setIndexes', 'pluginMarket/search', 'pluginMarket/readEntryDetail',
+  'pluginRecommendations/describe',
   'schedule/catalog', 'schedule/deliveryLimits', 'schedule/create', 'schedule/edit', 'schedule/run', 'schedule/history', 'schedule/deleteInactive',
 ]
 const image = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 255])
@@ -64,7 +65,7 @@ it('forwards native plugin and schedule requests without changing or replaying t
       expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes)
       expect(test.requests.at(-1)).toEqual({ path: `/api/${method}`, cookie: undefined, body: bytes })
     }
-    expect(test.requests).toHaveLength(25)
+    expect(test.requests).toHaveLength(methods.length)
     const mux = await test.carrier.openMux()
     await mux.send(JSON.stringify({ type: 'open', streamId: 'navigation-events', endpoint: '$events', payload: { args: {} } }))
     const reader = mux.messages[Symbol.asyncIterator]()
@@ -80,7 +81,7 @@ it('forwards native plugin and schedule requests without changing or replaying t
       await expect(test.carrier.fetch(path, rpcInit('schedule/catalog').init)).rejects.toThrow('ENT_REMOTE_DENIED')
     }
     await expect(test.carrier.fetch('/api/schedule/catalog', { method: 'GET', headers: {} })).rejects.toThrow('ENT_REMOTE_DENIED')
-    expect(test.requests).toHaveLength(25)
+    expect(test.requests).toHaveLength(methods.length)
     expect(test.carrier.signal?.aborted).toBe(false)
   } finally { await test.close() }
 })
