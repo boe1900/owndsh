@@ -1,4 +1,9 @@
 const messages: Record<string, string> = {
+  ENT_REMOTE_MEMBER_CHANGED: '登录账号已切换。请返回管控台，重新选择设备。',
+  ENT_REMOTE_IDENTITY_CHANGED: '设备身份已变化，已停止重连。请返回管控台确认目标设备。',
+  ENT_PLATFORM_UNAVAILABLE: '暂时无法连接管控台，请检查网络后重试。',
+  ENT_REMOTE_NETWORK: '网络连接中断，请检查网络后重新连接。',
+  ENT_REMOTE_DIRECT_LOST: '设备直连已中断，请重新连接。',
   ENT_AUTH_REQUIRED: '登录已失效，请重新登录。',
   ENT_DEVICE_REVOKED: '设备已撤销，远控已关闭。',
   ENT_PERMISSION_DENIED: '当前账号没有远控权限。',

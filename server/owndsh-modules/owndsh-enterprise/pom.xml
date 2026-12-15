@@ -12,7 +12,25 @@
     <artifactId>owndsh-enterprise</artifactId>
     <description>企业 Agent 治理领域与 PostgreSQL 基础设施</description>
 
+    <properties>
+        <grpc.version>1.80.0</grpc.version>
+    </properties>
     <dependencies>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>33.5.0-jre</version>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-netty-shaded</artifactId>
+            <version>${grpc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
+            <version>${grpc.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.owndsh</groupId>
             <artifactId>owndsh-system</artifactId>

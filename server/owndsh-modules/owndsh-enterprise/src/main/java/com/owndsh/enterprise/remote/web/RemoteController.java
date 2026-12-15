@@ -97,7 +97,7 @@ public final class RemoteController {
         if (expectedRevision < 0) throw new IllegalArgumentException("If-Match 必须为非负 revision");
         EnterpriseRequestContext context = contexts.resolve(request);
         var revoked = remote.revokeLease(context, linkId, expectedRevision);
-        gateway.closeRevokedLink(linkId);
+        gateway.closeRevokedLink(revoked.deviceId(), linkId);
         return new EnterpriseResponse<>(RemoteLeaseView.revoked(revoked), context.requestId());
     }
 }

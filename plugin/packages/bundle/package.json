@@ -35,6 +35,10 @@
   "files": [
     "lib/index.js",
     "lib/index.js.map",
+    "lib/peer-worker.js",
+    "lib/peer-worker.js.map",
+    "lib/peer-native.js",
+    "lib/peer-native.js.map",
     "lib/client.js",
     "lib/client.js.map",
     "lib/types/**/*.d.ts",
@@ -62,6 +66,8 @@
     "pack": "pnpm pack"
   },
   "dependencies": {
+    "https-proxy-agent": "9.1.0",
+    "werift": "0.26.0",
     "ws": "8.21.3"
   },
   "peerDependencies": {
@@ -132,5 +138,8 @@
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1"
+  },
+  "optionalDependencies": {
+    "@roamhq/wrtc": "0.10.0"
   }
 }

@@ -2,7 +2,6 @@ package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.domain.RemoteControlException;
 import io.netty.channel.embedded.EmbeddedChannel;
-import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,6 +19,27 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
     private static final String NEW_LINK = "rln_01ARZ3NDEKTSV4RRFFQ69G5FAW";
     private static final String NEW_CONTROLLER = "ctl_01ARZ3NDEKTSV4RRFFQ69G5FAW";
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void closingHelloCannotReplaceAHealthyPeerAfterAuthorization(boolean host) {
+        try (var pair = new Pair()) {
+            pair.connect(); pair.handshake(); pair.acquire();
+            var stale = new EmbeddedChannel(new RemoteWebSocketHandler(JSON, RemoteProtocol.MAX_FRAME_BYTES, pair.gateway));
+            try {
+                stale.attr(RemoteUpgradeAuthHandler.PEER_IDENTITY).set(new RemotePeerIdentity("tenant", 1, "harness", "installation"));
+                stale.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> {
+                    RemoteWebSocketHandler.markClosing(stale);
+                    return true;
+                });
+                send(stale, "hello", hello(host ? "host" : "controller", host ? HOST_ID : CONTROLLER_ID));
+                assertThat((Object) stale.readOutbound()).isNull();
+                assertThat(pair.gateway.currentConnection(HOST_ID)).contains(LINK_ID);
+                pair.controller.writeInbound(relay(0));
+                assertRelay(pair.host, LINK_ID, 0);
+            } finally { stale.finishAndReleaseAll(); }
+        }
+    }
 
     @Test
     void adminRevocationClosesBothEndsWithoutWaitingForDataOrHeartbeat() {
@@ -48,7 +68,7 @@ class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
             assertThat(pair.host.isActive()).isTrue();
             send(pair.host, "presence.update", "\"state\":\"READY\",\"remoteEnabled\":true,\"capabilities\":[\"remote.connect\"]");
             assertThat(pair.authorizer.presenceTime).isEqualTo(pair.clock.millis());
-            pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
+            pair.controller.writeInbound(relay(0));
             assertThat((Object) pair.host.readOutbound()).isNull();
         }
     }
@@ -80,10 +100,10 @@ class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
                     .isInstanceOfSatisfying(RemoteControlException.class, error -> assertThat(error.code()).isEqualTo("ENT_REMOTE_BUSY"));
                 send(pair.host, "connect.reject", link() + ",\"code\":\"ENT_REMOTE_BUSY\",\"message\":\"late\"");
                 send(pair.host, "connection.lease.release", lease());
-                pair.host.writeInbound(new TextWebSocketFrame(relay(0)));
+                pair.host.writeInbound(relay(0));
                 assertThat((Object) pair.host.readOutbound()).isNull();
                 assertThat((Object) next.readOutbound()).isNull();
-                send(pair.host, "connect.accept", "\"linkId\":\"" + NEW_LINK + "\",\"expiresAt\":0");
+                send(pair.host, "connect.accept", "\"linkId\":\"" + NEW_LINK + "\",\"expiresAt\":0" + handshake(48));
                 assertThat(read(next).path("type").asText()).isEqualTo("connect.accept");
                 assertThat(pair.gateway.currentConnection(HOST_ID)).contains(NEW_LINK);
                 assertThat(pair.authorizer.revoked).containsExactly(LINK_ID);
@@ -169,7 +189,7 @@ class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
                     pair.controller.advanceTimeBy(1, TimeUnit.SECONDS);
                     pair.controller.runScheduledPendingTasks();
                 } else {
-                    pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
+                    pair.controller.writeInbound(relay(0));
                 }
             });
             try {
@@ -196,7 +216,7 @@ class RemoteGatewayDisconnectTest extends RemoteGatewayFixture {
             pair.authorizer.presenceCleanupFails = !releaseFails;
             pair.host.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> false);
 
-            pair.controller.writeInbound(new TextWebSocketFrame(relay(0)));
+            pair.controller.writeInbound(relay(0));
 
             assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
             assertThat(pair.host.isActive()).isFalse();

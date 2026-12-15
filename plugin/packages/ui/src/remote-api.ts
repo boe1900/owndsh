@@ -1,4 +1,4 @@
-import { z, zRemoteDevice } from '@owndsh/contracts'
+import { z, zRemoteDevice, zRemoteLinkStats } from '@owndsh/contracts'
 
 export type RemoteDevice = z.infer<typeof zRemoteDevice>
 
@@ -41,12 +41,17 @@ export function remoteDeviceUnavailable(device: RemoteDevice): string | undefine
   return undefined
 }
 
+const diagnosticsSchema = z.strictObject({ data: z.strictObject({ recoveries: z.number().int().nonnegative(), stats: zRemoteLinkStats.nullable() }) })
+export type RemoteDiagnostics = z.infer<typeof diagnosticsSchema>['data']
+
 export interface RemoteLocalApi {
+  diagnostics(view: RemoteView, signal: AbortSignal): Promise<RemoteDiagnostics>
+  resume(view: RemoteView, networkChanged: boolean, signal: AbortSignal): Promise<void>
   status(signal: AbortSignal): Promise<boolean>
   setEnabled(enabled: boolean, signal: AbortSignal): Promise<boolean>
   devices(signal: AbortSignal): Promise<readonly RemoteDevice[]>
   open(deviceId: RemoteDevice['deviceId'], signal: AbortSignal): Promise<string>
-  state(view: RemoteView, signal: AbortSignal): Promise<'connected' | 'disconnected'>
+  state(view: RemoteView, signal: AbortSignal): Promise<'connected' | 'disconnected' | 'recovering'>
   reconnect(view: RemoteView, signal: AbortSignal): Promise<string>
   close(view: RemoteView, signal: AbortSignal): Promise<void>
 }
@@ -62,7 +67,7 @@ export function createRemoteLocalApi(request: typeof fetch): RemoteLocalApi {
   const enabledSchema = z.strictObject({ data: z.strictObject({ enabled: z.boolean() }) })
   const devicesSchema = z.strictObject({ data: z.strictObject({ items: z.array(zRemoteDevice).max(500) }) })
   const urlSchema = z.strictObject({ data: z.strictObject({ url: viewUrlSchema }) })
-  const stateSchema = z.strictObject({ data: z.strictObject({ state: z.enum(['connected', 'disconnected']) }) })
+  const stateSchema = z.strictObject({ data: z.strictObject({ state: z.enum(['connected', 'disconnected', 'recovering']) }) })
   async function json(path: string, signal: AbortSignal, body?: object, keepalive = false): Promise<unknown> {
     const response = await request(path, {
       method: body === undefined ? 'GET' : 'POST',
@@ -92,6 +97,8 @@ export function createRemoteLocalApi(request: typeof fetch): RemoteLocalApi {
     devices: async signal => decode(devicesSchema, await json(`${PREFIX}/devices`, signal)).data.items,
     open: async (deviceId, signal) => decode(urlSchema, await json(`${PREFIX}/views`, signal, { deviceId })).data.url,
     state: async (view, signal) => decode(stateSchema, await json(view.stateUrl, signal)).data.state,
+    diagnostics: async (view, signal) => decode(diagnosticsSchema, await json(`${PREFIX}/views/${view.viewId}/diagnostics`, signal)).data,
+    resume: async (view, networkChanged, signal) => { await json(`${PREFIX}/views/${view.viewId}/resume`, signal, { networkChanged }) },
     reconnect: async (view, signal) => {
       const { url } = decode(urlSchema, await json(view.reconnectUrl, signal, {})).data
       return url

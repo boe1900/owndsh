@@ -18,7 +18,22 @@ export function patchEgoClient(bytes) {
     assert.ok(to > from)
     source = source.slice(0, from) + replacement + source.slice(to)
   }
-  once(EGO_FACTORY, EGO_FACTORY + '\n const {fetch, EventSource} = globalThis.__OWNDSH_EGO_TRANSPORT__;')
+  once(EGO_FACTORY, EGO_FACTORY + '\n const fetch = (...args) => globalThis.__OWNDSH_EGO_TRANSPORT__.fetch(...args);\n function EventSource(...args) { return new globalThis.__OWNDSH_EGO_TRANSPORT__.EventSource(...args); }')
+  // Resume the two passive EventSource subscriptions after a fresh, authenticated link.
+  const listen = 'document.addEventListener("visibilitychange", this.onDocumentVisibility);'
+  const unlisten = 'document.removeEventListener("visibilitychange", this.onDocumentVisibility);'
+  once(listen, listen + `
+    this.onWorkspaceResume = () => {
+      this.closeStream();
+      if (this.visible && !this.disposed) this.openStream();
+    };
+    window.addEventListener("owndsh-ego-resume", this.onWorkspaceResume);`)
+  once(unlisten, unlisten + '\n window.removeEventListener("owndsh-ego-resume", this.onWorkspaceResume);')
+  once('var offProbeRelay = frameRelaySubscribe', `
+    const resumeProbe = () => { closeProbeSse(); openProbeSse(); };
+    window.addEventListener("owndsh-ego-resume", resumeProbe);
+    var offProbeRelay = frameRelaySubscribe`)
+  once('probeDisposed = true;', 'probeDisposed = true;\n window.removeEventListener("owndsh-ego-resume", resumeProbe);')
   once('function apply(ctx) {', 'function apply(ctx) {\n if (!globalThis.__OWNDSH_EGO_TRANSPORT__?.available) return;')
   removeBetween('var controller = new EgoBrowserSettingsController();', 'var getOptionalService =')
   removeBetween('var residentState = React.useState(null);', 'var presetState =', 'var residentInfo = null;\n')

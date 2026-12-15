@@ -127,9 +127,16 @@ public final class JdbcRemoteDeviceStore implements RemoteDeviceStore {
     }
 
     @Override
-    public Optional<RemoteDeviceSnapshot> findWithIdentityKey(String tenantId, long deviceId, String publicKey, Instant now) {
-        return jdbc.query(FIND + " and c.identity_public_key = ?", mapper(now),
-            tenantId, deviceId, Base64.getUrlDecoder().decode(publicKey)).stream().findFirst();
+    public Optional<RemoteDeviceSnapshot> findAuthorizedTarget(String tenantId, long userId, long deviceId, String publicKey, UUID source, Instant now) {
+        // Match both installations in one snapshot. Console sessions do not have a source installation.
+        String sql = FIND + " and d.user_id = ? and c.identity_public_key = ?";
+        byte[] key = Base64.getUrlDecoder().decode(publicKey);
+        if (source == null) return jdbc.query(sql, mapper(now), tenantId, deviceId, userId, key).stream().findFirst();
+        return jdbc.query(sql + """
+             and exists (select 1 from ent_device s
+                         where s.tenant_id = d.tenant_id and s.user_id = d.user_id and s.id <> d.id
+                           and s.installation_id = ? and s.status = 'ACTIVE')
+            """, mapper(now), tenantId, deviceId, userId, key, source).stream().findFirst();
     }
 
     @Override

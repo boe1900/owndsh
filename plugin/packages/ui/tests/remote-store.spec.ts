@@ -14,6 +14,8 @@ const device: RemoteDevice = {
 
 function api() {
   return {
+    diagnostics: vi.fn<RemoteLocalApi['diagnostics']>().mockResolvedValue({ stats: null, recoveries: 0 }),
+    resume: vi.fn<RemoteLocalApi['resume']>().mockResolvedValue(undefined),
     status: vi.fn<RemoteLocalApi['status']>().mockResolvedValue(false),
     devices: vi.fn<RemoteLocalApi['devices']>().mockResolvedValue([{ ...device, capabilities: ['remote.connect'] }]),
     setEnabled: vi.fn<RemoteLocalApi['setEnabled']>().mockResolvedValue(true),
@@ -179,4 +181,18 @@ describe('fixed remote workspace lifecycle', () => {
     expect(remote.state).toHaveBeenCalledTimes(2)
     stopAgain()
   })
+})
+
+it('resumes the active link and rechecks state without polling diagnostics', async () => {
+  const remote = api()
+  const store = new RemoteWorkspaceStore(remote, view, vi.fn())
+  const stop = store.subscribe(vi.fn())
+  await flush()
+  await store.resume(true)
+  stop()
+  await store.resume(false)
+  expect(remote.resume).toHaveBeenCalledOnce()
+  expect(remote.resume).toHaveBeenCalledWith(view, true, expect.any(AbortSignal))
+  expect(remote.state).toHaveBeenCalledTimes(2)
+  expect(remote.diagnostics).not.toHaveBeenCalled()
 })

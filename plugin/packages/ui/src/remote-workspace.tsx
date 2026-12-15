@@ -1,8 +1,8 @@
 import { Button, Modal, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
-import { ArrowLeft, CircleAlert, Laptop, LoaderCircle, Monitor, RefreshCw } from 'lucide-react'
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
+import { Activity, ArrowLeft, CircleAlert, Laptop, LoaderCircle, Monitor, RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { ConfirmAction } from './confirm-action.js'
-import { remoteDeviceUnavailable, type RemoteLocalApi } from './remote-api.js'
+import { remoteDeviceUnavailable, type RemoteDiagnostics, type RemoteLocalApi } from './remote-api.js'
 import { RemoteDeviceStore, type RemoteWorkspaceStore } from './remote-store.js'
 import styles from './remote-workspace.module.css'
 
@@ -55,17 +55,73 @@ export function RemoteDeviceDialog({ api, onClose }: { readonly api: RemoteLocal
 
 export function RemoteWorkspaceBanner({ store }: { readonly store: RemoteWorkspaceStore }): ReactNode {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
+  const [details, setDetails] = useState(false)
   useEffect(() => {
-    const check = () => { if (document.visibilityState === 'visible') void store.check() }
-    document.addEventListener('visibilitychange', check)
-    return () => document.removeEventListener('visibilitychange', check)
+    let pending: ReturnType<typeof setTimeout> | undefined
+    const resume = () => { if (document.visibilityState === 'visible' && !pending) void store.resume(false) }
+    const changed = () => {
+      if (pending !== undefined) return
+      pending = setTimeout(() => { pending = undefined; void store.resume(true) }, 500)
+    }
+    const connection = (navigator as Navigator & { connection?: EventTarget }).connection
+    document.addEventListener('visibilitychange', resume)
+    document.addEventListener('resume', resume)
+    window.addEventListener('online', changed)
+    connection?.addEventListener('change', changed)
+    return () => {
+      clearTimeout(pending)
+      document.removeEventListener('visibilitychange', resume)
+      document.removeEventListener('resume', resume)
+      window.removeEventListener('online', changed)
+      connection?.removeEventListener('change', changed)
+    }
   }, [store])
   return <div className={styles.banner} data-remote-workspace={store.view.deviceId}>
     <Monitor size={16} aria-hidden />
     <span className={styles.bannerLabel} title={store.view.name}>远程 · {store.view.name}</span>
-    <span className={styles.connection} role="status" data-connected={state.kind === 'connected'}>{state.kind === 'connected' ? '已连接' : state.kind === 'checking' ? '检查连接中' : state.kind === 'reconnecting' ? '重连中' : '已断开'}</span>
+    <button type="button" className={styles.connection} title="查看连接详情" aria-haspopup="dialog" onClick={() => setDetails(true)} data-connected={state.kind === 'connected'}>{state.kind === 'connected' ? '已连接' : state.kind === 'checking' ? '检查连接中' : state.kind === 'reconnecting' ? '重连中' : '已断开'}<Activity size={14} aria-hidden /></button>
+    {details && state.kind === 'connected' && <ConnectionDetails store={store} close={() => setDetails(false)} />}
     <Button size="sm" variant="ghost" icon={<ArrowLeft size={14} />} onClick={() => store.returnLocal()}>返回本机</Button>
   </div>
+}
+
+const routes = { relay: '平台中继', lan: '局域网直连', p2p: '点对点直连', turn: 'TURN 中继', webrtc: 'WebRTC' }
+const directStates = { policy: '平台要求使用中继', unsupported: '当前环境不支持直连', probing: '正在尝试直连', cooldown: '稍后重试直连', active: 'WebRTC 已启用' }
+
+function traffic(bytes: number): string {
+  return bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KiB` : `${(bytes / 1048576).toFixed(1)} MiB`
+}
+
+function ConnectionDetails({ store, close }: { store: RemoteWorkspaceStore; close(): void }): ReactNode {
+  const [revision, refresh] = useState(0)
+  const [details, setDetails] = useState<RemoteDiagnostics | null>()
+  useEffect(() => {
+    const controller = new AbortController()
+    setDetails(undefined)
+    void store.api.diagnostics(store.view, AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]))
+      .then(value => { if (!controller.signal.aborted) setDetails(value) })
+      .catch(() => { if (!controller.signal.aborted) setDetails(null) })
+    return () => controller.abort()
+  }, [store, revision])
+  const stats = details?.stats
+  const rtt = stats?.rttMs
+  const quality = rtt == null ? '测量中' : rtt < 100 ? '流畅' : rtt < 300 ? '一般' : '延迟较高'
+  const seconds = Math.floor((stats?.connectedMs ?? 0) / 1000)
+  return <Modal open onClose={close} title="连接详情" description={store.view.name} closeLabel="关闭"
+    className={styles.detailsDialog ?? ''}
+    footer={<Button size="sm" variant="outline" icon={<RefreshCw size={14} />} disabled={details === undefined}
+      onClick={() => refresh(n => n + 1)}>刷新</Button>}>
+    {details === undefined ? <p role="status">正在读取连接信息…</p> : !stats ? <p role="status">暂时无法获取连接信息。</p> :
+      <dl className={styles.stats}>
+        <dt>传输路径</dt><dd>{routes[stats.route]}</dd>
+        <dt>连接策略</dt><dd>{directStates[stats.direct]}</dd>
+        <dt>往返延迟</dt><dd>{rtt == null ? quality : `${rtt} ms · ${quality}`}</dd>
+        <dt>本次连接</dt><dd>{Math.floor(seconds / 60)} 分 {seconds % 60} 秒</dd>
+        <dt>发送 / 接收</dt><dd>{traffic(stats.sentBytes)} / {traffic(stats.receivedBytes)}</dd>
+        <dt>等待发送</dt><dd>{stats.queueDepth} 项</dd>
+        <dt>自动恢复</dt><dd>{details.recoveries} 次</dd>
+      </dl>}
+  </Modal>
 }
 
 export function RemoteWorkspaceBarrier({ store }: { readonly store: RemoteWorkspaceStore }): ReactNode {

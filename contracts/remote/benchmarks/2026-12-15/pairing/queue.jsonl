@@ -1,0 +1,5 @@
+{"variant":"current","n":0,"count":8,"size":262144,"rtt":40,"bytesPerMs":4096,"ms":779.5510049999998,"smallMs":45.39487400000007,"frames":130,"wireBytes":2112374,"requests":9,"cpuMs":293.018}
+{"variant":"current","n":1,"count":8,"size":262144,"rtt":40,"bytesPerMs":4096,"ms":772.4141979999999,"smallMs":55.118555000000015,"frames":130,"wireBytes":2112374,"requests":9,"cpuMs":240.824}
+{"variant":"current","n":2,"count":8,"size":262144,"rtt":40,"bytesPerMs":4096,"ms":733.347092,"smallMs":46.92537799999991,"frames":130,"wireBytes":2112374,"requests":9,"cpuMs":209.887}
+{"variant":"current","n":3,"count":8,"size":262144,"rtt":40,"bytesPerMs":4096,"ms":731.5197909999997,"smallMs":52.00615000000016,"frames":130,"wireBytes":2112374,"requests":9,"cpuMs":231.051}
+{"variant":"current","n":4,"count":8,"size":262144,"rtt":40,"bytesPerMs":4096,"ms":840.8443930000003,"smallMs":43.58243499999935,"frames":130,"wireBytes":2112374,"requests":9,"cpuMs":198.502}

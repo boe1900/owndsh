@@ -48,7 +48,7 @@ class RemoteGatewayEventLoopTest extends RemoteGatewayFixture {
             try {
                 assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
                 pair.controller.eventLoop().submit(() -> {
-                    for (int i = 0; i < 256; i++) pair.controller.pipeline().fireChannelRead(new TextWebSocketFrame(relay(i)));
+                    for (int i = 0; i < 256; i++) pair.controller.pipeline().fireChannelRead(relay(i));
                 }).get(5, TimeUnit.SECONDS);
                 assertThat(pending.writes).isEmpty();
                 assertThat(pair.controller.received).isEmpty();
@@ -59,7 +59,7 @@ class RemoteGatewayEventLoopTest extends RemoteGatewayFixture {
                 assertThat(pair.authorizer.releases).isEqualTo(1);
             } finally { release.countDown(); }
             pair.host.eventLoop().submit(() -> {
-                assertThat(pending.textCount()).isEqualTo(256);
+                assertThat(pending.binaryCount()).isEqualTo(256);
                 assertThat(pending.closes).isEqualTo(1);
                 pending.failPending();
                 assertReleased(pending);
@@ -90,9 +90,9 @@ class RemoteGatewayEventLoopTest extends RemoteGatewayFixture {
             RemotePendingWrites pending = new RemotePendingWrites();
             pair.host.eventLoop().submit(() -> pair.host.pipeline().addFirst(pending)).get(5, TimeUnit.SECONDS);
             pair.controller.eventLoop().submit(() -> {
-                for (int i = 0; i < 256; i++) pair.controller.pipeline().fireChannelRead(new TextWebSocketFrame(relay(i)));
+                for (int i = 0; i < 256; i++) pair.controller.pipeline().fireChannelRead(relay(i));
             }).get(5, TimeUnit.SECONDS);
-            pair.host.eventLoop().submit(() -> assertThat(pending.textCount()).isEqualTo(256)).get(5, TimeUnit.SECONDS);
+            pair.host.eventLoop().submit(() -> assertThat(pending.binaryCount()).isEqualTo(256)).get(5, TimeUnit.SECONDS);
             ((RejectingEventLoop) pair.host.eventLoop()).rejectNext.set(true);
             pair.controller.input(relay(256));
             assertThat(pair.controller.readJson().path("code").asText()).isEqualTo("ENT_REMOTE_UNAVAILABLE");
@@ -120,10 +120,7 @@ class RemoteGatewayEventLoopTest extends RemoteGatewayFixture {
             initialize(controller, "controller", CONTROLLER_ID);
             assertThat(host.eventLoop()).isNotSameAs(controller.eventLoop());
             controller.input(control("connect.request", request(HOST_ID, CONTROLLER_ID, LINK_ID))); host.readJson();
-            host.input(control("connect.accept", link() + ",\"expiresAt\":0")); controller.readJson();
-            controller.input(control("transport.selected", link() + ",\"kind\":\"relay\"")); host.readJson();
-            controller.input(control("secure.handshake", handshake(0))); host.readJson();
-            host.input(control("secure.handshake", handshake(1))); controller.readJson();
+            host.input(control("connect.accept", link() + ",\"expiresAt\":0" + handshake(48))); controller.readJson();
             controller.input(control("connection.lease.acquire", lease())); host.readJson(); controller.readJson();
             host.submitted.clear();
         }
@@ -173,7 +170,10 @@ class RemoteGatewayEventLoopTest extends RemoteGatewayFixture {
         }
 
         private void input(String message) throws Exception {
-            eventLoop().submit(() -> pipeline().fireChannelRead(new TextWebSocketFrame(message))).get(5, TimeUnit.SECONDS);
+            input(new TextWebSocketFrame(message));
+        }
+        private void input(WebSocketFrame frame) throws Exception {
+            eventLoop().submit(() -> pipeline().fireChannelRead(frame)).get(5, TimeUnit.SECONDS);
         }
         private JsonNode readJson() throws InterruptedException {
             String message = received.poll(5, TimeUnit.SECONDS);

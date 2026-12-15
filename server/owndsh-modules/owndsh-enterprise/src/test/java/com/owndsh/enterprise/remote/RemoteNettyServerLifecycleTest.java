@@ -4,10 +4,14 @@ import io.netty.handler.ssl.util.SelfSignedCertificate;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.time.Clock;
 import java.net.ServerSocket;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -28,6 +32,8 @@ import javax.net.ssl.SSLParameters;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
+import static com.owndsh.enterprise.remote.RemoteGatewayFixture.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -101,6 +107,116 @@ class RemoteNettyServerLifecycleTest {
             if (socket != null) socket.sendClose(WebSocket.NORMAL_CLOSURE, "test").orTimeout(2, TimeUnit.SECONDS).exceptionally(ignored -> null).join();
             lifecycle.stop();
             client.close();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true,true", "false,false", "false,true"})
+    void relaysFragmentedMessagesAndDistinguishesHostCloseFromNetworkLoss(boolean graceful, boolean relayOnly) throws Exception {
+        var properties = new RemoteNettyProperties();
+        properties.setEnabled(true);
+        properties.setBindAddress("127.0.0.1");
+        properties.setPort(freePort());
+        var authorizer = new FakeAuthorizer(Clock.systemUTC());
+        authorizer.relayOnly = relayOnly;
+        var gateway = new RemoteGateway(JSON, authorizer);
+        var server = new RemoteNettyServerLifecycle(properties, JSON,
+            token -> Optional.of(new RemotePeerIdentity("tenant", 1, "harness", token)),
+            gateway, Set.of(), "enterprise-admin");
+        server.start();
+        try (var client = HttpClient.newHttpClient()) {
+            var uri = URI.create("ws://127.0.0.1:" + properties.getPort() + RemoteProtocol.WEBSOCKET_PATH);
+            var host = new RelayListener(relayOnly);
+            var controller = new RelayListener(relayOnly);
+            WebSocket hostSocket = host.open(client, uri, "host", HOST_ID);
+            WebSocket controlSocket = controller.open(client, uri, "controller", CONTROLLER_ID);
+            try {
+                host.expectControl(controlSocket, "connect.request", request(HOST_ID, CONTROLLER_ID, LINK_ID));
+                controller.expectControl(hostSocket, "connect.accept", link() + handshake(48));
+                host.expectControl(controlSocket, "connection.lease.acquire", lease());
+                controller.expectType("connection.lease.acquire");
+
+                byte[] outgoing = relayBytes(LINK_ID, 0, 65_536);
+                controlSocket.sendBinary(ByteBuffer.wrap(outgoing, 0, 3), false).get(5, TimeUnit.SECONDS);
+                controlSocket.sendBinary(ByteBuffer.wrap(outgoing, 3, outgoing.length - 3), true).get(5, TimeUnit.SECONDS);
+                assertArrayEquals(outgoing, host.binary.poll(5, TimeUnit.SECONDS));
+                byte[] reply = relayBytes(LINK_ID, 0, 17);
+                hostSocket.sendBinary(ByteBuffer.wrap(reply), true).get(5, TimeUnit.SECONDS);
+                assertArrayEquals(reply, controller.binary.poll(5, TimeUnit.SECONDS));
+                if (graceful) hostSocket.sendClose(WebSocket.NORMAL_CLOSURE, "done").get(5, TimeUnit.SECONDS);
+                else hostSocket.abort();
+                var close = JSON.readTree(controller.text.poll(5, TimeUnit.SECONDS));
+                assertEquals("close", close.path("kind").asText());
+                assertEquals(graceful ? "ENT_REMOTE_CLOSED" : "ENT_REMOTE_NETWORK", close.path("code").asText());
+            } finally {
+                hostSocket.abort();
+                controlSocket.abort();
+            }
+        } finally {
+            server.stop();
+        }
+    }
+
+    static final class RelayListener implements WebSocket.Listener {
+        final LinkedBlockingQueue<String> text = new LinkedBlockingQueue<>();
+        final LinkedBlockingQueue<byte[]> binary = new LinkedBlockingQueue<>();
+        private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        private final StringBuilder message = new StringBuilder();
+
+        private final boolean relayOnly;
+
+        RelayListener(boolean relayOnly) { this.relayOnly = relayOnly; }
+
+        WebSocket open(HttpClient client, URI uri, String role, String id) throws Exception {
+            return open(client, uri, role, id, KEY);
+        }
+
+        WebSocket open(HttpClient client, URI uri, String role, String id, String key) throws Exception {
+            WebSocket socket = client.newWebSocketBuilder().header("Authorization", "Bearer " + role)
+                .buildAsync(uri, this).get(5, TimeUnit.SECONDS);
+            expectControl(socket, "hello", hello(role, id).replace(KEY, key));
+            return socket;
+        }
+
+        void expectControl(WebSocket sender, String type, String fields) throws Exception {
+            sender.sendText(control(type, fields), true).get(5, TimeUnit.SECONDS);
+            expectType("hello".equals(type) ? "hello.ack" : type);
+        }
+
+        void expectType(String type) throws InterruptedException {
+            String frame = text.poll(5, TimeUnit.SECONDS);
+            assertTrue(frame != null, "missing " + type);
+            var response = JSON.readTree(frame);
+            assertEquals(type, response.path("type").asText());
+            if ("hello.ack".equals(type)) {
+                assertTrue(response.at("/payload/relayOnly").isBoolean());
+                assertEquals(relayOnly, response.at("/payload/relayOnly").asBoolean());
+                assertEquals(HASH, response.at("/payload/protocolSha256").asText());
+            }
+        }
+
+        @Override
+        public CompletionStage<?> onText(WebSocket socket, CharSequence data, boolean last) {
+            message.append(data);
+            if (last) {
+                text.add(message.toString());
+                message.setLength(0);
+            }
+            socket.request(1);
+            return null;
+        }
+
+        @Override
+        public CompletionStage<?> onBinary(WebSocket socket, ByteBuffer data, boolean last) {
+            byte[] part = new byte[data.remaining()];
+            data.get(part);
+            bytes.writeBytes(part);
+            if (last) {
+                binary.add(bytes.toByteArray());
+                bytes.reset();
+            }
+            socket.request(1);
+            return null;
         }
     }
 
@@ -215,7 +331,7 @@ class RemoteNettyServerLifecycleTest {
         return authorizer;
     }
 
-    private static int freePort() throws IOException {
+    static int freePort() throws IOException {
         try (ServerSocket socket = new ServerSocket(0)) {
             return socket.getLocalPort();
         }

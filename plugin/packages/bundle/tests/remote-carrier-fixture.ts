@@ -4,11 +4,12 @@ import type { DshCarrierContext } from '../src/remote/dsh-carrier.js'
 
 type Ports = Pick<DshCarrierContext, 'connection' | 'typertGateway'>
 type Open = Ports['typertGateway']['wireStream']['open']
+type StreamSource = (...args: Parameters<Open>) => ReturnType<Open> | Awaited<ReturnType<Open>>
 
 export function nativeGatewayFixture({
-  open = async function* () {},
+  open = async () => (async function* () {})(),
   onRelease,
-}: { open?: Open; onRelease?: () => void } = {}): Ports {
+}: { open?: StreamSource; onRelease?: () => void } = {}): Ports {
   return {
     connection: {
       authentication: { register: () => async () => {} },
@@ -23,7 +24,7 @@ export function nativeGatewayFixture({
       }),
     },
     typertGateway: {
-      wireStream: { open, failure: () => ({ code: 'gateway/internal', message: 'Fixture stream failed.', details: {} }) },
+      wireStream: { open: async (...args) => open(...args), failure: () => ({ code: 'gateway/internal', message: 'Fixture stream failed.', details: {} }) },
     },
   }
 }

@@ -10,6 +10,7 @@ import com.owndsh.enterprise.device.domain.DeviceStatus;
 import com.owndsh.enterprise.remote.domain.EmployeeRemoteTicket;
 import com.owndsh.enterprise.remote.RemoteNettyProperties;
 import com.owndsh.enterprise.remote.RemoteProtocol;
+import com.owndsh.enterprise.remote.RemoteGatewayAuthorizer.RelayAccess;
 import com.owndsh.enterprise.remote.RemotePeerIdentity;
 import com.owndsh.enterprise.remote.RemoteRedisStateStore;
 import com.owndsh.enterprise.remote.domain.RemoteControlException;
@@ -171,7 +172,7 @@ public final class RemoteControlService {
         RemoteTicketState state = new RemoteTicketState(
             context.tenantId(), context.actorId(), Long.toString(device.deviceId()), linkId,
             request.controllerDeviceId(), request.controllerPublicKey(), controllerInstallationId, hostPublicKey, request.requestedCapabilities(), expiresAt,
-            controllerKind, controllerSessionId
+            controllerKind, controllerSessionId, relayOnly()
         );
         String fingerprint = fingerprint(deviceId, request) + (controllerKind == ControllerKind.HARNESS
             ? ":" + controllerInstallationId : ":CONSOLE:" + controllerSessionId);
@@ -196,6 +197,10 @@ public final class RemoteControlService {
         if (issued.linkId().equals(linkId)) {
             audit(Action.TICKET_ISSUED, context.tenantId(), issued.deviceId(), linkId, context.requestId());
         }
+        // A retried ticket can predate the administrator enabling relay-only mode.
+        if (relayOnly() && !issued.iceServers().isEmpty()) {
+            issued = new RemoteTicket(issued.ticket(), issued.linkId(), issued.deviceId(), issued.expiresAt(), List.of());
+        }
         return new IssuedTicket(issued, hostPublicKey);
     }
 
@@ -211,7 +216,7 @@ public final class RemoteControlService {
         if (epoch == 0) throw new RemoteControlException("ENT_REMOTE_LINK_NOT_FOUND");
         if (epoch < 0) throw new RevisionConflictException(expectedRevision, -epoch - 1);
         audit(Action.LEASE_REVOKED, context.tenantId(), state.deviceId(), linkId, context.requestId());
-        return new RemoteLeaseResult(linkId, "lease_" + linkId.substring(4), clock.instant(), epoch);
+        return new RemoteLeaseResult(state.deviceId(), linkId, "lease_" + linkId.substring(4), clock.instant(), epoch);
     }
 
     public void audit(Action action, String tenantId, String deviceId, String linkId, String requestId) {
@@ -260,17 +265,22 @@ public final class RemoteControlService {
         String ticket, String linkId, String deviceId, String controllerId,
         String controllerPublicKey, RemotePeerIdentity identity
     ) {
-        if (!validConsumeInput(ticket, linkId, deviceId, controllerId, controllerPublicKey)
-            || !authorizePeer(identity, "controller", controllerId, controllerPublicKey)) return Optional.empty();
+        // The bound grant below verifies both installations in the same
+        // snapshot. A second controller lookup here would predate that check.
+        if (identity == null || !validConsumeInput(ticket, linkId, deviceId, controllerId, controllerPublicKey))
+            return Optional.empty();
         Optional<String> raw = redis.read("remote:ticket:" + digest(ticket));
         if (raw.isEmpty()) return Optional.empty();
         RemoteTicketState state = read(raw.get(), RemoteTicketState.class);
         if (!matches(state, linkId, deviceId, controllerId, controllerPublicKey)
             || !state.tenantId().equals(identity.tenantId()) || state.actorId() != identity.actorId()
             || !state.expiresAt().isAfter(clock.instant()) || !matchesControllerSource(state, identity)) return Optional.empty();
-        RemoteTicketState bound = state.controllerKind() == ControllerKind.CONSOLE ? state
-            : new RemoteTicketState(state.tenantId(), state.actorId(), state.deviceId(), state.linkId(),
-                state.controllerDeviceId(), state.controllerPublicKey(), identity.deviceId(), state.hostPublicKey(), state.requestedCapabilities(), state.expiresAt());
+        // The active policy when the one-shot ticket is consumed also governs every resume.
+        RemoteTicketState bound = new RemoteTicketState(state.tenantId(), state.actorId(), state.deviceId(), state.linkId(),
+            state.controllerDeviceId(), state.controllerPublicKey(),
+            state.controllerKind() == ControllerKind.CONSOLE ? null : identity.deviceId(),
+            state.hostPublicKey(), state.requestedCapabilities(), state.expiresAt(), state.controllerKind(),
+            state.controllerSessionId(), relayOnly());
         if (!authorizedDevices(bound)) return Optional.empty();
         return redis.consumeTicket("remote:ticket:" + digest(ticket), linkId, raw.get(), writeTicketState(bound))
             ? Optional.of(bound) : Optional.empty();
@@ -282,6 +292,30 @@ public final class RemoteControlService {
         if (raw.isEmpty() || !read(raw.get(), RemoteTicketState.class).expiresAt().isAfter(clock.instant())) return Optional.empty();
         Instant expiresAt = clock.instant().plusSeconds(ttlSeconds);
         return redis.acquireLease(linkId, leaseId, raw.get(), ttlSeconds * 1000L) ? Optional.of(expiresAt) : Optional.empty();
+    }
+
+    // Resume is bound to the consumed grant, including the controller's original
+    // installation or console session. The one-shot ticket may already have expired.
+    public Optional<RemoteTicketState> resumeGrant(String linkId, String leaseId, String deviceId, String hostKey,
+        String controllerId, String controllerKey, RemotePeerIdentity identity) {
+        if (!validLeaseInput(linkId, leaseId, 1)
+            || !isPeerActive(identity, "controller", controllerId, controllerKey)) return Optional.empty();
+        return redis.leaseGrant(linkId, leaseId).map(raw -> read(raw, RemoteTicketState.class))
+            .filter(state -> state.relayOnly() == relayOnly() && matches(state, linkId, deviceId, controllerId, controllerKey)
+                && state.tenantId().equals(identity.tenantId()) && state.actorId() == identity.actorId()
+                && state.hostPublicKey().equals(hostKey) && matchesControllerSource(state, identity)
+                && authorizedDevices(state));
+    }
+
+    public Optional<Instant> rotateLease(RemoteTicketState grant, String leaseId, String nextLeaseId, int ttlSeconds) {
+        String linkId = grant.linkId();
+        if (grant.relayOnly() != relayOnly() || !validLeaseInput(linkId, leaseId, ttlSeconds)
+            || !validLeaseInput(linkId, nextLeaseId, ttlSeconds) || leaseId.equals(nextLeaseId)) return Optional.empty();
+        var presence = redis.read("remote:presence:" + grant.deviceId());
+        if (presence.isEmpty() || !authorizedDevices(grant)) return Optional.empty();
+        Instant expiresAt = clock.instant().plusSeconds(ttlSeconds);
+        return redis.rotateLease(linkId, leaseId, nextLeaseId, writeTicketState(grant), grant.deviceId(),
+            presence.get(), ttlSeconds * 1000L) ? Optional.of(expiresAt) : Optional.empty();
     }
 
     public boolean renewLease(String linkId, String leaseId, int ttlSeconds) {
@@ -306,19 +340,65 @@ public final class RemoteControlService {
         return redis.consumedLink(linkId).filter(raw -> authorizedDevices(read(raw, RemoteTicketState.class)));
     }
 
+    public void detachLease(String linkId, String leaseId) {
+        redis.detachLease(linkId, leaseId);
+    }
+
+    public boolean pendingRelay(RelayAccess access) {
+        var grant = access.grant();
+        return grant.expiresAt().isAfter(clock.instant()) && authorizedRelay(access, false)
+            && redis.consumedLink(grant.linkId()).filter(writeTicketState(grant)::equals).isPresent();
+    }
+
+    public Optional<Instant> acquireRelayLease(RelayAccess access, String leaseId, int ttlSeconds) {
+        var grant = access.grant();
+        if (!validLeaseInput(grant.linkId(), leaseId, ttlSeconds) || !authorizedRelay(access, false)
+            || !grant.expiresAt().isAfter(clock.instant())) return Optional.empty();
+        var expires = clock.instant().plusSeconds(ttlSeconds);
+        // Compare the exact consumed grant and its unleased state inside Redis.
+        return redis.acquireLease(grant.linkId(), leaseId, writeTicketState(grant), ttlSeconds * 1000L)
+            ? Optional.of(expires) : Optional.empty();
+    }
+
+    // A relay can outlive the original control owner. Only a rotation of the
+    // exact consumed grant may keep it alive. A new ticket never inherits it.
+    public long relayLifetime(RelayAccess access) {
+        var grant = access.grant();
+        long ttl = redis.relayLifetime(grant.linkId(), writeTicketState(grant));
+        return ttl != 0 && authorizedRelay(access, ttl < 0) ? Math.abs(ttl) : 0;
+    }
+
+    private boolean authorizedRelay(RelayAccess access, boolean detached) {
+        var grant = access.grant();
+        var host = access.host();
+        var controller = access.controller();
+        return grant.relayOnly() == relayOnly() && "harness".equals(host.deviceType())
+            && host.actorId() == grant.actorId() && host.tenantId().equals(grant.tenantId())
+            && controller.actorId() == grant.actorId() && controller.tenantId().equals(grant.tenantId())
+            && matchesControllerSource(grant, controller)
+            && authorizedDevices(grant, detached, host.deviceId());
+    }
+
     private boolean authorizedDevices(RemoteTicketState state) {
-        RemoteDeviceSnapshot source = null;
+        return authorizedDevices(state, false, null);
+    }
+
+    private boolean authorizedDevices(RemoteTicketState state, boolean detached, String hostInstallation) {
+        UUID source = null;
         if (state.controllerKind() == ControllerKind.HARNESS) {
-            source = installation(state.tenantId(), state.actorId(), state.controllerInstallationId());
-            if (source == null) return false;
+            if (state.controllerInstallationId() == null) return false;
+            try { source = UUID.fromString(state.controllerInstallationId()); }
+            catch (IllegalArgumentException invalid) { return false; }
+            if (source.version() != 4) return false;
         } else if (!consoleSession("console", state.controllerSessionId())) return false;
         if (!RemoteProtocol.isPublicKey(state.hostPublicKey())) return false;
-        Instant now = clock.instant();
-        RemoteDeviceSnapshot target = devices.findWithIdentityKey(state.tenantId(), Long.parseLong(state.deviceId()),
-            state.hostPublicKey(), now).orElse(null);
-        return target != null && target.userId() == state.actorId() && (source == null || target.deviceId() != source.deviceId())
-            && target.connectable(clock.instant()) && target.capabilities().containsAll(state.requestedCapabilities())
-            && activeHostKey(state.deviceId(), state.hostPublicKey());
+        RemoteDeviceSnapshot target = devices.findAuthorizedTarget(state.tenantId(), state.actorId(),
+            Long.parseLong(state.deviceId()), state.hostPublicKey(), source, clock.instant()).orElse(null);
+        return target != null && target.userId() == state.actorId()
+            && (hostInstallation == null || target.installationId().version() == 4 && target.installationId().toString().equals(hostInstallation))
+            && target.capabilities().containsAll(state.requestedCapabilities())
+            && (detached ? target.remoteEnabled() && target.status() == DeviceStatus.ACTIVE
+                : target.connectable(clock.instant()) && activeHostKey(state.deviceId(), state.hostPublicKey()));
     }
 
     private static boolean matchesControllerSource(RemoteTicketState state, RemotePeerIdentity identity) {
@@ -389,7 +469,10 @@ public final class RemoteControlService {
                 && key.equals(presence.path("hostPublicKey").asText())).isPresent();
     }
 
-    private List<RemoteTicket.IceServer> iceServers(String linkId, Instant expiresAt) {
+    public boolean relayOnly() { return properties.isRelayOnly(); }
+
+    public List<RemoteTicket.IceServer> iceServers(String linkId, Instant expiresAt) {
+        if (relayOnly()) return List.of();
         List<String> urls = properties.getIceServerUrls();
         if (urls.isEmpty()) return List.of();
         boolean turn = urls.stream().anyMatch(url -> url.startsWith("turn:" ) || url.startsWith("turns:"));
@@ -494,7 +577,7 @@ public final class RemoteControlService {
         }
     }
 
-    public record RemoteLeaseResult(String linkId, String leaseId, Instant expiresAt, long epoch) {
+    public record RemoteLeaseResult(String deviceId, String linkId, String leaseId, Instant expiresAt, long epoch) {
     }
 
     private record IssuedTicket(RemoteTicket ticket, String hostPublicKey) {

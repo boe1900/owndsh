@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DshFetchInit, RemoteDshLink } from '@owndsh/remote-core';
+import { deferred, type DshFetchInit, type RemoteDshLink } from '@owndsh/remote-core';
 import { createNativeTransport, nativeApiPath } from './native-transport';
 import type { NativeAssembly } from './native-assembly';
 
@@ -11,7 +11,7 @@ function fixture() {
   const fetch = vi.fn(async (_path: string, _init: DshFetchInit) => Response.json({ remote: true }));
   const link: RemoteDshLink = { id: 'test', linkId: 'test', deviceId: '1', signal: new AbortController().signal, fetch,
     openMux: () => Promise.reject(new Error('unused')), close() {} };
-  return { link, fetch, transport: createNativeTransport(link, assembly) };
+  return { link, fetch, transport: createNativeTransport(() => link, assembly) };
 }
 
 describe('native remote carrier boundary', () => {
@@ -28,6 +28,48 @@ describe('native remote carrier boundary', () => {
     await expect(transport.fetch('api/session/prompt', { method: 'POST', body: 'test' })).rejects.toThrow('ENT_REMOTE_CLOSED');
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch.mock.calls[0]?.[0]).toBe('/api/session/prompt');
+  });
+
+  it('keeps pending requests and old sockets bound to their own generation', async () => {
+    const old = fixture(), next = fixture();
+    const loss = new AbortController();
+    const send = deferred<void>();
+    const pending = deferred<Response>();
+    const end = deferred<void>();
+    const mux = { send: vi.fn(() => send.promise), close: vi.fn(), messages: (async function* () { await end.promise; })() };
+    const first = { ...old.link, signal: loss.signal, openMux: vi.fn(async () => mux), close: vi.fn() };
+    const second = { ...next.link, openMux: vi.fn(async () => ({ ...mux, close: vi.fn() })), close: vi.fn() };
+    let current: RemoteDshLink = first;
+    const transport = createNativeTransport(() => current, assembly);
+    const socketUrl = new URL('/api/remote.mux', location.origin).href.replace(/^http/, 'ws');
+    const socket = transport.createWebSocket(socketUrl);
+    await new Promise(resolve => socket.addEventListener('open', resolve));
+    socket.send('subscribe');
+    old.fetch.mockReturnValueOnce(pending.promise);
+    const request = transport.fetch('/api/session/prompt', { method: 'POST' });
+    loss.abort(new Error('ENT_REMOTE_NETWORK'));
+    expect(socket.readyState).toBe(3);
+    expect(mux.close).toHaveBeenCalledOnce();
+    await expect(transport.fetch('/api/session/prompt', { method: 'POST' })).rejects.toThrow('ENT_REMOTE_NETWORK');
+    const waiting = transport.createWebSocket(socketUrl);
+    await new Promise(resolve => waiting.addEventListener('close', resolve));
+    expect(first.openMux).toHaveBeenCalledOnce();
+    current = second;
+    const fresh = transport.createWebSocket(socketUrl);
+    await new Promise(resolve => fresh.addEventListener('open', resolve));
+    send.reject(new Error('old send failed'));
+    pending.reject(new Error('old request failed'));
+    await expect(request).rejects.toThrow('old request failed');
+    expect(old.fetch).toHaveBeenCalledOnce();
+    expect(next.fetch).not.toHaveBeenCalled();
+    await transport.fetch('/api/session/list', { method: 'GET' });
+    expect(next.fetch).toHaveBeenCalledOnce();
+    expect(second.openMux).toHaveBeenCalledOnce();
+    expect(second.close).not.toHaveBeenCalled();
+    expect(first.close).not.toHaveBeenCalled();
+    expect(fresh.readyState).toBe(1);
+    fresh.close();
+    end.resolve();
   });
 
   it('resolves only trusted frozen package assets without requesting the remote host', () => {

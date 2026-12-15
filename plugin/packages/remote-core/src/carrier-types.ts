@@ -26,6 +26,11 @@ export function safeHeaders(headers: Headers): CarrierHeaders {
   return result
 }
 
+export function safeResponseHeaders(headers: Headers) {
+  const length = headers.get('content-length')
+  return { ...safeHeaders(headers), ...(length && /^\d{1,15}$/.test(length) ? { 'content-length': length } : {}) }
+}
+
 export function dshPath(path: string): URL {
   const pathname = path.split('?')[0]!
   if (!path.startsWith('/api/') || pathname.includes('\\') || path.includes('#') || /%2f|%5c|%00/i.test(pathname)) throw new Error('ENT_REMOTE_DENIED')
@@ -52,4 +57,9 @@ export function remoteUuid(): string {
   bytes[8] = (bytes[8]! & 63) | 128
   const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+export function remoteFrameId(prefix = 'rf'): string {
+  const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+  return `${prefix}_${Array.from(crypto.getRandomValues(new Uint8Array(26)), byte => alphabet[byte & 31]).join('')}`
 }

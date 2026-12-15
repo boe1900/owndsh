@@ -16,6 +16,7 @@ public class RemoteNettyProperties {
     private Path certificate;
     private Path privateKey;
     private String allowedOrigin = "";
+    private boolean relayOnly;
     private List<String> iceServerUrls = new ArrayList<>();
     private String turnSharedSecret = "";
     private int turnCredentialTtlSeconds = 60;
@@ -44,6 +45,8 @@ public class RemoteNettyProperties {
     public void setPrivateKey(Path privateKey) { this.privateKey = privateKey; }
     public String getAllowedOrigin() { return allowedOrigin; }
     public void setAllowedOrigin(String allowedOrigin) { this.allowedOrigin = allowedOrigin; }
+    public boolean isRelayOnly() { return relayOnly; }
+    public void setRelayOnly(boolean relayOnly) { this.relayOnly = relayOnly; }
     public List<String> getIceServerUrls() { return List.copyOf(iceServerUrls); }
     public void setIceServerUrls(List<String> iceServerUrls) { this.iceServerUrls = iceServerUrls == null ? List.of() : new ArrayList<>(iceServerUrls); }
     public String getTurnSharedSecret() { return turnSharedSecret; }

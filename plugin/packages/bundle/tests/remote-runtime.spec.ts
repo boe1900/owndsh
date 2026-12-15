@@ -18,7 +18,7 @@ function bridge(initial: HostBridge['presence'] extends () => infer T ? T : neve
 
 class FakeSocket {
   readonly sent: string[] = []
-  readonly closed: { code?: number; reason?: string }[] = []
+  readonly closed: { code: number | undefined; reason: string | undefined }[] = []
   private readonly listeners = new Map<string, (event: any) => void>()
 
   send(data: string): void {

@@ -3,12 +3,13 @@ import { createRequire } from 'node:module'
 import type { Logger } from '@deepseek-ai/cordis'
 import type { TypertGateway } from '@deepseek-ai/dsh-api-gateway'
 import { clientRequestSchema, type HostConnectionHandle } from '@deepseek-ai/dsh-client-connection'
-import { DSH_CARRIER_VERSION, MUX_TRANSFER_PATH_PREFIX, safeHeaders, type DshCarrier } from '@owndsh/remote-core'
+import { DSH_CARRIER_VERSION, MUX_TRANSFER_PATH_PREFIX, safeHeaders, safeResponseHeaders, type DshCarrier } from '@owndsh/remote-core'
 export { DSH_CARRIER_VERSION, safeHeaders } from '@owndsh/remote-core'
 import { z } from 'zod'
 import { createEgoPolicy, type EgoContext } from './ego-policy.js'
 import { EGO_PREFIX, EGO_BODY_LIMIT } from '@owndsh/contracts'
 import { authorizeFilePayload, authorizeSearchPayload, authorizeOfficePayload, authorizeMedia, dshPath, DSH_UNARY_ENDPOINTS, type WorkspaceCatalog } from './dsh-policy.js'
+import { UPLOAD_PATH, mediaRange, uploadStream } from './dsh-files.js'
 import { DshStreamMux } from './dsh-stream-mux.js'
 
 export interface DshCarrierContext extends EgoContext {
@@ -82,7 +83,12 @@ export async function openDshCarrier(ctx: DshCarrierContext, signal: AbortSignal
       if (target.pathname.startsWith(EGO_PREFIX)) {
         return ego.fetch(path, init.method, init.body ? await boundedBody(init.body, EGO_BODY_LIMIT) : undefined, init.signal)
       }
-      if (target.pathname === '/api/file') {
+      const requestSignal = AbortSignal.any([combined, ...(init.signal ? [init.signal] : [])])
+      requestSignal.throwIfAborted()
+      let body = init.body
+      if (target.pathname === UPLOAD_PATH) {
+        body = uploadStream(ctx.workspaceRegistry, target, init, requestSignal)
+      } else if (target.pathname === '/api/file') {
         if (!['GET', 'HEAD'].includes(init.method) || init.body) throw new Error('ENT_REMOTE_DENIED')
         await authorizeMediaUrl(ctx.workspaceRegistry, target)
       } else if (PLUGIN_DETAIL_IMAGE_FIELDS.has(target.pathname)) {
@@ -94,7 +100,6 @@ export async function openDshCarrier(ctx: DshCarrierContext, signal: AbortSignal
           || /[\u0000-\u001f\u007f-\u009f]/u.test(sessionId)) throw new Error('ENT_REMOTE_DENIED')
       } else if (init.method !== 'POST' || target.search || !DSH_UNARY_ENDPOINTS.has(target.pathname.slice(5))) throw new Error('ENT_REMOTE_DENIED')
       const headers = safeHeaders(new Headers(init.headers))
-      let body = init.body
       if (target.pathname.startsWith('/api/workspaceFiles/') || target.pathname.startsWith('/api/officeToPdf/')) {
         const bytes = await boundedBody(body, 65_536)
         const envelope = clientRequestSchema.parse(JSON.parse(new TextDecoder().decode(bytes)))
@@ -106,13 +111,13 @@ export async function openDshCarrier(ctx: DshCarrierContext, signal: AbortSignal
       }
       const request = new Request(new URL(target.pathname + target.search, origin), {
         method: init.method, headers, redirect: 'manual',
-        signal: AbortSignal.any([combined, ...(init.signal ? [init.signal] : [])]),
+        signal: requestSignal,
         ...(body === undefined ? {} : { body, duplex: 'half' }),
       })
       const result = target.pathname === '/api/file'
         ? await fetchVersionedMedia(request, origin, ctx.workspaceRegistry, dispatch) : await dispatch(request)
       if (result.status >= 300 && result.status < 400) { await result.body?.cancel(); throw new Error('ENT_REMOTE_DENIED') }
-      return new Response(result.body, { status: result.status, headers: safeHeaders(result.headers) })
+      return new Response(result.body, { status: result.status, headers: safeResponseHeaders(result.headers) })
     },
     async openMux() { combined.throwIfAborted(); if (claimed) throw new Error('ENT_REMOTE_MUX_BUSY'); claimed = true; return mux },
     close,
@@ -161,7 +166,7 @@ async function fetchVersionedMedia(request: Request, origin: URL, catalog: Works
     await authorizeMediaUrl(catalog, target)
     visited.add(target.href)
     const result = await dispatch(request)
-    if (result.status < 300 || result.status >= 400) return result
+    if (result.status < 300 || result.status >= 400) return mediaRange(result, request)
     const location = result.headers.get('location')
     await result.body?.cancel()
     if (result.status !== 302 || !location) throw new Error('ENT_REMOTE_DENIED')

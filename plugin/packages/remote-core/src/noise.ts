@@ -3,6 +3,7 @@ import { x25519 } from '@noble/curves/ed25519.js'
 
 export const NOISE_PROTOCOL_NAME = 'Noise_IK_25519_ChaChaPoly_SHA256'
 export const NOISE_PROLOGUE = 'owndsh.remote.v1'
+export type NoiseAcceleration = Pick<typeof chachaPoly, 'encrypt' | 'decrypt'>
 export type NoiseKeyPair = { readonly secretKey: Uint8Array; readonly publicKey: Uint8Array }
 
 export function generateNoiseKeyPair(secretKey?: Uint8Array): NoiseKeyPair {
@@ -41,13 +42,14 @@ export class NoiseSession {
   private closed = false
 
   constructor(options: { readonly initiator: boolean; readonly local: NoiseKeyPair; readonly remote: Uint8Array;
-    readonly prologue: Uint8Array; readonly random?: (length: number) => Uint8Array }) {
+    readonly prologue: Uint8Array; readonly acceleration?: NoiseAcceleration | undefined; readonly random?: (length: number) => Uint8Array }) {
     this.local = generateNoiseKeyPair(options.local.secretKey)
     if (!equal(this.local.publicKey, options.local.publicKey) || options.remote.length !== 32) throw new Error('ENT_REMOTE_INVALID_KEY')
     this.expectedRemote = options.remote.slice()
     this.handshake = new NqHandshake(noiseIk(), { initiator: options.initiator, prologue: options.prologue.slice(),
       s: this.local, ...(options.initiator ? { rs: this.expectedRemote.slice() } : {}),
-      cipher: chachaPoly, hash: sha256H,
+      cipher: options.acceleration ? { ...chachaPoly, encrypt: options.acceleration.encrypt, decrypt: options.acceleration.decrypt } : chachaPoly,
+      hash: sha256H,
       rng: options.random ?? (length => crypto.getRandomValues(new Uint8Array(length))) })
     if (this.handshake.getName() !== NOISE_PROTOCOL_NAME) throw new Error('ENT_REMOTE_NOISE_SUITE')
   }
@@ -62,7 +64,7 @@ export class NoiseSession {
 
   encrypt(plaintext: Uint8Array): Uint8Array {
     const state = this.requireTransport()
-    if (plaintext.length > 65_520) throw new Error('ENT_REMOTE_FRAME_LIMIT')
+    if (plaintext.length > 65_519) throw new Error('ENT_REMOTE_FRAME_LIMIT')
     return state.sendVec(plaintext)
   }
 
@@ -70,7 +72,7 @@ export class NoiseSession {
     try {
       const state = this.requireTransport()
       if (!Number.isSafeInteger(counter) || BigInt(counter) !== state.receivingNonce()) throw new Error('ENT_REMOTE_REPLAY')
-      if (ciphertext.length > 65_536 || ciphertext.length < 16) throw new Error('ENT_REMOTE_FRAME_LIMIT')
+      if (ciphertext.length > 65_535 || ciphertext.length < 16) throw new Error('ENT_REMOTE_FRAME_LIMIT')
       return state.receiveVec(ciphertext)
     } catch (error) { this.destroy(); throw error }
   }

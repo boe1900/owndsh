@@ -1,3 +1,4 @@
+import { recoverRemoteLink, remoteLinkRetryable } from '@owndsh/remote-core'
 import { createHash, randomUUID } from 'node:crypto'
 import type { EnterprisePlatformService } from '@owndsh/platform-client'
 import type { RemoteWorkspaceRuntime, RemoteDshLink } from './workspace-runtime.js'
@@ -10,7 +11,9 @@ const IDLE_VIEW_MS = 120_000
 
 export interface RemoteView {
   readonly metadata: RemoteViewMetadata
-  readonly link: RemoteDshLink
+  link: RemoteDshLink
+  recoveries: number
+  recovery?: AbortController
   readonly owner: string
   served: boolean
   touchedAt: number
@@ -35,7 +38,7 @@ export class RemoteViewRegistry {
     let previousOwner = this.owner()
     this.unsubscribe = platform.subscribe(() => {
       const owner = this.owner()
-      for (const view of this.views.values()) if (view.owner !== owner) view.link.close()
+      for (const view of this.views.values()) if (view.owner !== owner) this.close(view.metadata.viewId)
       if (owner !== previousOwner) for (const pending of this.pending) pending.abort()
       previousOwner = owner
     })
@@ -58,6 +61,7 @@ export class RemoteViewRegistry {
     const view = this.get(id)
     if (view === undefined || this.reconnecting.has(id)) throw new Error('ENT_REMOTE_UNAVAILABLE')
     this.reconnecting.add(id)
+    view.recovery?.abort()
     view.link.close()
     this.mounts.get(id)?.()
     this.mounts.delete(id)
@@ -94,7 +98,7 @@ export class RemoteViewRegistry {
         'owndsh.remote.v1', owner, device.deviceId, device.installationId,
       ])).digest('hex')
       const view: RemoteView = {
-        owner, link, served: false, touchedAt: Date.now(),
+        owner, link, recoveries: 0, served: false, touchedAt: Date.now(),
         metadata: {
           viewId, deviceId, name: device.name, authority, localUrl: '/',
           stateUrl: `${REMOTE_LOCAL_PREFIX}/views/${viewId}/state`,
@@ -103,6 +107,7 @@ export class RemoteViewRegistry {
       }
       this.mounts.set(viewId, this.mount(view))
       this.views.set(viewId, view)
+      this.watch(view, device.installationId)
       return view
     } catch (error) {
       link?.close()
@@ -113,9 +118,40 @@ export class RemoteViewRegistry {
     }
   }
 
+  private watch(view: RemoteView, installationId: string): void {
+    const previous = view.link
+    const { viewId, deviceId } = view.metadata
+    const dropped = () => {
+      if (this.views.get(viewId) !== view || this.reconnecting.has(viewId) || !remoteLinkRetryable(previous)) return
+      const recovery = new AbortController()
+      view.recovery = recovery
+      void recoverRemoteLink(previous, recovery.signal, async (hostKey, relayOnly, signal) => {
+        if (this.owner() !== view.owner) throw new Error('ENT_AUTH_REQUIRED')
+        const device = (await this.runtime.devices(signal)).find(item => item.deviceId === deviceId)
+        if (!device || device.installationId !== installationId || device.status !== 'ACTIVE') throw new Error('ENT_REMOTE_DENIED')
+        if (!device.online) throw new Error('ENT_REMOTE_UNAVAILABLE')
+        if (!device.remoteEnabled) throw new Error('ENT_REMOTE_DISABLED')
+        return this.runtime.connect(deviceId, signal, hostKey, relayOnly)
+      }).then(next => {
+        if (recovery.signal.aborted || this.owner() !== view.owner || this.views.get(viewId) !== view) {
+          void next.close()
+          return
+        }
+        view.link = next
+        view.recoveries++
+        this.watch(view, installationId)
+      }).catch(() => {
+        // Failed requests stay failed. The explicit reconnect action remains available.
+      }).finally(() => { if (view.recovery === recovery) delete view.recovery })
+    }
+    if (previous.signal.aborted) dropped()
+    else previous.signal.addEventListener('abort', dropped, { once: true })
+  }
+
   close(id: string): void {
     const view = this.views.get(id)
     this.views.delete(id)
+    view?.recovery?.abort()
     this.mounts.get(id)?.()
     this.mounts.delete(id)
     view?.link.close()

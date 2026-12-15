@@ -91,6 +91,13 @@ export class RemoteWorkspaceStore {
       }
     }
   }
+  async resume(networkChanged: boolean): Promise<void> {
+    const lifetime = this.#lifetime?.signal
+    if (!lifetime || lifetime.aborted || this.#snapshot.kind === 'reconnecting') return
+    try { await this.api.resume(this.view, networkChanged, AbortSignal.any([lifetime, AbortSignal.timeout(3000)])) }
+    catch { /* The regular state check remains authoritative. */ }
+    if (!lifetime.aborted) await this.check()
+  }
   async check(): Promise<void> {
     if (!this.#lifetime || this.#checking || this.#snapshot.kind === 'reconnecting') return
     clearTimeout(this.#timer)
@@ -99,13 +106,13 @@ export class RemoteWorkspaceStore {
     const lifetime = this.#lifetime.signal
     try {
       const state = await this.api.state(this.view, AbortSignal.any([lifetime, AbortSignal.timeout(10_000)]))
-      if (!lifetime.aborted && !locked) this.#set(state === 'connected' ? { kind: 'connected' } : { kind: 'disconnected', message: '远程连接已断开，当前工作区已暂停。' })
+      if (!lifetime.aborted && !locked) this.#set(state === 'connected' ? { kind: 'connected' } : state === 'recovering' ? { kind: 'checking' } : { kind: 'disconnected', message: '远程连接已断开，当前工作区已暂停。' })
     } catch (error) {
       if (!lifetime.aborted && !locked) this.#set({ kind: 'disconnected', message: remoteFailureMessage(error) })
     } finally {
       if (!lifetime.aborted) {
         this.#checking = false
-        if (this.getSnapshot().kind !== 'reconnecting') this.#timer = setTimeout(() => { void this.check() }, 15_000)
+        if (this.getSnapshot().kind !== 'reconnecting') this.#timer = setTimeout(() => { void this.check() }, this.#snapshot.kind === 'checking' ? 1_000 : 15_000)
       }
     }
   }

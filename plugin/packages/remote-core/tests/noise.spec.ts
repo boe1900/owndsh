@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import vector from '../../../../contracts/remote/crypto-vectors.json'
+import vector from '../../../../contracts/remote/crypto-vectors.json' with { type: 'json' }
 import { NoiseSession, generateNoiseKeyPair, createNoisePrologue, encodeKey } from '../src/noise.js'
 const decode = (hex: string) => Uint8Array.from(Buffer.from(hex, 'hex'))
 function sessions(prologue = decode(vector.init_prologue)) {

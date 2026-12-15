@@ -12,13 +12,17 @@ import io.netty.handler.codec.http.websocketx.PingWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.PongWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.WebSocketFrame;
+import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
+import io.netty.util.concurrent.EventExecutor;
 import io.netty.util.concurrent.ImmediateEventExecutor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledFuture;
@@ -30,15 +34,17 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
     private final JsonMapper json;
     private final int maxFrameBytes;
     private final RemoteGateway gateway;
-
-    public RemoteWebSocketHandler(JsonMapper json, int maxFrameBytes) {
-        this(json, maxFrameBytes, null);
-    }
+    private final EventExecutor timers;
 
     public RemoteWebSocketHandler(JsonMapper json, int maxFrameBytes, RemoteGateway gateway) {
+        this(json, maxFrameBytes, gateway, null);
+    }
+
+    RemoteWebSocketHandler(JsonMapper json, int maxFrameBytes, RemoteGateway gateway, EventExecutor timers) {
+        this.timers = timers;
         this.json = json;
         this.maxFrameBytes = maxFrameBytes;
-        this.gateway = gateway;
+        this.gateway = Objects.requireNonNull(gateway, "gateway");
     }
 
     @Override
@@ -61,36 +67,43 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
             return;
         }
         if (frame instanceof PongWebSocketFrame) return;
-        if (frame instanceof BinaryWebSocketFrame) {
-            reject(context, "binary frames are not supported");
+        if (!frame.isFinalFragment() || frame.rsv() != 0) {
+            reject(context, "invalid websocket message");
             return;
         }
-        if (!(frame instanceof TextWebSocketFrame textFrame)) {
-            reject(context, "unsupported websocket frame");
-            return;
-        }
-        String text = textFrame.text();
-        if (text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > maxFrameBytes) {
+        if (frame.content().readableBytes() > maxFrameBytes) {
             close(context.channel(), RemoteProtocol.CLOSE_FRAME_TOO_LARGE, "frame too large");
+            return;
+        }
+        if (frame instanceof BinaryWebSocketFrame binary) {
+            relayData(context, binary);
+            return;
+        }
+        if (RemoteRelayChannels.data(context.channel()) || !(frame instanceof TextWebSocketFrame textFrame)) {
+            reject(context, "unsupported websocket frame");
             return;
         }
         final JsonNode root;
         try {
-            root = json.readTree(text);
+            root = json.readTree(textFrame.text());
         } catch (RuntimeException exception) {
             reject(context, "invalid json");
             return;
         }
         if (root.has("kind")) {
-            if (!validRelay(root)) {
+            if (!validRelayClose(root)) {
                 reject(context, "invalid relay frame");
                 return;
             }
-            if (gateway != null) gateway.relay(context, root);
+            gateway.relayClose(context.channel(), root.path("linkId").asText(), root.path("code").asText());
             return;
         }
         if (!validBase(root) || !RemoteProtocol.CONTROL_TYPES.contains(root.path("type").asText())) {
             reject(context, "invalid remote frame");
+            return;
+        }
+        if ("relay.attach".equals(root.path("type").asText())) {
+            gateway.attachRelay(context, root.path("payload"));
             return;
         }
         if ("hello".equals(root.path("type").asText())) {
@@ -98,25 +111,39 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
                 reject(context, "invalid hello");
                 return;
             }
-            if (gateway == null) context.writeAndFlush(new TextWebSocketFrame(helloAck(root)));
-            else gateway.hello(context, root);
+            gateway.hello(context.channel(), root, timers == null ? context.executor() : timers);
             return;
         }
-        if (gateway != null) gateway.control(context, root);
+        gateway.control(context, root);
     }
 
     @Override
     public void exceptionCaught(ChannelHandlerContext context, Throwable cause) {
+        if (cause instanceof RuntimeException) {
+            close(context.channel(), RemoteProtocol.CLOSE_AUTH_UNAVAILABLE, "control service unavailable");
+            return;
+        }
+        if (!(cause instanceof java.io.IOException)) markClosing(context.channel());
         context.close();
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext context) {
-        if (gateway != null) gateway.channelClosed(context.channel());
+        try {
+            gateway.channelClosed(context.channel());
+        } finally {
+            context.channel().attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(null);
+        }
     }
 
     @Override
     public void userEventTriggered(ChannelHandlerContext context, Object event) {
+        if (event instanceof WebSocketServerProtocolHandler.HandshakeComplete
+            && context.pipeline().context(RemoteUpgradeAuthHandler.class) != null) {
+            // Login and ongoing session checks live on the channel attributes.
+            // Encrypted frames no longer cross the HTTP worker queue.
+            context.pipeline().remove(RemoteUpgradeAuthHandler.class);
+        }
         if (event instanceof IdleStateEvent idle) {
             if (closing(context.channel())) return;
             if (idle.state() == IdleState.WRITER_IDLE) {
@@ -131,7 +158,7 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
         context.fireUserEventTriggered(event);
     }
 
-    private static boolean validBase(JsonNode root) {
+    static boolean validBase(JsonNode root) {
         if (root == null || !root.isObject() || root.path("v").asInt(-1) != RemoteProtocol.VERSION
             || !root.path("id").isTextual() || !root.path("type").isTextual()
             || !root.path("payload").isObject()) return false;
@@ -155,24 +182,45 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
             && fieldsExactly(payload, Set.of("role", "deviceId", "capabilities", "protocolSha256", "publicKey"));
     }
 
-    private boolean validRelay(JsonNode root) {
-        if (root == null || !root.isObject() || root.path("v").asInt(-1) != RemoteProtocol.VERSION
-            || !root.path("linkId").isTextual() || !RemoteProtocol.LINK_ID.matcher(root.path("linkId").asText()).matches()
-            || !root.path("seq").isIntegralNumber() || root.path("seq").asLong(-1) < 0
-            || !root.path("kind").isTextual()) return false;
-        String kind = root.path("kind").asText();
-        if (!("data".equals(kind) || "ping".equals(kind) || "close".equals(kind))) return false;
-        if ("data".equals(kind)) {
-            String payload = root.path("payload").asText(null);
-            if (payload == null) return false;
-            try {
-                if (java.util.Base64.getDecoder().decode(payload).length > RemoteProtocol.MAX_RELAY_PAYLOAD_BYTES) return false;
-            } catch (IllegalArgumentException exception) {
-                return false;
-            }
+    private void relayData(ChannelHandlerContext context, BinaryWebSocketFrame frame) {
+        var bytes = frame.content();
+        int payloadBytes = bytes.readableBytes() - RemoteProtocol.RELAY_HEADER_BYTES;
+        if (payloadBytes > RemoteProtocol.MAX_RELAY_PAYLOAD_BYTES) {
+            close(context.channel(), RemoteProtocol.CLOSE_FRAME_TOO_LARGE, "relay payload too large");
+            return;
         }
-        if ("close".equals(kind) && (!root.path("code").isTextual() || root.path("code").asText().isBlank())) return false;
-        return fieldsExactly(root, Set.of("v", "kind", "linkId", "seq", "payload", "code"));
+        var header = relayHeader(bytes);
+        if (header == null) {
+            reject(context, "invalid relay header");
+            return;
+        }
+        if (RemoteRelayChannels.data(context.channel())) gateway.relays.receive(context.channel(), frame);
+        else gateway.relay(context.channel(), header.linkId(), header.sequence(), frame);
+    }
+
+    record RelayHeader(String linkId, long sequence) {}
+
+    static RelayHeader relayHeader(io.netty.buffer.ByteBuf bytes) {
+        int start = bytes.readerIndex();
+        int payload = bytes.readableBytes() - RemoteProtocol.RELAY_HEADER_BYTES;
+        if (payload < RemoteProtocol.MIN_RELAY_PAYLOAD_BYTES || payload > RemoteProtocol.MAX_RELAY_PAYLOAD_BYTES
+            || bytes.getUnsignedShort(start) != 0x4f02) return null;
+        String linkId = bytes.toString(start + 2, 30, StandardCharsets.US_ASCII);
+        long sequence = bytes.getLong(start + 32);
+        if (!RemoteProtocol.LINK_ID.matcher(linkId).matches() || sequence < 0 || sequence > RemoteProtocol.MAX_RELAY_SEQUENCE) return null;
+        return new RelayHeader(linkId, sequence);
+    }
+
+    static boolean validRelayClose(JsonNode root) {
+        JsonNode sequence = root.path("seq");
+        String code = root.path("code").asText("").strip();
+        return root.isObject() && root.path("v").isIntegralNumber() && root.path("v").canConvertToInt()
+            && root.path("v").asInt() == RemoteProtocol.VERSION && "close".equals(root.path("kind").asText())
+            && root.path("linkId").isTextual() && RemoteProtocol.LINK_ID.matcher(root.path("linkId").asText()).matches()
+            && sequence.isIntegralNumber() && sequence.canConvertToLong() && sequence.asLong() >= 0
+            && sequence.asLong() <= RemoteProtocol.MAX_RELAY_SEQUENCE
+            && root.path("code").isTextual() && !code.isEmpty() && code.length() <= 64
+            && fieldsExactly(root, Set.of("v", "kind", "linkId", "seq", "code"));
     }
 
     private static boolean uniqueCapabilities(JsonNode values) {
@@ -188,22 +236,12 @@ public final class RemoteWebSocketHandler extends SimpleChannelInboundHandler<We
         return true;
     }
 
-    private String helloAck(JsonNode root) {
-        var payload = json.createObjectNode()
-            .put("peerRole", root.path("payload").path("role").asText())
-            .put("protocolSha256", RemoteProtocol.PROTOCOL_SHA256)
-            .put("serverTime", System.currentTimeMillis());
-        return json.createObjectNode()
-            .put("v", RemoteProtocol.VERSION)
-            .put("type", "hello.ack")
-            .put("id", root.path("id").asText())
-            .put("ts", System.currentTimeMillis())
-            .set("payload", payload)
-            .toString();
-    }
-
     private static void reject(ChannelHandlerContext context, String reason) {
         close(context.channel(), RemoteProtocol.CLOSE_PROTOCOL_ERROR, reason);
+    }
+
+    static void markClosing(Channel channel) {
+        channel.attr(CLOSING).set(true);
     }
 
     static boolean closing(Channel channel) {

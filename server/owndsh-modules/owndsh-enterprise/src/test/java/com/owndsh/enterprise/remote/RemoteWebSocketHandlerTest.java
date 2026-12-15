@@ -36,21 +36,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RemoteWebSocketHandlerTest {
     private static final String HELLO = "{\"v\":1,\"type\":\"hello\",\"id\":\"rf_01J8K8M4QJ9K4Y5W8R1T2P3N4M\",\"ts\":1794045600000,\"payload\":{\"role\":\"host\",\"deviceId\":\"9001\",\"capabilities\":[\"remote.connect\",\"host.describe\"],\"protocolSha256\":\"" + RemoteProtocol.PROTOCOL_SHA256 + "\"}}";
 
-    @Test
-    void returnsProtocolBoundHelloAck() {
-        EmbeddedChannel channel = new EmbeddedChannel(new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
-        channel.writeInbound(new TextWebSocketFrame(HELLO));
-        TextWebSocketFrame response = channel.readOutbound();
-        assertTrue(response.text().contains(RemoteProtocol.PROTOCOL_SHA256));
-        response.release();
-        channel.finishAndReleaseAll();
+    private static RemoteWebSocketHandler handler() {
+        var json = JsonMapper.builder().build();
+        return new RemoteWebSocketHandler(json, RemoteProtocol.MAX_FRAME_BYTES, new RemoteGateway(json, RemoteGatewayAuthorizer.rejecting()));
     }
 
     @Test
-    void rejectsIncompatibleProtocolHash() {
-        EmbeddedChannel channel = new EmbeddedChannel(new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
+    void neverAcknowledgesAnUnauthenticatedHello() {
+        EmbeddedChannel channel = new EmbeddedChannel(handler());
         try {
-            channel.writeInbound(new TextWebSocketFrame(HELLO.replace(RemoteProtocol.PROTOCOL_SHA256, "0".repeat(64))));
+            channel.writeInbound(new TextWebSocketFrame(HELLO));
+            CloseWebSocketFrame frame = channel.readOutbound();
+            try { assertEquals(RemoteProtocol.CLOSE_AUTH_REQUIRED, frame.statusCode()); }
+            finally { frame.release(); }
+        } finally { channel.finishAndReleaseAll(); }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"629fbf0d745ada4c98d34393335e2da26a788be5638810a21041f0431b3a9cf3",
+        "3985e71a7ec8e597220791b0da516ccca3bdb7634d3b2d01492200adecd8876c"})
+    void rejectsPreviousProtocolHashes(String hash) {
+        EmbeddedChannel channel = new EmbeddedChannel(handler());
+        try {
+            channel.writeInbound(new TextWebSocketFrame(HELLO.replace(RemoteProtocol.PROTOCOL_SHA256, hash)));
             CloseWebSocketFrame frame = channel.readOutbound();
             try { assertEquals(RemoteProtocol.CLOSE_PROTOCOL_ERROR, frame.statusCode()); }
             finally { frame.release(); }
@@ -62,7 +70,7 @@ class RemoteWebSocketHandlerTest {
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void rejectsInvalidFramesAndClosesChannel(boolean binary) {
-        EmbeddedChannel channel = new EmbeddedChannel(new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
+        EmbeddedChannel channel = new EmbeddedChannel(handler());
         try {
             channel.writeInbound(binary
                 ? new BinaryWebSocketFrame(io.netty.buffer.Unpooled.wrappedBuffer(new byte[] {1}))
@@ -96,12 +104,12 @@ class RemoteWebSocketHandlerTest {
     private static EmbeddedChannel protocolChannel() {
         return new EmbeddedChannel(
             new WebSocketServerProtocolHandler(RemoteProtocol.WEBSOCKET_PATH, null, true, RemoteProtocol.MAX_FRAME_BYTES),
-            new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
+            handler());
     }
 
     @Test
     void rejectsOversizedHelloPublicKey() {
-        EmbeddedChannel channel = new EmbeddedChannel(new RemoteWebSocketHandler(JsonMapper.builder().build(), RemoteProtocol.MAX_FRAME_BYTES));
+        EmbeddedChannel channel = new EmbeddedChannel(handler());
         String oversized = "A".repeat(257);
         String hello = HELLO.replace("\"}}", "\",\"publicKey\":\"" + oversized + "\"}}");
         channel.writeInbound(new TextWebSocketFrame(hello));

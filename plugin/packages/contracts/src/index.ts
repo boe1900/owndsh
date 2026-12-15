@@ -341,6 +341,7 @@ export {
   isRemoteCapability,
   isRemoteTransport,
   parseRemoteControlFrame,
+  encodeRemoteRelayFrame,
   parseRemoteRelayFrame,
   remoteWebSocketUrl,
   remoteProtocolSha256,
@@ -349,6 +350,7 @@ export {
   REMOTE_TRANSPORTS,
   zRemoteControlFrame,
   zRemoteRelayFrame,
+  zRemoteLinkStats,
   zRemoteRpcEnvelope,
 } from './remote.js'
 export type {
@@ -357,6 +359,7 @@ export type {
   RemoteControlFrame,
   RemoteRole,
   RemoteRelayFrame,
+  RemoteLinkStats,
   RemoteRpcEnvelope,
   RemoteTransport,
 } from './remote.js'

@@ -5,12 +5,13 @@ import { assemblyResource, createBundleLoader, type NativeAssembly } from './nat
 const requestEnvelope = z.object({ type: z.literal('client-request'), rpcId: z.string(), method: z.string() });
 const metadataResponse = z.object({ type: z.literal('server-response'), rpcId: z.string(), result: z.unknown() });
 
-export function createNativeTransport(link: RemoteDshLink, assembly: NativeAssembly) {
+export function createNativeTransport(getLink: () => RemoteDshLink, assembly: NativeAssembly) {
   return {
     streamBaseUrl: `${location.origin}/`,
     loadBundle: createBundleLoader(assembly),
     resolveAsset: (ref: string) => assemblyResource(assembly, ref),
     async fetch(input: string | URL, init: RequestInit): Promise<Response> {
+      const link = getLink();
       link.signal.throwIfAborted();
       const path = nativeApiPath(input.toString());
       if (Object.hasOwn(assembly.metadata, path)) {
@@ -26,7 +27,7 @@ export function createNativeTransport(link: RemoteDshLink, assembly: NativeAssem
       const url = new URL(input);
       const expected = new URL(location.origin); expected.protocol = expected.protocol === 'https:' ? 'wss:' : 'ws:';
       if (url.origin !== expected.origin || url.pathname !== '/api/remote.mux' || url.search || url.hash) throw new Error('ENT_REMOTE_DENIED');
-      return new TunnelSocket(link);
+      return new TunnelSocket(getLink());
     },
   };
 }
@@ -61,6 +62,7 @@ class TunnelSocket extends EventTarget {
   }
   private async open(): Promise<void> {
     try {
+      if (this.readyState === 3 || this.link.signal.aborted) return this.close();
       const mux = await this.link.openMux();
       if (this.readyState === 3) { void mux.close(); return; }
       this.mux = mux;
@@ -74,6 +76,7 @@ class TunnelSocket extends EventTarget {
     } catch { if (this.readyState !== 3) this.fail(); }
   }
   private fail(): void {
+    if (this.readyState === 3) return;
     this.dispatchEvent(new Event('error'));
     this.close();
     void this.link.close();

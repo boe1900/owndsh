@@ -1,20 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://owndsh.dev/contracts/remote/relay-frame.schema.json",
-  "title": "OwnDsh Remote relay frame",
+  "title": "OwnDsh Remote relay close (data uses binary WebSocket frames)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["v", "kind", "linkId", "seq"],
+  "required": ["v", "kind", "linkId", "seq", "code"],
   "properties": {
     "v": { "type": "integer", "const": 1 },
-    "kind": { "enum": ["data", "ping", "close"] },
+    "kind": { "const": "close" },
     "linkId": { "type": "string", "pattern": "^rln_[0-9A-HJKMNP-TV-Z]{26}$" },
-    "seq": { "type": "integer", "minimum": 0 },
-    "payload": { "type": "string", "contentEncoding": "base64", "maxLength": 87384 },
-    "code": { "type": "string", "maxLength": 64 }
-  },
-  "allOf": [
-    { "if": { "properties": { "kind": { "const": "data" } } }, "then": { "required": ["payload"] } },
-    { "if": { "properties": { "kind": { "const": "close" } } }, "then": { "required": ["code"] } }
-  ]
+    "seq": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "code": { "type": "string", "pattern": "\\S", "maxLength": 64 }
+  }
 }

@@ -20,7 +20,12 @@
 .banner { box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 12px; border-top: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-size: 12px; }
 .banner > svg { flex: none; color: var(--dsw-alias-state-business-primary); }
 .bannerLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-.connection { display: flex; align-items: center; flex: none; gap: 6px; margin-left: auto; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.connection { cursor: pointer; border: 0; background: transparent; border-radius: var(--dsw-radius-md); padding: 6px; display: flex; align-items: center; flex: none; gap: 6px; margin-left: auto; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.connection:hover { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
+.detailsDialog { width: min(380px, 100%); }
+.stats { display: grid; grid-template-columns: auto 1fr; gap: 12px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.stats dt { color: var(--dsw-alias-label-secondary); }
+.stats dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
 .connection::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-warn-primary); }
 .connection[data-connected=true]::before { background: var(--dsw-alias-state-success-primary); }
 .barrier { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px; text-align: center; color: var(--dsw-alias-label-primary); }

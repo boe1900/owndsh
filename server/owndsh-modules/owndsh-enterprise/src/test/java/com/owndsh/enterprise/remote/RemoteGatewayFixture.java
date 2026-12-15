@@ -1,11 +1,15 @@
 package com.owndsh.enterprise.remote;
 
 import com.owndsh.enterprise.remote.domain.RemoteTicketState;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -15,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,14 +33,35 @@ abstract class RemoteGatewayFixture {
 
     static String link() { return "\"linkId\":\"" + LINK_ID + "\""; }
     static String lease() { return link() + ",\"leaseId\":\"" + LEASE_ID + "\""; }
-    static String handshake(int counter) { return link() + ",\"counter\":" + counter + ",\"message\":\"AAECAwQ=\""; }
-    static String relay(long seq) { return "{\"v\":1,\"kind\":\"data\",\"linkId\":\"" + LINK_ID + "\",\"seq\":" + seq + ",\"payload\":\"AAECAwQ=\"}"; }
+    static String handshake(int bytes) {
+        return ",\"handshake\":\"" + Base64.getEncoder().encodeToString(new byte[bytes]) + "\"";
+    }
+    static byte[] relayBytes(String linkId, long sequence, int size) {
+        ByteBuffer bytes = ByteBuffer.allocate(40 + size);
+        bytes.put((byte) 0x4f).put((byte) 2).put(linkId.getBytes(StandardCharsets.US_ASCII)).putLong(sequence);
+        for (int i = 0; i < size; i++) bytes.put((byte) i);
+        return bytes.array();
+    }
+
+    static BinaryWebSocketFrame relay(long sequence) {
+        return new BinaryWebSocketFrame(Unpooled.wrappedBuffer(relayBytes(LINK_ID, sequence, 17)));
+    }
+
+    static void assertRelay(EmbeddedChannel channel, String linkId, long sequence) {
+        Object value = channel.readOutbound();
+        assertThat(value).isInstanceOf(BinaryWebSocketFrame.class);
+        var frame = (BinaryWebSocketFrame) value;
+        try {
+            assertThat(io.netty.buffer.ByteBufUtil.getBytes(frame.content())).isEqualTo(relayBytes(linkId, sequence, 17));
+        } finally { frame.release(); }
+    }
+
     static String hello(String role, String peerId) {
         return "\"role\":\"" + role + "\",\"deviceId\":\"" + peerId + "\",\"capabilities\":[\"remote.connect\"],\"publicKey\":\"" + KEY + "\",\"protocolSha256\":\"" + RemoteProtocol.PROTOCOL_SHA256 + "\"";
     }
     static String request(String hostId, String controllerId, String linkId) {
         return "\"linkId\":\"" + linkId + "\",\"deviceId\":\"" + hostId + "\",\"controllerId\":\"" + controllerId
-            + "\",\"ticket\":\"test-ticket\",\"iceServers\":[],\"controllerPublicKey\":\"untrusted\",\"hostPublicKey\":\"untrusted\"";
+            + "\",\"ticket\":\"test-ticket\",\"iceServers\":[],\"controllerPublicKey\":\"untrusted\",\"hostPublicKey\":\"untrusted\"" + handshake(96);
     }
     static String control(String type, String payload) {
         return "{\"v\":1,\"type\":\"" + type + "\",\"id\":\"rf_01ARZ3NDEKTSV4RRFFQ69G5FAV\",\"ts\":0,\"payload\":{" + payload + "}}";
@@ -82,7 +108,7 @@ abstract class RemoteGatewayFixture {
         Pair(Pair shared, String hostId, String controllerId, String linkId) {
             clock = shared == null ? new MutableClock() : shared.clock;
             authorizer = shared == null ? new FakeAuthorizer(clock) : shared.authorizer;
-            gateway = shared == null ? new RemoteGateway(JSON, authorizer, clock) : shared.gateway;
+            gateway = shared == null ? new RemoteGateway(JSON, authorizer, clock, clock::nanoTime) : shared.gateway;
             this.hostId = hostId;
             this.controllerId = controllerId;
             this.linkId = linkId;
@@ -111,13 +137,9 @@ abstract class RemoteGatewayFixture {
             send(controller, "connect.request", RemoteGatewayFixture.request(hostId, controllerId, linkId));
         }
         JsonNode connect() { request(); return read(host); }
-        void accept() { send(host, "connect.accept", link() + ",\"expiresAt\":0"); read(controller); }
-        void acceptRelay() {
-            accept(); send(controller, "transport.selected", link() + ",\"kind\":\"relay\""); read(host);
-        }
         void handshake() {
-            acceptRelay(); send(controller, "secure.handshake", RemoteGatewayFixture.handshake(0).replace(LINK_ID, linkId)); read(host);
-            send(host, "secure.handshake", RemoteGatewayFixture.handshake(1).replace(LINK_ID, linkId)); read(controller);
+            send(host, "connect.accept", link() + ",\"expiresAt\":0" + RemoteGatewayFixture.handshake(48));
+            assertThat(read(controller).path("type").asText()).isEqualTo("connect.accept");
         }
         void acquire() {
             send(controller, "connection.lease.acquire", lease());
@@ -136,6 +158,7 @@ abstract class RemoteGatewayFixture {
 
     static final class MutableClock extends Clock {
         Instant now = Instant.parse("2026-11-11T00:00:00Z");
+        long nanoTime() { return TimeUnit.SECONDS.toNanos(now.getEpochSecond()) + now.getNano(); }
         @Override public ZoneId getZone() { return ZoneOffset.UTC; }
         @Override public Clock withZone(ZoneId zone) { return this; }
         @Override public Instant instant() { return now; }
@@ -143,21 +166,34 @@ abstract class RemoteGatewayFixture {
 
     static final class FakeAuthorizer implements RemoteGatewayAuthorizer {
         final Clock clock;
+        final AtomicInteger peerChecks = new AtomicInteger();
+        final AtomicInteger leaseChecks = new AtomicInteger();
+        boolean relayOnly;
         boolean leaseActive = true;
         boolean revokeFails;
         boolean releaseFails;
         boolean presenceCleanupFails;
         Runnable leaseCheck = () -> {};
+        volatile Runnable beforeRenew = () -> {};
         final java.util.Set<String> revoked = new java.util.HashSet<>();
+        String rotatedLease;
+        String acquiredLease;
+        boolean denyLease;
         int renewals;
         int releases;
-        long presenceTime;
+        volatile long presenceTime;
         String ticketKey = KEY;
         FakeAuthorizer(Clock clock) { this.clock = clock; }
+        @Override public boolean relayOnly() { return relayOnly; }
         @Override public boolean authorizePeer(RemotePeerIdentity identity, String role, String peerId, String publicKey) { return true; }
-        @Override public boolean isPeerActive(RemotePeerIdentity identity, String role, String peerId, String publicKey) { return true; }
+        @Override public boolean isPeerActive(RemotePeerIdentity identity, String role, String peerId, String publicKey) {
+            peerChecks.incrementAndGet();
+            return true;
+        }
+        @Override public long relayLifetime(RelayAccess access) { return isLeaseActive(access.grant().linkId(), acquiredLease) ? 60_000 : 0; }
         @Override public boolean isLinkActive(String linkId) { return !revoked.contains(linkId); }
         @Override public boolean isLeaseActive(String linkId, String leaseId) {
+            leaseChecks.incrementAndGet();
             boolean active = leaseActive && !revoked.contains(linkId);
             leaseCheck.run();
             return active;
@@ -165,8 +201,23 @@ abstract class RemoteGatewayFixture {
         @Override public Optional<RemoteTicketState> consumeTicket(String ticket, String linkId, String deviceId, String controllerId, String key, RemotePeerIdentity identity) {
             return Optional.of(new RemoteTicketState("tenant", 1, deviceId, linkId, controllerId, key, "installation", ticketKey, List.of("remote.connect"), clock.instant().plusSeconds(10)));
         }
-        @Override public Optional<Instant> acquireLease(String linkId, String leaseId, int ttlSeconds) { return Optional.of(clock.instant().plusSeconds(ttlSeconds)); }
-        @Override public boolean renewLease(String linkId, String leaseId, int ttlSeconds) { renewals++; return true; }
+        @Override public Optional<Instant> acquireLease(String linkId, String leaseId, int ttlSeconds) {
+            if (denyLease) return Optional.empty();
+            acquiredLease = leaseId;
+            return Optional.of(clock.instant().plusSeconds(ttlSeconds));
+        }
+        @Override
+        public Optional<RemoteTicketState> resumeGrant(String linkId, String leaseId, String deviceId, String hostKey,
+            String controllerId, String controllerKey, RemotePeerIdentity identity) {
+            if (!java.util.Objects.requireNonNullElse(acquiredLease, LEASE_ID).equals(leaseId) || !isLeaseActive(linkId, leaseId)) return Optional.empty();
+            return consumeTicket("", linkId, deviceId, controllerId, controllerKey, identity);
+        }
+        @Override
+        public Optional<Instant> rotateLease(RemoteTicketState grant, String leaseId, String next, int ttlSeconds) {
+            rotatedLease = next;
+            return Optional.of(clock.instant().plusSeconds(ttlSeconds));
+        }
+        @Override public boolean renewLease(String linkId, String leaseId, int ttlSeconds) { beforeRenew.run(); renewals++; return true; }
         @Override public void releaseLease(String linkId, String leaseId) {
             releases++;
             if (releaseFails) throw new IllegalStateException("lease storage unavailable");

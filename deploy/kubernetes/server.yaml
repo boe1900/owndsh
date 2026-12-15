@@ -1,0 +1,112 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: owndsh-server
+spec:
+  replicas: 2
+  minReadySeconds: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels: {app: owndsh-server}
+  template:
+    metadata:
+      labels: {app: owndsh-server}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: owndsh-server}
+      containers:
+        - name: server
+          image: owndsh-server:cluster
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sleep", "5"]
+          envFrom:
+            - secretRef: {name: owndsh-server-env}
+          env:
+            - {name: SPRING_PROFILES_ACTIVE, value: deploy}
+            - {name: ENT_REMOTE_ENABLED, value: "true"}
+            - {name: ENT_REMOTE_CLUSTER_ENABLED, value: "true"}
+            - name: ENT_REMOTE_CLUSTER_ADDRESS
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
+            - {name: ENT_REMOTE_CLUSTER_PORT, value: "8091"}
+            - {name: ENT_REMOTE_CLUSTER_CA, value: /run/peering/ca.crt}
+            - {name: ENT_REMOTE_CLUSTER_CERTIFICATE, value: /run/peering/tls.crt}
+            - {name: ENT_REMOTE_CLUSTER_PRIVATE_KEY, value: /run/peering/tls.key}
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: remote, containerPort: 8090}
+            - {name: peering, containerPort: 8091}
+          volumeMounts:
+            - {name: peering, mountPath: /run/peering, readOnly: true}
+          startupProbe:
+            httpGet: {path: /actuator/health, port: http}
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: http}
+            timeoutSeconds: 4
+            periodSeconds: 5
+            failureThreshold: 2
+      volumes:
+        - name: peering
+          secret:
+            secretName: owndsh-peering
+            defaultMode: 288
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: owndsh-server
+spec:
+  selector: {app: owndsh-server}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+    - {name: remote, port: 8090, targetPort: remote}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: owndsh-server-ingress
+spec:
+  podSelector:
+    matchLabels: {app: owndsh-server}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {protocol: TCP, port: 8080}
+        - {protocol: TCP, port: 8090}
+    - from:
+        - podSelector:
+            matchLabels: {app: owndsh-server}
+      ports:
+        - {protocol: TCP, port: 8091}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: owndsh-server
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: owndsh-server}

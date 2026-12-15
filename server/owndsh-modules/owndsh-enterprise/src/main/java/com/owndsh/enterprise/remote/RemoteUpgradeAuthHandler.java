@@ -9,6 +9,7 @@ import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
 import io.netty.util.AttributeKey;
 import io.netty.util.ReferenceCountUtil;
 
@@ -36,6 +37,15 @@ public final class RemoteUpgradeAuthHandler extends ChannelInboundHandlerAdapter
         this.authenticator = Objects.requireNonNull(authenticator, "authenticator");
         this.consoleOrigins = Set.copyOf(consoleOrigins);
         this.consoleCookieName = Objects.requireNonNull(consoleCookieName, "consoleCookieName");
+    }
+
+    // Keep the tiny close observer on the I/O loop when the HTTP authenticator
+    // is removed. Netty consumes close frames before the application handler.
+    static final class CloseTracker extends ChannelInboundHandlerAdapter {
+        @Override public void channelRead(ChannelHandlerContext context, Object message) {
+            if (message instanceof CloseWebSocketFrame) RemoteWebSocketHandler.markClosing(context.channel());
+            context.fireChannelRead(message);
+        }
     }
 
     @Override
@@ -75,12 +85,6 @@ public final class RemoteUpgradeAuthHandler extends ChannelInboundHandlerAdapter
         String origin = origins.getFirst();
         if (cookieAuth && (origin.isBlank() || "null".equals(origin))) return false;
         return allowedOrigin.isBlank() ? consoleOrigins.contains(origin) : allowedOrigin.equals(origin);
-    }
-
-    @Override
-    public void channelInactive(ChannelHandlerContext context) {
-        context.channel().attr(SESSION_ACTIVE).set(null);
-        context.fireChannelInactive();
     }
 
     private static String bearerToken(String authorization) {

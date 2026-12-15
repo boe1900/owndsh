@@ -17,7 +17,7 @@ beforeEach(() => {
     close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); } },
   });
 });
-afterEach(() => { Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close'); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ''; });
+afterEach(() => { vi.useRealTimers(); Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close'); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ''; });
 
 function fixture() {
   const snapshot = vi.fn(async (_signal: AbortSignal): Promise<string | null> => 'old-link');
@@ -63,6 +63,48 @@ describe('workspace connection controls', () => {
     expect(document.body.textContent).toContain('已主动断开连接');
     expect(document.getElementById('root')?.inert).toBe(true);
     expect(vi.mocked(location.reload)).not.toHaveBeenCalled();
+  });
+
+  it('samples transfer rates only while details are visible, and never renders raw transport fields', () => {
+    vi.useFakeTimers();
+    const stats = {
+      route: 'relay' as const, direct: 'cooldown' as const, sentBytes: 128, receivedBytes: 1024,
+      connectedMs: 61_000, rttMs: 42, queueDepth: 0, secret: 'secret-transport-value',
+    };
+    const read = vi.fn(() => ({ ...stats }));
+    const identity = new WorkspaceIdentity('设备', vi.fn());
+    identity.setDiagnostics(read, 2);
+    identity.setStatus('connected');
+    const toggle = button('已连接');
+    const panel = document.getElementById('owndsh-connection-details')!;
+    expect(read).not.toHaveBeenCalled();
+    toggle.click();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.textContent).toContain('网关中继');
+    expect(panel.textContent).toContain('稍后将重试直连');
+    expect(panel.textContent).toContain('42 ms');
+    expect(panel.textContent).toContain('00:01:01');
+    expect(panel.textContent).toContain('2 次');
+    expect(panel.innerHTML).not.toContain(stats.secret);
+    stats.connectedMs += 1000;
+    stats.receivedBytes += 2048;
+    vi.advanceTimersByTime(1000);
+    expect(panel.textContent).toContain('2.0 KB/s');
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(5000);
+    expect(read).toHaveBeenCalledTimes(2);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(read).toHaveBeenCalledTimes(3);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(panel.hidden).toBe(true);
+    toggle.click();
+    identity.setStatus('connecting');
+    expect(panel.hidden).toBe(true);
+    vi.advanceTimersByTime(5000);
+    expect(read).toHaveBeenCalledTimes(4);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('loads one fresh snapshot and cancellation never disconnects it', async () => {

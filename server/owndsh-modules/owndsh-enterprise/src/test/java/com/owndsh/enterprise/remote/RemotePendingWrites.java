@@ -3,6 +3,7 @@ package com.owndsh.enterprise.remote;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
+import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.WebSocketFrame;
@@ -16,7 +17,7 @@ final class RemotePendingWrites extends ChannelDuplexHandler {
     boolean holdClose;
     boolean keepPendingOnClose;
     boolean failText;
-    boolean throwText;
+    boolean throwBinary;
     int closes;
 
     @Override
@@ -31,7 +32,7 @@ final class RemotePendingWrites extends ChannelDuplexHandler {
         if (message instanceof WebSocketFrame frame) {
             Write write = new Write(frame, promise);
             writes.add(write);
-            if (frame instanceof TextWebSocketFrame && throwText) {
+            if (frame instanceof BinaryWebSocketFrame && throwBinary) {
                 frame.release();
                 throw new IllegalStateException("outbound handler failed after consuming frame");
             }
@@ -50,6 +51,8 @@ final class RemotePendingWrites extends ChannelDuplexHandler {
     void failPending() {
         for (Write write : List.copyOf(writes)) if (!write.promise.isDone()) write.fail();
     }
+
+    long binaryCount() { return writes.stream().filter(write -> write.frame instanceof BinaryWebSocketFrame).count(); }
 
     long textCount() { return writes.stream().filter(write -> write.frame instanceof TextWebSocketFrame).count(); }
 

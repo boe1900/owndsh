@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, symlink, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, it, expect, vi } from 'vitest'
-import { deferred, CarrierPipe, CARRIER_WINDOW_BYTES, encodeBytes, encodeCarrierFrame, decodeCarrierFrame, type CarrierFrame } from '@owndsh/remote-core'
+import { deferred, CarrierPipe, CARRIER_WINDOW_BYTES, CARRIER_CHUNK_BYTES, encodeCarrierFrame, decodeCarrierFrame, type CarrierFrame } from '@owndsh/remote-core'
 import { CarrierTunnel } from '../src/remote/carrier-tunnel.js'
 import { authorizeFilePayload, authorizeMedia, dshPath, DSH_UNARY_ENDPOINTS } from '../src/remote/dsh-policy.js'
 import type { DshCarrier } from '../src/remote/dsh-carrier.js'
@@ -22,7 +22,10 @@ describe('remote carrier', () => {
     const address = server.address()
     if (!address || typeof address === 'string') throw new Error('listener unavailable')
     const { client, abort } = pair({
-      fetch: (path, init) => fetch(`http://127.0.0.1:${address.port}${path}`, { ...init, duplex: 'half' }),
+      fetch: (path, init) => {
+        const options = { ...init, duplex: 'half' as const }
+        return fetch(`http://127.0.0.1:${address.port}${path}`, options)
+      },
       openMux: async () => { throw new Error('unused') }, close() {},
     })
     try {
@@ -60,14 +63,14 @@ describe('remote carrier', () => {
     let completed = false
     const sending = pipe.write(new Uint8Array(CARRIER_WINDOW_BYTES + 1)).then(() => { completed = true })
     await new Promise(resolve => setTimeout(resolve, 5))
-    expect(sent).toHaveLength(4)
+    expect(sent).toHaveLength(CARRIER_WINDOW_BYTES / CARRIER_CHUNK_BYTES)
     expect(completed).toBe(false)
-    pipe.replenish(1)
+    pipe.replenish(CARRIER_CHUNK_BYTES)
     await sending
     expect(completed).toBe(true)
     const receiving = new CarrierPipe('id', async () => {})
-    for (let i = 0; i < 4; i++) receiving.receive({ kind: 'data', id: 'id', bytes: encodeBytes(new Uint8Array(24_576)), last: true })
-    expect(() => receiving.receive({ kind: 'data', id: 'id', bytes: encodeBytes(new Uint8Array(1)), last: true })).toThrow('CREDIT')
+    for (let i = 0; i < CARRIER_WINDOW_BYTES / CARRIER_CHUNK_BYTES; i++) receiving.receive({ kind: 'data', id: 'id', bytes: new Uint8Array(CARRIER_CHUNK_BYTES), last: true })
+    expect(() => receiving.receive({ kind: 'data', id: 'id', bytes: new Uint8Array(1), last: true })).toThrow('CREDIT')
     receiving.abort(); pipe.abort()
   })
 

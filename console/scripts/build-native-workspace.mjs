@@ -38,7 +38,7 @@ let child
 let cookie = ''
 let origin = ''
 let shellPatches = 0
-let intakePatches = 0
+let uploadPatches = 0
 let imagePatches = 0
 let markdownPatches = 0
 
@@ -76,12 +76,13 @@ async function fetchResource(path) {
     bytes = Buffer.from(text.replace(original, markdownClient.toString('utf8')))
     markdownPatches++
   }
-  if (path.startsWith('/plugins/') && bytes.includes(Buffer.from('addFiles:(files,directories='))) {
+  if (path.startsWith('/plugins/') && bytes.includes(Buffer.from('__DSH_FILE_UPLOAD__'))) {
+    // rc.1 passes progress to workers but drops it in the page-owned Fetch hook.
     const source = bytes.toString('utf8')
-    const intake = /addFiles:\(files,directories=new Set\)=>\{[\s\S]*?\},removeAttachment:/g
-    assert.equal([...source.matchAll(intake)].length, 1, '文件 intake 已变化，必须重新核验禁用上传的接缝')
-    bytes = Buffer.from(source.replace(intake, 'addFiles:void 0,removeAttachment:'))
-    intakePatches++
+    const call = 'await customFetch(request.path,init)'
+    assert.equal(source.split(call).length, 2, '原生附件传输接口已变化，请重新核验进度回调')
+    bytes = Buffer.from(source.replace(call, 'await customFetch(request.path,init,request.onProgress)'))
+    uploadPatches++
   }
   await saveResource(path, bytes, response.headers.get('content-type') ?? 'application/octet-stream')
 }
@@ -192,7 +193,7 @@ try {
   }
   assert.equal(shellPatches, 1, '官方 shell 接缝必须恰好应用一次')
   assert.ok(imagePatches > 0, '远程图片接缝必须覆盖冻结资源')
-  assert.ok(intakePatches > 0, '官方文件 intake 接缝必须覆盖冻结的聚合与独立资源')
+  assert.ok(uploadPatches > 0, '冻结资源必须包含官方附件上传接口')
   assert.ok(markdownPatches > 0, 'Markdown 复制接缝必须覆盖冻结资源')
   for (const path of ['/api/settings/describe', '/api/dynamicCordisRunner/syncInspectManifest', '/api/dynamicCordisRunner/inventory']) {
     const args = path.endsWith('/syncInspectManifest') ? { providers: [] } : {}

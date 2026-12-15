@@ -81,6 +81,32 @@ class RemoteControlServiceIntegrationTest {
     }
 
     @Test
+    void pairedLeaseChecksExactIdentitiesAndCannotOutliveDeviceAuthorization() {
+        Fixture f = fixture("remote_paired");
+        var host = peer(OWNER, HOST_INSTALL);
+        var client = peer(OWNER, SOURCE_INSTALL);
+        var ticket = f.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
+        var grant = f.service.consumeTicket(ticket.ticket(), ticket.linkId(), ticket.deviceId(),
+            CONTROLLER, CONTROLLER_KEY, client).orElseThrow();
+        var access = new RemoteGatewayAuthorizer.RelayAccess(grant, host, client);
+        assertThat(f.service.pendingRelay(access)).isTrue();
+        assertThat(f.service.relayLifetime(access)).isZero();
+        for (var invalid : List.of(
+            new RemoteGatewayAuthorizer.RelayAccess(grant, client, client),
+            new RemoteGatewayAuthorizer.RelayAccess(grant, host, host),
+            new RemoteGatewayAuthorizer.RelayAccess(grant, peer(OTHER, HOST_INSTALL), client),
+            new RemoteGatewayAuthorizer.RelayAccess(grant, host, peer(OTHER, SOURCE_INSTALL)))) {
+            assertThat(f.service.pendingRelay(invalid)).isFalse();
+            assertThat(f.service.acquireRelayLease(invalid, LEASE, 60)).isEmpty();
+        }
+        assertThat(f.service.acquireRelayLease(access, LEASE, 60)).isPresent();
+        assertThat(f.service.acquireRelayLease(access, LEASE, 60)).isEmpty();
+        assertThat(f.service.relayLifetime(access)).isPositive();
+        f.database.jdbc().update("update ent_device set status = 'REVOKED', revoked_at = now() where id = ?", SOURCE);
+        assertThat(f.service.relayLifetime(access)).isZero();
+    }
+
+    @Test
     void scopesEmployeeDevicesTicketsAndPinsToCurrentOwnerAndInstallation() {
         Fixture f = fixture("remote_owned");
         assertThat(f.service.listOwned(employee(), 0, 100)).extracting(value -> value.deviceId()).containsExactly(HOST, UNPINNED);
@@ -232,6 +258,11 @@ class RemoteControlServiceIntegrationTest {
         assertThat(bound.controllerInstallationId()).isNull();
         assertThat(f.service.acquireLease(ticket.linkId(), LEASE, 60)).isPresent();
         assertThat(f.service.renewLease(ticket.linkId(), LEASE, 60)).isTrue();
+        assertThat(f.service.resumeGrant(ticket.linkId(), LEASE, ticket.deviceId(), HOST_KEY, CONTROLLER, CONTROLLER_KEY, controller)).isPresent();
+        assertThat(f.service.resumeGrant(ticket.linkId(), LEASE, ticket.deviceId(), HOST_KEY, CONTROLLER, CONTROLLER_KEY,
+            new RemotePeerIdentity(TENANT, OWNER, "console", "admin-" + UUID.randomUUID()))).isEmpty();
+        assertThat(f.service.resumeGrant(ticket.linkId(), LEASE, ticket.deviceId(), HOST_KEY, CONTROLLER, CONTROLLER_KEY,
+            peer(OWNER, SOURCE_INSTALL))).isEmpty();
         f.database.jdbc().update("update ent_device set user_id = ? where id = ?", OTHER, HOST);
         assertThat(f.service.isLeaseActive(ticket.linkId(), LEASE)).isFalse();
     }
@@ -329,6 +360,77 @@ class RemoteControlServiceIntegrationTest {
     }
 
     @Test
+    void hostReceivesOnlyPlatformIceServersAndTicketBoundCredentials() {
+        var fixture = fixture("remote_trusted_ice");
+        var properties = new RemoteNettyProperties();
+        var service = new RemoteControlService(fixture.store, new RemoteRedisStateStore(REDIS), JSON, properties,
+            new RemoteAuditTrail(fixture.database.jdbc(), AUDIT_IDS::incrementAndGet));
+        for (boolean turn : new boolean[]{false, true}) {
+            String url = turn ? "turn:turn.example.test:3478" : "stun:stun.example.test:3478";
+            properties.setIceServerUrls(List.of(url));
+            properties.setTurnSharedSecret("test-turn-secret");
+            var ticket = service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
+            var gateway = new RemoteGateway(JSON, new RemoteControlGatewayAuthorizer(service));
+            EmbeddedChannel host = remotePeer(gateway, peer(OWNER, HOST_INSTALL), "host", Long.toString(HOST), HOST_KEY);
+            EmbeddedChannel controller = remotePeer(gateway, peer(OWNER, SOURCE_INSTALL), "controller", CONTROLLER, CONTROLLER_KEY);
+            try {
+                send(controller, "connect.request", "\"linkId\":\"" + ticket.linkId() + "\",\"deviceId\":\"" + HOST
+                    + "\",\"controllerId\":\"" + CONTROLLER + "\",\"ticket\":\"" + ticket.ticket()
+                    + "\",\"iceServers\":[{\"urls\":[\"turn:untrusted.example.test\"],\"credential\":\"untrusted\"}]" + handshake(96));
+                var ice = read(host).at("/payload/iceServers");
+                assertThat(ice).isEqualTo(JSON.readTree(JSON.writeValueAsString(ticket)).path("iceServers"));
+                assertThat(ice.at("/0/urls/0").asText()).isEqualTo(url);
+                if (turn) {
+                    assertThat(ice.at("/0/username").asText()).isEqualTo(
+                        ticket.expiresAt().plusSeconds(properties.getTurnCredentialTtlSeconds()).getEpochSecond() + ":" + ticket.linkId());
+                    assertThat(ice.at("/0/credential").asText()).isNotBlank().isNotEqualTo(properties.getTurnSharedSecret());
+                } else {
+                    assertThat(ice.get(0).propertyNames()).containsExactly("urls");
+                }
+            } finally {
+                controller.finishAndReleaseAll();
+                host.finishAndReleaseAll();
+            }
+            service.updatePresence(Long.toString(HOST), HOST_KEY, "READY", true, "[\"remote.connect\"]", 0);
+        }
+    }
+
+    @Test
+    void relayOnlySuppressesIceOnNewAndRetriedTicketsAndAtTheHost() {
+        var fixture = fixture("remote_relay_only");
+        var properties = new RemoteNettyProperties();
+        assertThat(properties.isRelayOnly()).isFalse();
+        properties.setIceServerUrls(List.of("stun:stun.example.test", "turn:turn.example.test"));
+        properties.setTurnSharedSecret("test-turn-secret");
+        var service = new RemoteControlService(fixture.store, new RemoteRedisStateStore(REDIS), JSON, properties,
+            new RemoteAuditTrail(fixture.database.jdbc(), AUDIT_IDS::incrementAndGet));
+        var idempotencyKey = UUID.randomUUID();
+        var ticket = service.createEmployeeTicket(employee(), HOST, idempotencyKey, request());
+        assertThat(ticket.iceServers()).isNotEmpty();
+        properties.setRelayOnly(true);
+        properties.setTurnSharedSecret("");
+        var replay = service.createEmployeeTicket(employee(), HOST, idempotencyKey, request());
+        assertThat(replay.linkId()).isEqualTo(ticket.linkId());
+        assertThat(replay.ticket()).isEqualTo(ticket.ticket());
+        assertThat(replay.iceServers()).isEmpty();
+        assertThat(service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request()).iceServers()).isEmpty();
+        var authorizer = new RemoteControlGatewayAuthorizer(service);
+        assertThat(authorizer.relayOnly()).isTrue();
+        var gateway = new RemoteGateway(JSON, authorizer);
+        EmbeddedChannel host = remotePeer(gateway, peer(OWNER, HOST_INSTALL), "host", Long.toString(HOST), HOST_KEY);
+        EmbeddedChannel controller = remotePeer(gateway, peer(OWNER, SOURCE_INSTALL), "controller", CONTROLLER, CONTROLLER_KEY);
+        try {
+            send(controller, "connect.request", "\"linkId\":\"" + ticket.linkId() + "\",\"deviceId\":\"" + HOST
+                + "\",\"controllerId\":\"" + CONTROLLER + "\",\"ticket\":\"" + ticket.ticket()
+                + "\",\"iceServers\":[{\"urls\":[\"stun:untrusted.example.test\"]}]" + handshake(96));
+            assertThat(read(host).at("/payload/iceServers")).isEqualTo(JSON.createArrayNode());
+        } finally {
+            controller.finishAndReleaseAll();
+            host.finishAndReleaseAll();
+        }
+    }
+
+    @Test
     void gatewayAuditsLeaseEstablishmentAndTakeover() {
         Fixture fixture = fixture("remote_link_audit");
         var ticket = fixture.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
@@ -338,15 +440,9 @@ class RemoteControlServiceIntegrationTest {
         try {
             String link = "\"linkId\":\"" + ticket.linkId() + "\"";
             send(controller, "connect.request", link + ",\"deviceId\":\"" + HOST + "\",\"controllerId\":\"" + CONTROLLER
-                + "\",\"ticket\":\"" + ticket.ticket() + "\",\"iceServers\":[]");
+                + "\",\"ticket\":\"" + ticket.ticket() + "\",\"iceServers\":[]" + handshake(96));
             assertThat(read(host).path("type").asText()).isEqualTo("connect.request");
-            send(host, "connect.accept", link + ",\"expiresAt\":0");
-            read(controller);
-            send(controller, "transport.selected", link + ",\"kind\":\"relay\"");
-            read(host);
-            send(controller, "secure.handshake", handshake(0).replace(RemoteGatewayFixture.LINK_ID, ticket.linkId()));
-            read(host);
-            send(host, "secure.handshake", handshake(1).replace(RemoteGatewayFixture.LINK_ID, ticket.linkId()));
+            send(host, "connect.accept", link + ",\"expiresAt\":0" + handshake(48));
             read(controller);
             send(controller, "connection.lease.acquire", link + ",\"leaseId\":\"" + LEASE + "\"");
             read(host);
@@ -360,6 +456,93 @@ class RemoteControlServiceIntegrationTest {
             controller.finishAndReleaseAll();
             host.finishAndReleaseAll();
         }
+    }
+
+    @Test
+    void detachedRelayKeepsOnlyItsOriginalGrantUntilRotation() {
+        var f = fixture("relay_expiry");
+        var ticket = f.service.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
+        String id = ticket.linkId();
+        var grant = f.service.consumeTicket(ticket.ticket(), id, ticket.deviceId(), CONTROLLER,
+            CONTROLLER_KEY, peer(OWNER, SOURCE_INSTALL)).orElseThrow();
+        var access = new RemoteGatewayAuthorizer.RelayAccess(grant, peer(OWNER, HOST_INSTALL), peer(OWNER, SOURCE_INSTALL));
+        assertThat(f.service.relayLifetime(access)).isZero();
+        assertThat(f.service.acquireLease(id, LEASE, 60)).isPresent();
+        assertThat(f.service.relayLifetime(access)).isGreaterThan(10_000);
+        f.service.detachLease(id, LEASE);
+        f.service.removePresence(ticket.deviceId(), false);
+        long ttl = f.service.relayLifetime(access);
+        assertThat(ttl).isBetween(1L, 10_000L);
+        f.service.detachLease(id, LEASE);
+        assertThat(f.service.relayLifetime(access)).isLessThanOrEqualTo(ttl);
+        String next = UUID.randomUUID().toString();
+        assertThat(f.service.rotateLease(grant, LEASE, next, 60)).isEmpty();
+        f.service.updatePresence(ticket.deviceId(), HOST_KEY, "READY", true, "[\"remote.connect\"]", 0);
+        assertThat(f.service.renewLease(id, LEASE, 60)).isFalse();
+        assertThat(f.service.rotateLease(grant, LEASE, next, 60)).isPresent();
+        f.service.detachLease(id, LEASE);
+        assertThat(f.service.relayLifetime(access)).isGreaterThan(10_000);
+        f.service.revokeLink(id);
+        assertThat(f.service.relayLifetime(access)).isZero();
+    }
+
+    @Test
+    void anotherGatewayCanIssueButCannotReplayARealTicketAndCanRevokeItsLease() throws Exception {
+        var fixture = fixture("remote_cluster");
+        var cert = new io.netty.handler.ssl.util.SelfSignedCertificate(RemoteClusterProperties.SERVICE_NAME);
+        RemotePeerAuthenticator login = role -> java.util.Optional.of(peer(OWNER, "host".equals(role) ? HOST_INSTALL : SOURCE_INSTALL));
+        var owner = new RemoteControlGatewayAuthorizer(fixture.service);
+        var edgeService = service(new JdbcRemoteDeviceStore(fixture.database.jdbc(), JSON), fixture.database);
+        try (var a = new RemoteMeshTest.Node(cert, REDIS, owner, login);
+             var b = new RemoteMeshTest.Node(cert, REDIS, new RemoteControlGatewayAuthorizer(edgeService), login);
+             var client = java.net.http.HttpClient.newHttpClient()) {
+            var host = new RemoteNettyServerLifecycleTest.RelayListener(false);
+            var controller = new RemoteNettyServerLifecycleTest.RelayListener(false);
+            var device = Long.toString(HOST);
+            var hs = host.open(client, a.uri, "host", device, HOST_KEY);
+            var cs = controller.open(client, b.uri, "controller", CONTROLLER, CONTROLLER_KEY);
+            try {
+                hs.sendText(RemoteGatewayFixture.control("presence.update", "\"state\":\"READY\",\"remoteEnabled\":true,\"capabilities\":[\"remote.connect\"]"), true).join();
+                var store = new RemoteRedisStateStore(REDIS);
+                for (int i = 0; i < 150 && store.read("remote:presence:" + HOST).isEmpty(); i++) Thread.sleep(40);
+                var ticket = edgeService.createEmployeeTicket(employee(), HOST, UUID.randomUUID(), request());
+                String link = "\"linkId\":\"" + ticket.linkId() + "\"";
+                host.expectControl(cs, "connect.request", link + ",\"deviceId\":\"" + HOST + "\",\"controllerId\":\"" + CONTROLLER
+                    + "\",\"ticket\":\"" + ticket.ticket() + "\",\"iceServers\":[]" + handshake(96));
+                assertThat(edgeService.consumeTicket(ticket.ticket(), ticket.linkId(), device, CONTROLLER, CONTROLLER_KEY,
+                    peer(OWNER, SOURCE_INSTALL))).isEmpty();
+                controller.expectControl(hs, "connect.accept", link + handshake(48));
+                host.expectControl(cs, "connection.lease.acquire", link + ",\"leaseId\":\"" + LEASE + "\"");
+                controller.expectType("connection.lease.acquire");
+                assertThat(edgeService.isLeaseActive(ticket.linkId(), LEASE)).isTrue();
+                assertThat(b.gateway.currentConnection(device)).contains(ticket.linkId());
+                cs.abort();
+                var lost = JSON.readTree(host.text.poll(8, java.util.concurrent.TimeUnit.SECONDS));
+                assertThat(lost.path("code").asText()).isEqualTo("ENT_REMOTE_NETWORK");
+                assertThat(edgeService.isLeaseActive(ticket.linkId(), LEASE)).isTrue();
+                cs = controller.open(client, b.uri, "controller", CONTROLLER, CONTROLLER_KEY);
+                String lease = link + ",\"leaseId\":\"" + LEASE + "\"";
+                host.expectControl(cs, "connection.resume", lease + ",\"deviceId\":\"" + HOST
+                    + "\",\"controllerId\":\"" + CONTROLLER + "\"");
+                hs.sendText(RemoteGatewayFixture.control("connection.resume.accept", lease), true).join();
+                var resumed = JSON.readTree(host.text.poll(8, java.util.concurrent.TimeUnit.SECONDS));
+                assertThat(resumed.path("type").asText()).isEqualTo("connection.resumed");
+                assertThat(JSON.readTree(controller.text.poll(8, java.util.concurrent.TimeUnit.SECONDS))).isEqualTo(resumed);
+                assertThat(resumed.at("/payload/leaseId").asText()).isEqualTo(LEASE);
+                String next = UUID.fromString(resumed.at("/payload/nextLeaseId").asText()).toString();
+                assertThat(edgeService.renewLease(ticket.linkId(), LEASE, 60)).isFalse();
+                edgeService.releaseLease(ticket.linkId(), LEASE);
+                assertThat(edgeService.isLeaseActive(ticket.linkId(), next)).isTrue();
+                host.expectControl(cs, "connection.lease.renew", lease.replace(LEASE, next));
+                controller.expectType("connection.lease.renew");
+                b.gateway.disconnect(device, ticket.linkId());
+                assertThat(edgeService.isLeaseActive(ticket.linkId(), next)).isFalse();
+                assertThat(edgeService.isLeaseActive(ticket.linkId(), LEASE)).isFalse();
+                assertThat(fixture.database.jdbc().queryForList(
+                    "select action from ent_remote_audit_event where link_id = ? order by id", String.class, ticket.linkId()))
+                    .containsExactly("TICKET_ISSUED", "LINK_ESTABLISHED", "LINK_TAKEN_OVER");
+            } finally { hs.abort(); cs.abort(); }
+        } finally { cert.delete(); }
     }
 
     private static EmbeddedChannel remotePeer(RemoteGateway gateway, RemotePeerIdentity identity, String role, String peerId, String key) {

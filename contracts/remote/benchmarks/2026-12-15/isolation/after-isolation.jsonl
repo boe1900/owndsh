@@ -1,0 +1,5 @@
+{"round":1,"connections":256,"delayMs":300,"p50Ms":10.959,"p95Ms":13.971,"maxMs":14.180}
+{"round":2,"connections":256,"delayMs":300,"p50Ms":7.133,"p95Ms":10.778,"maxMs":11.267}
+{"round":3,"connections":256,"delayMs":300,"p50Ms":3.422,"p95Ms":6.339,"maxMs":6.565}
+{"round":4,"connections":256,"delayMs":300,"p50Ms":3.821,"p95Ms":5.121,"maxMs":5.299}
+{"round":5,"connections":256,"delayMs":300,"p50Ms":13.123,"p95Ms":13.856,"maxMs":13.925}

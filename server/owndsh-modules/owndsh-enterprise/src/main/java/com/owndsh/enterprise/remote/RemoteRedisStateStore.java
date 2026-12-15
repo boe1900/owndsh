@@ -34,12 +34,41 @@ public final class RemoteRedisStateStore {
         redis.call('SET', KEYS[3], 'leased', 'PX', ARGV[4])
         return 1
         """;
+    private static final String DETACH_LEASE = """
+        if redis.call('GET', KEYS[1]) ~= ARGV[1] or redis.call('GET', KEYS[3]) ~= 'leased' then return 0 end
+        local ttl = math.min(10000, redis.call('PTTL', KEYS[1]))
+        if ttl <= 0 then return 0 end
+        redis.call('PEXPIRE', KEYS[1], ttl)
+        redis.call('SET', KEYS[3], 'detached', 'KEEPTTL')
+        return 1
+        """;
+    private static final String RELAY_LIFETIME = """
+        local ttl = redis.call('PTTL', KEYS[1])
+        if ttl <= 0 or redis.call('GET', KEYS[2]) ~= ARGV[1] then return 0 end
+        local state = redis.call('GET', KEYS[3])
+        if state == 'detached' then return -ttl end
+        if state == 'leased' then return ttl end
+        return 0
+        """;
+    private static final String LEASE_GRANT = """
+        local state = redis.call('GET', KEYS[3])
+        if redis.call('GET', KEYS[1]) ~= ARGV[1] or redis.call('PTTL', KEYS[1]) <= 0
+            or (state ~= 'leased' and state ~= 'detached') then return nil end
+        return redis.call('GET', KEYS[2])
+        """;
     private static final String RENEW_LEASE = """
+        local state = redis.call('GET', KEYS[3])
         if redis.call('GET', KEYS[1]) ~= ARGV[1] or redis.call('GET', KEYS[2]) ~= ARGV[3]
-            or redis.call('GET', KEYS[3]) ~= 'leased' then return 0 end
-        redis.call('PEXPIRE', KEYS[1], ARGV[2])
+            or (state ~= 'leased' and not (ARGV[5] and state == 'detached')) then return 0 end
+        if redis.call('PTTL', KEYS[1]) <= 0 then return 0 end
+        if ARGV[5] then
+            if redis.call('GET', KEYS[4]) ~= ARGV[6] then return 0 end
+            redis.call('SET', KEYS[1], ARGV[5], 'PX', ARGV[2])
+        else
+            redis.call('PEXPIRE', KEYS[1], ARGV[2])
+        end
         redis.call('PEXPIRE', KEYS[2], ARGV[4])
-        redis.call('PEXPIRE', KEYS[3], ARGV[4])
+        redis.call('SET', KEYS[3], 'leased', 'PX', ARGV[4])
         return 1
         """;
     private static final String RELEASE_LEASE = """
@@ -91,6 +120,30 @@ public final class RemoteRedisStateStore {
     public boolean acquireLease(String linkId, String leaseId, String expectedState, long ttlMillis) {
         return execute(ACQUIRE_LEASE, linkKeys(linkId), leaseId, Long.toString(ttlMillis), expectedState,
             Long.toString(ttlMillis + 30_000));
+    }
+
+    public void detachLease(String linkId, String leaseId) {
+        execute(DETACH_LEASE, linkKeys(linkId), leaseId);
+    }
+
+    // Negative TTL identifies a detached control channel. Zero is always a denial.
+    public long relayLifetime(String linkId, String expectedState) {
+        return redisson.getScript(StringCodec.INSTANCE).<Long>eval(RScript.Mode.READ_WRITE,
+            RELAY_LIFETIME, RScript.ReturnType.LONG, linkKeys(linkId), expectedState);
+    }
+
+    public Optional<String> leaseGrant(String linkId, String leaseId) {
+        String grant = redisson.getScript(StringCodec.INSTANCE).eval(RScript.Mode.READ_WRITE, LEASE_GRANT,
+            RScript.ReturnType.VALUE, linkKeys(linkId), leaseId);
+        return Optional.ofNullable(grant);
+    }
+
+    public boolean rotateLease(String linkId, String leaseId, String nextLeaseId, String expectedState,
+                               String deviceId, String presence, long ttlMillis) {
+        var keys = new java.util.ArrayList<>(linkKeys(linkId));
+        keys.add("remote:presence:" + deviceId);
+        return execute(RENEW_LEASE, keys, leaseId, Long.toString(ttlMillis), expectedState,
+            Long.toString(ttlMillis + 30_000), nextLeaseId, presence);
     }
 
     public boolean renewLease(String linkId, String leaseId, String expectedState, long ttlMillis) {

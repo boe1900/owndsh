@@ -1,6 +1,8 @@
 package com.owndsh.enterprise.remote;
 
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import org.junit.jupiter.api.Tag;
@@ -8,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -26,16 +27,16 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
             pending.holdClose = true;
             pair.host.freezeTime();
             for (int i = 0; i < 256; i++) relay(pair, i);
-            assertThat(pending.textCount()).isEqualTo(256);
+            assertThat(pending.binaryCount()).isEqualTo(256);
             assertThat(pair.host.isActive()).isTrue();
             relay(pair, 256);
-            assertThat(pending.textCount()).isEqualTo(256);
+            assertThat(pending.binaryCount()).isEqualTo(256);
             assertThat(pending.closes).isEqualTo(1);
             assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
             assertThat(pair.controller.isActive()).isTrue();
             assertThat(pair.authorizer.releases).isEqualTo(1);
-            healthy.controller.writeInbound(new TextWebSocketFrame(relay(0).replace(LINK_ID, healthy.linkId)));
-            assertThat(read(healthy.host).path("kind").asText()).isEqualTo("data");
+            healthy.controller.writeInbound(new BinaryWebSocketFrame(Unpooled.wrappedBuffer(relayBytes(healthy.linkId, 0, 17))));
+            assertRelay(healthy.host, healthy.linkId, 0);
             send(pair.host, "presence.update", "\"state\":\"READY\"");
             assertThat(pending.closes).isEqualTo(1);
             pair.host.advanceTimeBy(999, TimeUnit.MILLISECONDS);
@@ -50,27 +51,34 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
 
     @ParameterizedTest
     @ValueSource(ints = {0, 1})
-    void byteBudgetUsesSerializedUtf8AndTenByteHeaderWithInclusiveLimit(int excess) {
+    void binaryByteBudgetIncludesRelayAndWebSocketHeadersAndReleasesOverflow(int excess) {
         try (var pair = new Pair()) {
-            pair.connect(); pair.accept();
+            pair.connect(); pair.handshake(); pair.acquire();
             RemotePendingWrites pending = hold(pair.host);
-            pending.holdClose = true;
-            String last = candidate(256);
-            for (int i = 0; i < 31; i++) pair.controller.writeInbound(new TextWebSocketFrame(candidate(131_072)));
-            pair.controller.writeInbound(new TextWebSocketFrame(candidate(131_072 - 256 + excess)));
-            pair.controller.writeInbound(new TextWebSocketFrame(last));
-            assertThat(pending.textCount()).isEqualTo(excess == 0 ? 33 : 32);
-            assertThat(pending.closes).isEqualTo(excess);
+            int payload = 65_536 - 40 - 10;
+            for (int i = 0; i < 63; i++) {
+                var frame = new BinaryWebSocketFrame(Unpooled.wrappedBuffer(relayBytes(LINK_ID, i, payload)));
+                pair.controller.writeInbound(frame);
+                assertThat(pending.writes.get(i).frame()).isSameAs(frame);
+                assertThat(frame.refCnt()).isOne();
+            }
+            var last = new BinaryWebSocketFrame(Unpooled.wrappedBuffer(relayBytes(LINK_ID, 63, payload + excess)));
+            pair.controller.writeInbound(last);
             if (excess == 0) {
                 assertThat(pending.writes.stream().mapToLong(write -> write.frame().content().readableBytes() + 10).sum())
                     .isEqualTo(4 * 1024 * 1024);
                 pending.writes.getFirst().succeed();
-                pair.controller.writeInbound(new TextWebSocketFrame(candidate(131_072)));
-                assertThat(pending.textCount()).isEqualTo(34);
-                assertThat(pending.closes).isZero();
+                pair.controller.writeInbound(new BinaryWebSocketFrame(Unpooled.wrappedBuffer(relayBytes(LINK_ID, 64, payload))));
+                assertThat(pending.binaryCount()).isEqualTo(65);
+                var overflow = relay(65);
+                pair.controller.writeInbound(overflow);
+                assertThat(overflow.refCnt()).isZero();
             } else {
-                assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
+                assertThat(last.refCnt()).isZero();
+                assertThat(pending.binaryCount()).isEqualTo(63);
             }
+            assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
+            assertReleased(pending);
         }
     }
 
@@ -83,7 +91,7 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
             pair.host.unsafe().outboundBuffer().setUserDefinedWritability(1, false);
             for (int i = 0; i < 32; i++) pending.writes.get(i).succeed();
             for (int i = 256; i < 288; i++) relay(pair, i);
-            assertThat(pending.textCount()).isEqualTo(288);
+            assertThat(pending.binaryCount()).isEqualTo(288);
             assertThat(pair.host.isActive()).isTrue();
             relay(pair, 288);
             assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
@@ -125,7 +133,7 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
         try (var pair = new Pair()) {
             pair.connect(); pair.handshake(); pair.acquire();
             RemotePendingWrites pending = hold(pair.host);
-            pending.throwText = true;
+            pending.throwBinary = true;
             relay(pair, 0);
             assertClose(pair.controller, "ENT_REMOTE_UNAVAILABLE");
             assertThat(pair.host.isActive()).isFalse();
@@ -151,7 +159,7 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
                 assertThat(read(replacement).path("type").asText()).isEqualTo("connect.request");
                 old.writes.getFirst().fail();
                 assertThat(replacement.isActive()).isTrue();
-                send(replacement, "connect.accept", link() + ",\"expiresAt\":0");
+                send(replacement, "connect.accept", link() + ",\"expiresAt\":0" + handshake(48));
                 assertThat(read(pair.controller).path("type").asText()).isEqualTo("connect.accept");
                 assertThat(pair.authorizer.releases).isEqualTo(1);
                 assertReleased(old);
@@ -180,10 +188,11 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
             pair.connect(); pair.handshake(); pair.acquire();
             RemotePendingWrites pending = hold(pair.host);
             relay(pair, 0);
-            pair.controllerSession.set(false);
+            pair.controller.attr(RemoteUpgradeAuthHandler.SESSION_ACTIVE).set(() -> false);
             relay(pair, 1);
-            assertThat(pending.textCount()).isEqualTo(2);
-            assertThat(JSON.readTree(((TextWebSocketFrame) pending.writes.get(0).frame()).text()).path("seq").asInt()).isZero();
+            assertThat(pending.writes).hasSize(2);
+            assertThat(pending.writes.get(0).frame()).isInstanceOf(BinaryWebSocketFrame.class);
+            assertThat(pending.writes.get(0).frame().content().getLong(32)).isZero();
             assertThat(JSON.readTree(((TextWebSocketFrame) pending.writes.get(1).frame()).text()).path("kind").asText()).isEqualTo("close");
             CloseWebSocketFrame close = pair.controller.readOutbound();
             try { assertThat(close.statusCode()).isEqualTo(4003); }
@@ -240,13 +249,5 @@ class RemoteGatewayOutboundTest extends RemoteGatewayFixture {
         return pending;
     }
 
-    private static void relay(Pair pair, int sequence) { pair.controller.writeInbound(new TextWebSocketFrame(relay(sequence))); }
-
-    private static String candidate(int budgetBytes) {
-        String prefix = "{\"v\":1,\"type\":\"signal.candidate\",\"id\":\"rf_01ARZ3NDEKTSV4RRFFQ69G5FAV\",\"ts\":0,\"payload\":{" + link() + ",\"candidate\":\"界";
-        String suffix = "\"}}";
-        int filler = budgetBytes - (prefix + suffix).getBytes(StandardCharsets.UTF_8).length - 10;
-        return prefix + "x".repeat(filler) + suffix;
-    }
-
+    private static void relay(Pair pair, int sequence) { pair.controller.writeInbound(relay(sequence)); }
 }

@@ -1,0 +1,105 @@
+{
+  "samples": 31829,
+  "topNodes": [
+    {
+      "name": "(idle)",
+      "file": "",
+      "hits": 2094
+    },
+    {
+      "name": "(program)",
+      "file": "",
+      "hits": 1592
+    },
+    {
+      "name": "encodeRelayDataFrame",
+      "file": "index.js",
+      "hits": 1158
+    },
+    {
+      "name": "(garbage collector)",
+      "file": "",
+      "hits": 987
+    },
+    {
+      "name": "update",
+      "file": "cipher",
+      "hits": 985
+    },
+    {
+      "name": "update",
+      "file": "cipher",
+      "hits": 980
+    },
+    {
+      "name": "writev",
+      "file": "",
+      "hits": 926
+    },
+    {
+      "name": "writev",
+      "file": "",
+      "hits": 854
+    },
+    {
+      "name": "parseWireJson",
+      "file": "wire-json.js",
+      "hits": 853
+    },
+    {
+      "name": "frame",
+      "file": "sender.js",
+      "hits": 774
+    },
+    {
+      "name": "getData",
+      "file": "receiver.js",
+      "hits": 722
+    },
+    {
+      "name": "consume",
+      "file": "receiver.js",
+      "hits": 706
+    },
+    {
+      "name": "update",
+      "file": "cipher",
+      "hits": 681
+    },
+    {
+      "name": "writeBuffer",
+      "file": "",
+      "hits": 641
+    },
+    {
+      "name": "update",
+      "file": "cipher",
+      "hits": 617
+    },
+    {
+      "name": "createCipherBase",
+      "file": "cipher",
+      "hits": 567
+    },
+    {
+      "name": "encode",
+      "file": "encoding",
+      "hits": 554
+    },
+    {
+      "name": "decodeRelayDataFrame",
+      "file": "index.js",
+      "hits": 515
+    },
+    {
+      "name": "base64urlSlice",
+      "file": "",
+      "hits": 479
+    },
+    {
+      "name": "RegExp: ^[A-Za-z0-9_-]*$",
+      "file": "",
+      "hits": 459
+    }
+  ]
+}

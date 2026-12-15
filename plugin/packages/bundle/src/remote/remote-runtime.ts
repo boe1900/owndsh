@@ -27,8 +27,8 @@ export class RemoteRuntime {
       onFrame: frame => {
         if (frame.type === 'connect.request') {
           this.connection.send({
-            v: 1, type: 'connect.accept', id: frameId(), ts: Date.now(),
-            payload: { linkId: frame.payload.linkId, expiresAt: Date.now() + 90_000 },
+            v: 1, type: 'connect.reject', id: frameId(), ts: Date.now(),
+            payload: { linkId: frame.payload.linkId, code: 'ENT_REMOTE_UNAVAILABLE' },
           })
         }
       },

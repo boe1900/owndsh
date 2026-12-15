@@ -1,3 +1,4 @@
+import { zRemoteLinkStats } from '@owndsh/contracts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { HostConnectionService } from '@deepseek-ai/dsh-client-connection'
 import type { WebServerRoutePort, EnterprisePlatformService } from '@owndsh/platform-client'
@@ -8,7 +9,7 @@ import { REMOTE_LOCAL_PREFIX, REMOTE_VIEW_PREFIX, type RemoteViewRegistry } from
 
 const enableInput = z.object({ enabled: z.boolean() }).strict()
 const connectInput = z.object({ deviceId: z.string().regex(/^[1-9][0-9]{0,18}$/) }).strict()
-const viewAction = /^\/views\/([0-9a-f-]{36})\/(state|reconnect|close)$/
+const viewAction = /^\/views\/([0-9a-f-]{36})\/(state|diagnostics|resume|reconnect|close)$/
 
 export interface RemoteLocalContext {
   readonly webServer: WebServerRoutePort
@@ -84,7 +85,18 @@ export function mountRemoteLocalApi(
         if (action !== null && view !== undefined) {
           const operation = action[2]
           if (operation === 'state' && request.method === 'GET') {
-            writeRemoteJson(response, 200, { data: { state: view.link.signal.aborted ? 'disconnected' : 'connected' } }); return
+            writeRemoteJson(response, 200, { data: { state: view.recovery ? 'recovering' : view.link.signal.aborted ? 'disconnected' : 'connected' } }); return
+          }
+          if (operation === 'diagnostics' && request.method === 'GET') {
+            const stats = view.link.stats?.()
+            writeRemoteJson(response, 200, { data: { recoveries: view.recoveries, stats: stats ? zRemoteLinkStats.parse(stats) : null } })
+            return
+          }
+          if (operation === 'resume' && request.method === 'POST') {
+            const { networkChanged } = z.strictObject({ networkChanged: z.boolean() }).parse(await readInput(request))
+            if (!view.link.signal.aborted) view.link.resume?.(networkChanged)
+            writeRemoteJson(response, 200, { data: {} })
+            return
           }
           if (operation === 'reconnect' && request.method === 'POST') {
             const next = await views.reconnect(view.metadata.viewId, lifetime.signal)

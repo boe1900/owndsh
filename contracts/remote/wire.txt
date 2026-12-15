@@ -1,0 +1,9 @@
+owndsh.remote.v1 relay-binary-v2 4f02 link-ascii-30 sequence-u64be noise-17-65536
+carrier-v6 data:last-u8,id-size-u8,id-ascii,bytes-1-32768 credit-unit:1024 windows:32768,262144
+rtc:offer,answer,switch with generation over Noise relay; ordered owndsh datachannel 01 probe 02 response 03 switch-ack or binary-v2
+hello.ack relayOnly:bool splitRelay:bool; no raw signal; encrypted health.ping/health.pong token:u32
+http.response allows content-length:decimal-1-15; http.open excludes content-length
+control recovery: connection.resume(linkId,leaseId,deviceId,controllerId), connection.resume.accept(linkId,leaseId), connection.resumed(linkId,leaseId,nextLeaseId,expiresAt)
+dedicated authenticated relay: relay.attach(deviceId,linkId,bindingId,role,protocolSha256), relay.ready(linkId,leaseId,expiresAt), binary-v2 and terminal close; independent from control recovery
+Noise IK relay start: connect.request(handshake:96 bytes), connect.accept(handshake:48 bytes) base64, splitRelay uses distinct gateway-issued bindingId per role on request and accept, paired attach acquires initial lease; shared socket uses explicit acquire
+http.complete: 02, metadata-size-u16be, http.response JSON, body 0-32768 bytes; GET and HEAD have no upload frames

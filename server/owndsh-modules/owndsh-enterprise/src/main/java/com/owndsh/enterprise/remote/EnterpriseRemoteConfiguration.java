@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import io.netty.util.NetUtil;
 import org.redisson.api.RedissonClient;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.beans.factory.ObjectProvider;
@@ -24,7 +25,7 @@ import java.util.Set;
 import java.util.function.LongSupplier;
 
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(RemoteNettyProperties.class)
+@EnableConfigurationProperties({RemoteNettyProperties.class, RemoteClusterProperties.class})
 public class EnterpriseRemoteConfiguration {
     @Bean
     RemoteDeviceStore remoteDeviceStore(JdbcTemplate jdbc, JsonMapper json) {
@@ -51,6 +52,14 @@ public class EnterpriseRemoteConfiguration {
     @Bean
     RemoteGateway remoteGateway(JsonMapper json, RemoteControlService service) {
         return new RemoteGateway(json, new RemoteControlGatewayAuthorizer(service));
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "enterprise.remote.cluster", name = "enabled", havingValue = "true")
+    RemoteMesh remoteMesh(RemoteClusterProperties cluster, RemoteNettyProperties properties,
+                          RedissonClient redis, RemoteGateway gateway, JsonMapper json) {
+        if (!properties.isEnabled()) throw new IllegalStateException("Remote cluster requires the remote listener");
+        return new RemoteMesh(cluster, redis, gateway, json);
     }
 
     @Bean

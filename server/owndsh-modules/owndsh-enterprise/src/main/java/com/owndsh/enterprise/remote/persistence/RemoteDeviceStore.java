@@ -22,7 +22,7 @@ public interface RemoteDeviceStore {
 
     Optional<RemoteDeviceSnapshot> find(String tenantId, long deviceId, Instant now);
 
-    Optional<RemoteDeviceSnapshot> findWithIdentityKey(String tenantId, long deviceId, String publicKey, Instant now);
+    Optional<RemoteDeviceSnapshot> findAuthorizedTarget(String tenantId, long userId, long deviceId, String publicKey, UUID source, Instant now);
 
     Optional<RemoteDeviceSnapshot> findByDeviceId(long deviceId, Instant now);
 

@@ -176,11 +176,12 @@ export function mountRemoteViewHttp(ctx: RemoteViewContext, views: RemoteViewReg
           if (typeof value === 'string') headers[name] = value
         }
         const method = request.method ?? 'GET'
-        const upstream = await view.link.fetch(path, {
+        const link = view.link
+        const upstream = await link.fetch(path, {
           method, headers, signal: lifetime.signal,
           ...(method === 'GET' || method === 'HEAD' ? {} : { body: requestBody(request) }),
         })
-        await sendResponse(response, upstream, AbortSignal.any([lifetime.signal, view.link.signal]))
+        await sendResponse(response, upstream, AbortSignal.any([lifetime.signal, link.signal]))
       } catch {
         if (!response.headersSent && !response.destroyed) writeRemoteJson(response, 503, { error: { code: 'ENT_REMOTE_UNAVAILABLE' } })
         else if (!response.writableEnded) response.destroy()
@@ -194,17 +195,19 @@ export function mountRemoteViewMux(ctx: RemoteViewContext, view: RemoteView): ()
   const unmount = ctx.webServer.registerUpgrade({
     path: `${REMOTE_VIEW_PREFIX}${view.metadata.viewId}/api/remote.mux`,
     handler: async (request, socket, head) => {
-      if (remoteRequestRejection(ctx, request) !== undefined || view.link.signal.aborted || sockets.clients.size > 0) {
+      // A delayed close from an old mux must never terminate its replacement.
+      const link = view.link
+      if (remoteRequestRejection(ctx, request) !== undefined || link.signal.aborted || sockets.clients.size > 0) {
         socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return
       }
       try {
-        const mux = await view.link.openMux()
-        if (socket.destroyed || view.link.signal.aborted) { await mux.close(); return }
+        const mux = await link.openMux()
+        if (socket.destroyed || link.signal.aborted) { await mux.close(); return }
         sockets.handleUpgrade(request, socket, head, client => {
           let pendingBytes = 0
           let sending = Promise.resolve()
           const abort = () => client.close(1011, 'Remote disconnected')
-          view.link.signal.addEventListener('abort', abort, { once: true })
+          link.signal.addEventListener('abort', abort, { once: true })
           client.on('message', (data, binary) => {
             const message = data.toString()
             pendingBytes += Buffer.byteLength(message)
@@ -214,9 +217,9 @@ export function mountRemoteViewMux(ctx: RemoteViewContext, view: RemoteView): ()
           })
           client.once('error', () => client.terminate())
           client.once('close', () => {
-            view.link.signal.removeEventListener('abort', abort)
+            link.signal.removeEventListener('abort', abort)
             void mux.close()
-            view.link.close()
+            link.close()
           })
           void (async () => {
             for await (const message of mux.messages) {

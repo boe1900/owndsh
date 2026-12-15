@@ -7,6 +7,10 @@
     ".": {
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
+    },
+    "./ice-route": {
+      "types": "./lib/ice-route.d.ts",
+      "default": "./lib/ice-route.js"
     }
   },
   "scripts": {

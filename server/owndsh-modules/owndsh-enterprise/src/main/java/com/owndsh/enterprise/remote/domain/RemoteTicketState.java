@@ -15,9 +15,11 @@ public record RemoteTicketState(
     List<String> requestedCapabilities,
     Instant expiresAt,
     ControllerKind controllerKind,
-    String controllerSessionId
+    String controllerSessionId,
+    Boolean relayOnly
 ) {
     public RemoteTicketState {
+        relayOnly = Boolean.TRUE.equals(relayOnly);
         requestedCapabilities = List.copyOf(requestedCapabilities);
         controllerKind = controllerKind == null ? ControllerKind.HARNESS : controllerKind;
         if (controllerKind == ControllerKind.CONSOLE
@@ -33,7 +35,7 @@ public record RemoteTicketState(
         String controllerPublicKey, String controllerInstallationId, String hostPublicKey,
         List<String> requestedCapabilities, Instant expiresAt) {
         this(tenantId, actorId, deviceId, linkId, controllerDeviceId, controllerPublicKey, controllerInstallationId,
-            hostPublicKey, requestedCapabilities, expiresAt, ControllerKind.HARNESS, null);
+            hostPublicKey, requestedCapabilities, expiresAt, ControllerKind.HARNESS, null, false);
     }
 
     public enum ControllerKind { HARNESS, CONSOLE }

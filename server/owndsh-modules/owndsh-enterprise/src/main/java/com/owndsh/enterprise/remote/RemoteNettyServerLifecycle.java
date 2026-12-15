@@ -1,6 +1,7 @@
 package com.owndsh.enterprise.remote;
 
 import io.netty.bootstrap.ServerBootstrap;
+import io.netty.channel.AdaptiveRecvByteBufAllocator;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
@@ -12,15 +13,16 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.http.HttpObjectAggregator;
 import io.netty.handler.codec.http.HttpServerCodec;
+import io.netty.handler.codec.http.websocketx.WebSocketFrameAggregator;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.util.NettyRuntime;
-import io.netty.util.concurrent.DefaultEventExecutorGroup;
 import io.netty.util.concurrent.DefaultThreadFactory;
-import io.netty.util.concurrent.EventExecutorGroup;
 import io.netty.util.concurrent.GlobalEventExecutor;
+import io.netty.util.concurrent.NonStickyEventExecutorGroup;
+import io.netty.util.concurrent.UnorderedThreadPoolEventExecutor;
 import org.springframework.context.SmartLifecycle;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -37,7 +39,7 @@ public final class RemoteNettyServerLifecycle implements SmartLifecycle {
     private volatile boolean running;
     private EventLoopGroup boss;
     private EventLoopGroup workers;
-    private EventExecutorGroup application;
+    private UnorderedThreadPoolEventExecutor commands;
     private Channel channel;
     private ChannelGroup connections;
 
@@ -61,10 +63,16 @@ public final class RemoteNettyServerLifecycle implements SmartLifecycle {
     public synchronized void start() {
         if (!properties.isEnabled() || running) return;
         properties.validate();
+        gateway.accepting();
         boss = new NioEventLoopGroup(1);
         workers = new NioEventLoopGroup();
-        application = new DefaultEventExecutorGroup(Math.max(2, NettyRuntime.availableProcessors()),
+        // A socket keeps its FIFO, not a dedicated thread. A slow database
+        // read must not stall every socket assigned to the same Netty worker.
+        commands = new UnorderedThreadPoolEventExecutor(Math.max(4, NettyRuntime.availableProcessors()),
             new DefaultThreadFactory("owndsh-remote-application"));
+        commands.setRemoveOnCancelPolicy(true);
+        commands.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+        var ordered = new NonStickyEventExecutorGroup(commands, 32);
         connections = new DefaultChannelGroup(GlobalEventExecutor.INSTANCE, true);
         try {
             SslContext ssl = properties.isTlsEnabled()
@@ -75,6 +83,9 @@ public final class RemoteNettyServerLifecycle implements SmartLifecycle {
                 .channel(NioServerSocketChannel.class)
                 .childOption(ChannelOption.TCP_NODELAY, true)
                 .childOption(ChannelOption.AUTO_READ, false)
+                // Allow a burst of carrier records per manual read without
+                // allocating a full relay window for idle control sockets.
+                .childOption(ChannelOption.RCVBUF_ALLOCATOR, new AdaptiveRecvByteBufAllocator(1024, 8192, 262144))
                 .childHandler(new ChannelInitializer<SocketChannel>() {
                     @Override
                     protected void initChannel(SocketChannel socket) {
@@ -82,10 +93,12 @@ public final class RemoteNettyServerLifecycle implements SmartLifecycle {
                         if (ssl != null) socket.pipeline().addLast(ssl.newHandler(socket.alloc()));
                         socket.pipeline().addLast(new HttpServerCodec());
                         socket.pipeline().addLast(new HttpObjectAggregator(properties.getMaxFrameBytes()));
-                        socket.pipeline().addLast(application, new RemoteUpgradeAuthHandler(properties, peerAuthenticator, consoleOrigins, consoleCookieName));
+                        socket.pipeline().addLast(ordered, new RemoteUpgradeAuthHandler(properties, peerAuthenticator, consoleOrigins, consoleCookieName));
                         socket.pipeline().addLast(new IdleStateHandler(75, 25, 0));
-                        socket.pipeline().addLast(application, new WebSocketServerProtocolHandler(RemoteProtocol.WEBSOCKET_PATH, null, true, properties.getMaxFrameBytes()));
-                        socket.pipeline().addLast(application, new RemoteWebSocketHandler(json, properties.getMaxFrameBytes(), gateway));
+                        socket.pipeline().addLast(new RemoteUpgradeAuthHandler.CloseTracker());
+                        socket.pipeline().addLast(new WebSocketServerProtocolHandler(RemoteProtocol.WEBSOCKET_PATH, null, true, properties.getMaxFrameBytes()));
+                        socket.pipeline().addLast(new WebSocketFrameAggregator(properties.getMaxFrameBytes()));
+                        socket.pipeline().addLast(ordered, new RemoteWebSocketHandler(json, properties.getMaxFrameBytes(), gateway, commands));
                     }
                 });
             channel = bootstrap.bind(properties.getBindAddress(), properties.getPort()).syncUninterruptibly().channel();
@@ -101,16 +114,20 @@ public final class RemoteNettyServerLifecycle implements SmartLifecycle {
         running = false;
         if (channel != null) channel.close().awaitUninterruptibly(5, TimeUnit.SECONDS);
         channel = null;
-        if (connections != null) connections.close().awaitUninterruptibly(5, TimeUnit.SECONDS);
+        if (connections != null) {
+            gateway.drain();
+            connections.forEach(socket -> RemoteWebSocketHandler.close(socket, RemoteProtocol.CLOSE_SERVER_DRAINING, "server draining"));
+            connections.newCloseFuture().awaitUninterruptibly(2, TimeUnit.SECONDS);
+            connections.close().awaitUninterruptibly(3, TimeUnit.SECONDS);
+        }
         if (boss != null) boss.shutdownGracefully(0, 5, TimeUnit.SECONDS).awaitUninterruptibly();
         // Pipeline 的关闭回调会在 socket 和业务 executor 之间传递。
         var socketStop = workers == null ? null : workers.shutdownGracefully(1, 5, TimeUnit.SECONDS);
-        var applicationStop = application == null ? null : application.shutdownGracefully(1, 5, TimeUnit.SECONDS);
         if (socketStop != null) socketStop.awaitUninterruptibly();
-        if (applicationStop != null) applicationStop.awaitUninterruptibly();
+        if (commands != null) commands.shutdownGracefully(0, 5, TimeUnit.SECONDS).awaitUninterruptibly(5, TimeUnit.SECONDS);
+        commands = null;
         boss = null;
         workers = null;
-        application = null;
         connections = null;
     }
 

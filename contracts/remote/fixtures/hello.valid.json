@@ -7,7 +7,7 @@
     "role": "host",
     "deviceId": "1919100000000000202",
     "capabilities": ["remote.connect", "host.describe"],
-    "protocolSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-    "publicKey": "AQIDBAUGBwgJCg=="
+    "protocolSha256": "b1a5da44c69f597683a08a0d17969308dd874aad6cfa7f00cc5448a478005415",
+    "publicKey": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA"
   }
 }

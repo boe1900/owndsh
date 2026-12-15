@@ -6,13 +6,13 @@ export type { RemoteDevice } from '@owndsh/contracts';
 
 export async function workspaceConnection(deviceId: string, signal: AbortSignal): Promise<string | null> {
   const response = await getConsoleRemoteConnection({ path: { deviceId }, signal });
-  if (!response.data) throw new Error(response.error?.error.code ?? 'ENT_PLATFORM_UNAVAILABLE');
+  if (!response.data) throw new Error(response.error?.error?.code ?? 'ENT_PLATFORM_UNAVAILABLE');
   return zRemoteConnectionResponse.parse(response.data).data.linkId;
 }
 
 export async function disconnectWorkspaceConnection(deviceId: string, expectedLinkId: string, signal: AbortSignal): Promise<void> {
   const response = await disconnectConsoleRemoteConnection({ path: { deviceId }, body: { expectedLinkId }, signal });
-  if (!response.data) throw new Error(response.error?.error.code ?? 'ENT_PLATFORM_UNAVAILABLE');
+  if (!response.data) throw new Error(response.error?.error?.code ?? 'ENT_PLATFORM_UNAVAILABLE');
   zRemoteConnectionResponse.parse(response.data);
 }
 
@@ -22,7 +22,7 @@ export async function listWorkspaceDevices(signal?: AbortSignal): Promise<Remote
   let cursor: string | undefined;
   do {
     const response = await listConsoleRemoteDevices({ query: { limit: 100, cursor }, signal });
-    if (!response.data) throw new Error(response.error?.error.code ?? 'ENT_PLATFORM_UNAVAILABLE');
+    if (!response.data) throw new Error(response.error?.error?.code ?? 'ENT_PLATFORM_UNAVAILABLE');
     const { data } = zRemoteDeviceListResponse.parse(response.data);
     result.push(...data.items);
     if (result.length > 500) throw new Error('ENT_REMOTE_DIRECTORY_LIMIT');
@@ -41,7 +41,7 @@ export async function issueWorkspaceTicket(deviceId: string, identity: Pick<Remo
     headers: { 'Idempotency-Key': randomUuid() },
     body: { ...identity, requestedCapabilities: ['remote.connect', 'host.describe'], clientVersion: 'owndsh-console/0.1.0' } satisfies RemoteTicketRequest,
   });
-  if (!response.data) throw new Error(response.error?.error.code ?? 'ENT_PLATFORM_UNAVAILABLE');
+  if (!response.data) throw new Error(response.error?.error?.code ?? 'ENT_PLATFORM_UNAVAILABLE');
   return zOwnRemoteTicketResponse.parse(response.data).data;
 }
 

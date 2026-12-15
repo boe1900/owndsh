@@ -98,3 +98,15 @@ describe('remote local API', () => {
     expect(remoteDeviceUnavailable({ ...ready, capabilities: [] })).toBe('不支持远程工作区')
   })
 })
+
+it('fetches only requested connection details and sends a same-origin resume notification', async () => {
+  const data = { recoveries: 2, stats: { route: 'p2p', direct: 'active', sentBytes: 1, receivedBytes: 2, rttMs: 40, queueDepth: 0, connectedMs: 9000 } }
+  const request = vi.fn<typeof fetch>().mockResolvedValueOnce(response(data)).mockResolvedValueOnce(response({}))
+    .mockResolvedValueOnce(response({ ...data, stats: { ...data.stats, address: 'private' } }))
+  const api = createRemoteLocalApi(request)
+  await expect(api.diagnostics(view, signal)).resolves.toEqual(data)
+  await api.resume(view, true, signal)
+  expect(request.mock.calls[0]?.[0]).toBe('/enterprise/api/v1/local/remote/views/abcdefghijklmnop/diagnostics')
+  expect(request.mock.calls[1]?.[1]).toMatchObject({ method: 'POST', credentials: 'same-origin', body: '{"networkChanged":true}' })
+  await expect(api.diagnostics(view, signal)).rejects.toBeInstanceOf(RemoteLocalApiError)
+})

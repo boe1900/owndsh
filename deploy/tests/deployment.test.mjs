@@ -24,6 +24,7 @@ function composeConfig(baseImageRegistry = undefined) {
     OWNDSH_CONSOLE_IMAGE: 'owndsh/console:test',
     ...(baseImageRegistry ? { OWNDSH_BASE_IMAGE_REGISTRY: baseImageRegistry } : {}),
     ENT_PUBLIC_BASE_URL: 'https://platform.example.test',
+    ENT_REMOTE_RELAY_ONLY: 'true',
     ENT_MODEL_REQUEST_MAX_BYTES: '16777216',
     ENT_POSTGRES_PASSWORD: 'postgres-fixture',
     ENT_REDIS_PASSWORD: 'redis-fixture',
@@ -57,6 +58,7 @@ test('compose publishes only the HTTP Console and pins all third-party images', 
   assert.equal(config.services.server.platform, undefined)
   assert.equal(config.services.console.platform, undefined)
   assert.equal(config.services.server.environment.ENT_ALLOW_INSECURE_OIDC, 'false')
+  assert.equal(config.services.server.environment.ENT_REMOTE_RELAY_ONLY, 'true')
   assert.equal(config.services.server.environment.ENT_MODEL_REQUEST_MAX_BYTES, '16777216')
   assert.equal(config.services.server.environment.XDG_CACHE_HOME, '/tmp')
   assert.equal(config.services.server.read_only, true)

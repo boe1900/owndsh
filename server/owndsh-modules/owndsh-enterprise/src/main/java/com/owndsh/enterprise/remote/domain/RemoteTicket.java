@@ -1,5 +1,7 @@
 package com.owndsh.enterprise.remote.domain;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.Instant;
 import java.util.List;
 
@@ -14,6 +16,7 @@ public record RemoteTicket(
         iceServers = List.copyOf(iceServers);
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record IceServer(List<String> urls, String username, String credential) {
         public IceServer {
             urls = List.copyOf(urls);
