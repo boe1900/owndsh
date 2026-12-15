@@ -2,12 +2,13 @@ import { Context } from '@deepseek-ai/cordis'
 import AuthorizationService from '@deepseek-ai/dsh-authorization'
 import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
 import { randomBytes } from 'node:crypto'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, expect, it, vi } from 'vitest'
 import { accountProfileKey, DesktopProfile, type ProfileSelection } from '../src/desktop-profile.js'
 import { EnterprisePlatformService } from '../src/platform-service.js'
+import { loadOrCreateInstallation } from '../src/installation.js'
 import { PLATFORM_GRANT_KEY } from '../src/platform-credentials.js'
 
 const origin = 'https://platform.example'
@@ -31,6 +32,26 @@ async function workstation() {
   let wrongIdentity = false
   let revoked = false
   let installationId = ''
+  let legacyRefreshes = 0
+  let legacyToken = ''
+  const proof = join(root, 'enterprise', 'accounts', 'legacy-owner-v1.json')
+  async function seedLegacy(options: { serverUrl?: string; expired?: boolean; otherInstall?: boolean } = {}) {
+    const installation = await loadOrCreateInstallation({ dshHome: root })
+    await mkdir(join(root, 'sessions'), { recursive: true })
+    const context = new Context()
+    await context.plugin(LocalCredentialProvider, { dshHome: root, watch: false })
+    legacyToken = 'dshr_' + randomBytes(32).toString('base64url')
+    await context.credentials.modifyRecord(PLATFORM_GRANT_KEY, async () => ({
+      kind: 'grant',
+      payload: {
+        version: 1, serverUrl: options.serverUrl ?? origin, refreshToken: legacyToken,
+        refreshExpiresAt: options.expired ? 1 : Date.now() + 86_400_000,
+        installationId: options.otherInstall ? 'another-installation' : installation.installationId,
+      },
+    }))
+    await context.fiber.dispose()
+    return installation.installationId
+  }
   const open = async (selection: ProfileSelection | null) => {
     changes.length = 0
     const home = join(root, 'enterprise', 'accounts', selection?.key ?? 'login')
@@ -42,7 +63,7 @@ async function workstation() {
       harnessVersion: '0.3.0-rc.2', bundleVersion: '0.1.0', dshHome: home,
       ...(selection ? {} : { baseUrl: origin }),
     }, {
-      desktopProfile: new DesktopProfile(root, selection, change => changes.push(change)),
+      desktopProfile: new DesktopProfile(root, selection, change => changes.push(change), true),
       openBrowser: async raw => {
         const url = new URL(raw)
         const callback = new URL(url.searchParams.get('redirect_uri')!)
@@ -56,6 +77,11 @@ async function workstation() {
         if (path.endsWith('/token')) {
           installationId = body.installationId
           installations.add(installationId)
+          if (body.grantType === 'refresh_token' && body.refreshToken === legacyToken) {
+            legacyRefreshes++
+            return envelope({ accessToken: 'legacy-owner-only', refreshToken: 'dshr_' + randomBytes(32).toString('base64url'),
+              refreshExpiresIn: 86400, tokenType: 'Bearer', expiresIn: 43200, clientId: 'dsh-desktop' })
+          }
           if (body.grantType === 'refresh_token' && grants.get(body.refreshToken) !== owner) throw Error('wrong grant')
           const refreshToken = 'dshr_' + randomBytes(32).toString('base64url')
           grants.set(refreshToken, owner)
@@ -63,7 +89,10 @@ async function workstation() {
             tokenType: 'Bearer', expiresIn: 43200, clientId: 'dsh-desktop' })
         }
         const headers = new Headers(init?.headers)
-        if (headers.get('authorization') !== 'Bearer desktop-platform-token-' + owner) throw Error('wrong token')
+        const previous = headers.get('authorization') === 'Bearer legacy-owner-only'
+        if (previous && !path.endsWith('/bootstrap')) throw Error('unexpected legacy request')
+        const account = previous ? '1' : owner
+        if (!previous && headers.get('authorization') !== 'Bearer desktop-platform-token-' + owner) throw Error('wrong token')
         if (path.endsWith('/enroll')) {
           enrollments.push(headers.get('X-OwnDsh-Account-Profile'))
           return envelope({ ...body, id: '9' + owner, userId: owner, username: 'same', displayName: 'same',
@@ -74,8 +103,8 @@ async function workstation() {
         if (!path.endsWith('/bootstrap')) throw Error('unexpected path')
         return envelope({
           revision: 1,
-          user: { id: wrongIdentity ? '99' : owner, username: 'same', displayName: 'same', departmentId: null },
-          device: { id: '9' + owner, installationId, status: 'ACTIVE' },
+          user: { id: wrongIdentity ? '99' : account, username: 'same', displayName: 'same', departmentId: null },
+          device: { id: '9' + account, installationId, status: 'ACTIVE' },
           models: [], quotas: [], plugins: { revision: 1, assignments: [] },
           skills: { revision: 1, skills: [] },
           sessionPolicy: { enabled: true, retentionDays: 30, maxBatchBytes: 10000 },
@@ -105,7 +134,7 @@ async function workstation() {
     await close()
     return changes[0]!
   }
-  return { open, login, installations, changes, enrollments,
+  return { open, login, installations, changes, enrollments, seedLegacy, proof, legacyRefreshes: () => legacyRefreshes,
     mismatch: () => { wrongIdentity = true }, revoke: () => { revoked = true } }
 }
 
@@ -168,3 +197,23 @@ it('never routes a login whose bootstrap disagrees with the enrolled owner', asy
   expect(await credentials.readRecord(PLATFORM_GRANT_KEY)).toBeUndefined()
   expect(pc.changes).toEqual([])
 })
+
+it('binds old sessions to the verified legacy account even if B signs in first', async () => {
+  const pc = await workstation()
+  const installationId = await pc.seedLegacy()
+  const b = await pc.login('2')
+  const proof = JSON.parse(await readFile(pc.proof, 'utf8'))
+  expect(proof).toEqual({ key: accountProfileKey(origin, '1', '91'), installationId, before: expect.any(Number) })
+  expect(b.key).not.toBe(proof.key)
+  expect((await pc.login('1')).key).toBe(proof.key)
+  expect(pc.legacyRefreshes()).toBe(1)
+})
+
+it.each([{ expired: true }, { otherInstall: true }, { serverUrl: 'https://other.example' }])(
+  'does not assign unverifiable history to the first login %j', async options => {
+    const pc = await workstation()
+    await pc.seedLegacy(options)
+    await pc.login('2')
+    expect(pc.legacyRefreshes()).toBe(0)
+    await expect(readFile(pc.proof)).rejects.toMatchObject({ code: 'ENOENT' })
+  })
