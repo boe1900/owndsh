@@ -15,6 +15,7 @@ import com.owndsh.enterprise.device.application.DeviceService;
 import com.owndsh.enterprise.device.domain.DeviceStatus;
 import com.owndsh.enterprise.device.persistence.JdbcDeviceStore;
 import com.owndsh.enterprise.revision.RevisionConflictException;
+import com.owndsh.enterprise.remote.persistence.JdbcRemoteDeviceStore;
 import com.owndsh.enterprise.test.PostgresTestDatabase;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -137,6 +138,41 @@ class DeviceLifecycleIntegrationTest {
             Integer.class,
             USER_ID
         )).isEqualTo(1);
+    }
+
+    @Test
+    void oneInstallationKeepsIndependentAccountsAndRemoteDevices() {
+        var db = PostgresTestDatabase.create("device_profiles");
+        PostgresTestDatabase.migrate(db, null);
+        var mapper = JsonMapper.builder().findAndAddModules().build();
+        var remote = new JdbcRemoteDeviceStore(db.jdbc(), mapper);
+        var gateway = new RecordingSessionGateway();
+        var service = new DeviceService(
+            new TransactionTemplate(new DataSourceTransactionManager(db.dataSource())),
+            new JdbcDeviceStore(db.jdbc()), new JdbcAuditSink(db.jdbc(), mapper), gateway,
+            new AtomicLong(1910000000000000000L)::incrementAndGet
+        );
+        var alice = harness(FIRST, USER_ID);
+        var bob = harness(FIRST, OTHER_USER_ID);
+        var a = service.enroll(alice, enrollment(FIRST, "Alice"));
+        var b = service.enroll(bob, enrollment(FIRST, "Bob"), true);
+        assertThat(b.id()).isNotEqualTo(a.id());
+        assertThat(service.requireActive(alice)).isEqualTo(a);
+        assertThat(service.requireActive(bob)).isEqualTo(b);
+        assertThatThrownBy(() -> service.enroll(bob, enrollment(FIRST, "Legacy")))
+            .isInstanceOf(DeviceBindingConflictException.class);
+        var again = service.enroll(alice, enrollment(FIRST, "Alice again"), true);
+        assertThat(again.id()).isEqualTo(a.id());
+        assertThat(remote.findByInstallation("000000", USER_ID, FIRST, Instant.now()).orElseThrow().deviceId())
+            .isEqualTo(a.id());
+        assertThat(remote.findByInstallation("000000", OTHER_USER_ID, FIRST, Instant.now()).orElseThrow().deviceId())
+            .isEqualTo(b.id());
+        service.revoke(admin(), a.id(), again.revision());
+        assertThatThrownBy(() -> service.enroll(alice, enrollment(FIRST, "Alice"), true))
+            .isInstanceOf(DeviceAccessException.class);
+        assertThat(service.enroll(bob, enrollment(FIRST, "Bob again"), true).id()).isEqualTo(b.id());
+        assertThat(service.list(admin(), 0, 10)).hasSize(2);
+        assertThat(gateway.revoked).containsExactly(USER_ID + ":" + FIRST);
     }
 
     private static int heartbeatAuditCount(PostgresTestDatabase.Database database) {

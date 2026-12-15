@@ -17,7 +17,7 @@ test('every plugin package and the Console workspace target the same official Ha
   const workspace = await readJson(resolve(WORKSPACE_ROOT, 'package.json'))
   const runtime = await readJson(resolve(PROJECT_ROOT, 'console/native-runtime/package.json'))
   const version = runtime.dependencies['@deepseek-ai/dsh']
-  assert.equal(version, '0.3.0-rc.1')
+  assert.equal(version, '0.3.0-rc.2')
   assert.equal(workspace.private, true)
   assert.equal(workspace.packageManager, 'pnpm@11.7.0')
   assert.deepEqual(workspace.engines, { node: '^24.22.3 || >=26.13.1' })

@@ -62,7 +62,7 @@ class RemoteEmployeeApiTest {
         RemoteControlService remote = new RemoteControlService(devices, redis, JSON, new RemoteNettyProperties(), mock(RemoteAuditTrail.class));
         EnterpriseCursorCodec cursors = new EnterpriseCursorCodec(new SecretCipher(new byte[32]));
         context = employee(OWNER, INSTALLATION);
-        when(devices.findByInstallation(eq(TENANT), eq(INSTALLATION), any())).thenReturn(Optional.of(device(1, OWNER, INSTALLATION, DeviceStatus.ACTIVE)));
+        when(devices.findByInstallation(eq(TENANT), eq(OWNER), eq(INSTALLATION), any())).thenReturn(Optional.of(device(1, OWNER, INSTALLATION, DeviceStatus.ACTIVE)));
         when(devices.find(eq(TENANT), eq(2L), any())).thenReturn(Optional.of(device(2, OWNER, UUID.randomUUID(), DeviceStatus.ACTIVE)));
         when(devices.identityPublicKey(TENANT, 2L)).thenReturn(Optional.of(KEY));
         when(devices.listOwned(eq(TENANT), eq(OWNER), eq(INSTALLATION), anyLong(), anyInt(), any()))
@@ -84,7 +84,7 @@ class RemoteEmployeeApiTest {
         String cursor = data.path("page").path("nextCursor").asText();
         UUID otherInstallation = UUID.randomUUID();
         context = employee(43, otherInstallation);
-        when(devices.findByInstallation(eq(TENANT), eq(otherInstallation), any())).thenReturn(Optional.of(device(4, 43, otherInstallation, DeviceStatus.ACTIVE)));
+        when(devices.findByInstallation(eq(TENANT), eq(43L), eq(otherInstallation), any())).thenReturn(Optional.of(device(4, 43, otherInstallation, DeviceStatus.ACTIVE)));
         mvc.perform(get("/enterprise/api/v1/remote/devices").header("Authorization", "Bearer fixture").param("cursor", cursor))
             .andExpect(status().isBadRequest());
     }
@@ -95,7 +95,7 @@ class RemoteEmployeeApiTest {
         context = new DeviceCallContext(TENANT, new PlatformSession(OWNER, PlatformClient.ENTERPRISE_ADMIN, "console", "console"), "req_remote_http", null, null);
         mvc.perform(get("/enterprise/api/v1/remote/devices").header("Authorization", "Bearer fixture")).andExpect(status().isForbidden());
         context = employee(OWNER, INSTALLATION);
-        when(devices.findByInstallation(eq(TENANT), eq(INSTALLATION), any())).thenReturn(Optional.of(device(1, OWNER, INSTALLATION, DeviceStatus.REVOKED)));
+        when(devices.findByInstallation(eq(TENANT), eq(OWNER), eq(INSTALLATION), any())).thenReturn(Optional.of(device(1, OWNER, INSTALLATION, DeviceStatus.REVOKED)));
         mvc.perform(get("/enterprise/api/v1/remote/devices").header("Authorization", "Bearer fixture")).andExpect(status().isForbidden());
     }
 

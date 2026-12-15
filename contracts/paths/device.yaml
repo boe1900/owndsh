@@ -1,6 +1,18 @@
 Enroll:
   post:
     operationId: enrollCurrentDevice
+    parameters:
+      - in: header
+        name: X-OwnDsh-Account-Profile
+        required: false
+        description: >
+          Desktop v1 isolates account data before opening a workspace. Without this
+          capability, enrollment fails with ENT_DEVICE_ALREADY_BOUND if another
+          member has enrolled the installation. The authenticated session always
+          determines the owner.
+        schema:
+          type: string
+          enum: [v1]
     summary: Create or update the device bound to the dsh-desktop Sa-Token session.
     requestBody:
       required: true

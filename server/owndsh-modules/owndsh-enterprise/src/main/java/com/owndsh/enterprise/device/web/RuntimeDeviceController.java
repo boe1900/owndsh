@@ -27,7 +27,8 @@ public final class RuntimeDeviceController {
     ) {
         DeviceCallContext context = contexts.resolve(request);
         return new EnterpriseResponse<>(
-            DeviceView.from(devices.enroll(context, body.toEnrollment())),
+            DeviceView.from(devices.enroll(context, body.toEnrollment(),
+                "v1".equals(request.getHeader("X-OwnDsh-Account-Profile")))),
             context.requestId()
         );
     }

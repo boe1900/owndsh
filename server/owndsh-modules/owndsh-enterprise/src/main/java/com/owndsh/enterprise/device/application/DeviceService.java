@@ -13,7 +13,6 @@ import com.owndsh.enterprise.device.domain.DeviceStatus;
 import com.owndsh.enterprise.device.domain.EnterpriseDevice;
 import com.owndsh.enterprise.device.persistence.DeviceStore;
 import com.owndsh.enterprise.revision.RevisionConflictException;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.Clock;
@@ -58,6 +57,10 @@ public final class DeviceService {
     }
 
     public EnterpriseDevice enroll(DeviceCallContext context, DeviceEnrollment enrollment) {
+        return enroll(context, enrollment, false);
+    }
+
+    public EnterpriseDevice enroll(DeviceCallContext context, DeviceEnrollment enrollment, boolean isolatedProfiles) {
         PlatformSession session = requireHarness(context);
         UUID installationId = sessionInstallation(session);
         if (!installationId.equals(enrollment.installationId())) {
@@ -65,25 +68,19 @@ public final class DeviceService {
         }
         return requireResult(transactions.execute(status -> {
             Instant now = Instant.now(clock);
-            EnterpriseDevice existing = devices.findByInstallation(context.tenantId(), installationId).orElse(null);
-            boolean created = false;
-            if (existing == null) {
-                try {
-                    devices.insert(positiveId(), context.tenantId(), session.userId(), enrollment, now);
-                    created = true;
-                } catch (DuplicateKeyException exception) {
-                    existing = devices.findByInstallation(context.tenantId(), installationId).orElseThrow();
-                }
+            if (!isolatedProfiles && devices.hasOtherOwner(context.tenantId(), session.userId(), installationId)) {
+                throw new DeviceBindingConflictException();
             }
-            if (existing != null) {
-                requireOwnerAndActive(existing, session.userId());
+            boolean created = devices.insert(positiveId(), context.tenantId(), session.userId(), enrollment, now);
+            if (!created) {
+                requireActive(context);
                 if (!devices.updateEnrollment(
                     context.tenantId(), installationId, session.userId(), enrollment, now
                 )) {
                     throw new DeviceAccessException("ENT_DEVICE_REVOKED");
                 }
             }
-            EnterpriseDevice enrolled = devices.findByInstallation(context.tenantId(), installationId)
+            EnterpriseDevice enrolled = devices.findByInstallation(context.tenantId(), session.userId(), installationId)
                 .orElseThrow(DeviceNotFoundException::new);
             audit(
                 context,
@@ -99,7 +96,7 @@ public final class DeviceService {
         PlatformSession session = requireHarness(context);
         UUID installationId = sessionInstallation(session);
         return requireResult(transactions.execute(status -> {
-            EnterpriseDevice existing = devices.findByInstallation(context.tenantId(), installationId)
+            EnterpriseDevice existing = devices.findByInstallation(context.tenantId(), session.userId(), installationId)
                 .orElseThrow(DeviceNotFoundException::new);
             requireOwnerAndActive(existing, session.userId());
             DeviceStore.HeartbeatResult heartbeatResult = devices.heartbeat(
@@ -112,7 +109,7 @@ public final class DeviceService {
             if (!heartbeatResult.updated()) {
                 throw new DeviceAccessException("ENT_DEVICE_REVOKED");
             }
-            EnterpriseDevice updated = devices.findByInstallation(context.tenantId(), installationId)
+            EnterpriseDevice updated = devices.findByInstallation(context.tenantId(), session.userId(), installationId)
                 .orElseThrow(DeviceNotFoundException::new);
             if (heartbeatResult.auditDue()) {
                 audit(
@@ -132,7 +129,7 @@ public final class DeviceService {
 
     public EnterpriseDevice requireActive(DeviceCallContext context) {
         PlatformSession session = requireHarness(context);
-        EnterpriseDevice device = devices.findByInstallation(context.tenantId(), sessionInstallation(session))
+        EnterpriseDevice device = devices.findByInstallation(context.tenantId(), session.userId(), sessionInstallation(session))
             .orElseThrow(DeviceNotFoundException::new);
         requireOwnerAndActive(device, session.userId());
         return device;

@@ -3752,6 +3752,13 @@ export type StartIdentityLinkResponse = StartIdentityLinkResponses[keyof StartId
 
 export type EnrollCurrentDeviceData = {
     body: DeviceDeviceEnrollRequest;
+    headers?: {
+        /**
+         * Desktop v1 isolates account data before opening a workspace. Without this capability, enrollment fails with ENT_DEVICE_ALREADY_BOUND if another member has enrolled the installation. The authenticated session always determines the owner.
+         *
+         */
+        'X-OwnDsh-Account-Profile'?: 'v1';
+    };
     path?: never;
     query?: never;
     url: '/enterprise/api/v1/devices/enroll';

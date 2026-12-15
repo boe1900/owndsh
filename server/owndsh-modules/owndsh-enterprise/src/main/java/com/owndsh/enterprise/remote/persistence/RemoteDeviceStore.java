@@ -12,7 +12,7 @@ public interface RemoteDeviceStore {
 
     List<RemoteDeviceSnapshot> listOwned(String tenantId, long userId, UUID excludedInstallation, long afterId, int limit, Instant now);
 
-    Optional<RemoteDeviceSnapshot> findByInstallation(String tenantId, UUID installationId, Instant now);
+    Optional<RemoteDeviceSnapshot> findByInstallation(String tenantId, long userId, UUID installationId, Instant now);
 
     boolean matchesActiveHost(String tenantId, long userId, UUID installationId, long deviceId, String publicKey);
 

@@ -133,7 +133,8 @@ const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   ENT_AUTH_REQUIRED: '需要重新登录企业账号。',
   ENT_AUTH_SESSION_EXPIRED: '企业登录已过期。',
   ENT_AUTH_TIMEOUT: '登录等待超时，请重试。',
-  ENT_DEVICE_REVOKED: '此设备已被管理员撤销。',
+  ENT_DEVICE_REVOKED: '此账号在这台设备上的访问权限已被撤销。',
+  ENT_DEVICE_ALREADY_BOUND: '此安装已绑定其他账号。请升级 OwnDsh Desktop 和服务端后再切换账号。',
   ENT_LOCAL_RESPONSE_INVALID: '本地企业服务返回了无效数据。',
   ENT_PLATFORM_UNAVAILABLE: '暂时无法连接企业服务。',
   ENT_LOCAL_UNAVAILABLE: '暂时无法连接本机 Harness，请重试。',
@@ -352,7 +353,7 @@ export function LogoutConfirmation({ store, disabled, children }: {
   disabled: boolean
   children: (open: () => void) => ReactNode
 }): ReactNode {
-  return <ConfirmAction title="退出 OwnDsh 账号" description="确定退出 OwnDsh 账号吗？" confirmLabel="退出登录"
+  return <ConfirmAction title="退出 OwnDsh 账号" description="退出后可登录其他账号。桌面端将关闭当前工作区并重新打开登录页，请先保存工作。" confirmLabel="退出登录"
     disabled={disabled} onConfirm={() => { void store.logout() }}>{children}</ConfirmAction>
 }
 
@@ -586,7 +587,7 @@ export function EnterpriseAccessGate(props: EnterpriseAccessGateProps): ReactNod
   const status = snapshot.status
   const [editingServer, setEditingServer] = useState(false)
   const gateRef = useRef<HTMLElement | null>(null)
-  const blocked = enterpriseAccessBlocked(status?.state)
+  const blocked = enterpriseAccessBlocked(status?.state) || (status?.state === 'REFRESHING' && !status.user)
   const canEditServer = enterpriseServerEditable(status?.state)
   useEffect(() => { if (!canEditServer) setEditingServer(false) }, [canEditServer])
   useEffect(() => {

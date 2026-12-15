@@ -3546,6 +3546,10 @@ export const zStartIdentityLinkResponse = zMemberIdentityLinkStartResponse;
 
 export const zEnrollCurrentDeviceBody = zDeviceDeviceEnrollRequest;
 
+export const zEnrollCurrentDeviceHeaders = z.object({
+    'X-OwnDsh-Account-Profile': z.enum(['v1']).optional()
+});
+
 /**
  * Enrolled active device.
  */

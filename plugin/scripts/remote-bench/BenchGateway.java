@@ -35,7 +35,7 @@ final class BenchGateway {
         jdbc.update("""
             insert into ent_device(id, tenant_id, user_id, installation_id, name, platform, harness_version, bundle_version,
                 status, last_seen_at, revoked_at, revision)
-            values (?, ?, ?, ?, 'Test Host', 'linux-amd64', '0.3.0-rc.1', '0.1.0', 'ACTIVE', ?, null, 0)
+            values (?, ?, ?, ?, 'Test Host', 'linux-amd64', '0.3.0-rc.2', '0.1.0', 'ACTIVE', ?, null, 0)
             """, device, TENANT, ACTOR, installation, Timestamp.from(Instant.now()));
         jdbc.update("""
             insert into ent_remote_device_config(device_id, tenant_id, remote_enabled, presence_state, capability_snapshot, last_presence_at)

@@ -11,7 +11,7 @@ import { EGO_FACTORY, patchEgoClient } from './ego-client.mjs'
 import { MARKDOWN_FACTORY, MARKDOWN_SOURCE_SHA256, patchSessionMarkdownClient } from './session-markdown-client.mjs'
 
 const consoleRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const version = '0.3.0-rc.1'
+const version = '0.3.0-rc.2'
 const output = join(consoleRoot, 'public/native-workspace')
 const runtime = createRequire(join(consoleRoot, 'native-runtime/package.json'))
 const cliManifestPath = runtime.resolve('@deepseek-ai/dsh/package.json')

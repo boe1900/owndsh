@@ -53,4 +53,4 @@ export const enterpriseErrorStatuses = {
   "ENT_UPSTREAM_TIMEOUT": 504
 } as const
 
-export const enterpriseProtocolSha256 = '131d92c380158ad500ceddc235d11a8cfb3d1eb7dd39e6706dfc44bf0c946ada'
+export const enterpriseProtocolSha256 = '0357d35bf6902b4ee9f8cb878f103a89d37f2309a5983cf0ed4c22373b9e3c48'

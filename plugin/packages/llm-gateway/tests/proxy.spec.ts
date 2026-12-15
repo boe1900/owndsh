@@ -58,7 +58,7 @@ describe('startEnterpriseProxy', () => {
       expect(body.equals(init?.body as Uint8Array)).toBe(true)
       return new Response('data: [DONE]\n\n')
     })
-    const proxy = await startEnterpriseProxy({ platform: { request }, harnessVersion: '0.3.0-rc.1', bundleVersion: '0.1.0' })
+    const proxy = await startEnterpriseProxy({ platform: { request }, harnessVersion: '0.3.0-rc.2', bundleVersion: '0.1.0' })
     proxies.push(proxy)
 
     const response = await fetch(`${proxy.baseURL}/chat/completions`, {
@@ -73,7 +73,7 @@ describe('startEnterpriseProxy', () => {
 
   it.each(['content-length', 'chunked'])('returns 413 for %s requests above 32 MiB without forwarding', async (framing) => {
     const request = vi.fn()
-    const proxy = await startEnterpriseProxy({ platform: { request }, harnessVersion: '0.3.0-rc.1', bundleVersion: '0.1.0' })
+    const proxy = await startEnterpriseProxy({ platform: { request }, harnessVersion: '0.3.0-rc.2', bundleVersion: '0.1.0' })
     proxies.push(proxy)
     const mib = 1024 * 1024
     const signal = AbortSignal.timeout(4000)
@@ -104,7 +104,7 @@ describe('startEnterpriseProxy', () => {
 
   it('delivers a complete 413 while a fixed-length upload is still open', async () => {
     const request = vi.fn()
-    const proxy = await startEnterpriseProxy({ platform: { request }, harnessVersion: '0.3.0-rc.1', bundleVersion: '0.1.0' })
+    const proxy = await startEnterpriseProxy({ platform: { request }, harnessVersion: '0.3.0-rc.2', bundleVersion: '0.1.0' })
     proxies.push(proxy)
     const body = new ReadableStream<Uint8Array>({
       start(controller) {

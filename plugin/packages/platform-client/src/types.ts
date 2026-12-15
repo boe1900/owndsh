@@ -38,6 +38,7 @@ export interface EnterprisePlatformConfig {
 
 /** 不进入可序列化 bundle Config 的测试与 carrier seam。 */
 export interface EnterprisePlatformInternals {
+  readonly desktopProfile?: import('./desktop-profile.js').DesktopProfile
   readonly fetch?: typeof globalThis.fetch
   readonly openBrowser?: (url: string, signal: AbortSignal) => Promise<void>
   readonly now?: () => Date

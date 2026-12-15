@@ -13,7 +13,7 @@ OwnDsh 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) �
 
 OwnDsh 不 fork 官方 Harness Web UI，不接管员工工作区，也不远程执行员工工具。员工可以安装标准 Harness 插件 `owndsh-plugin`，或使用预装插件和运行环境的 [OwnDsh Desktop](https://github.com/boe1900/owndsh-desktop)，客户端由独立仓库构建 macOS Intel、Apple Silicon 与 Windows x64 安装包。
 
-> 当前处于预发布阶段。Docker 镜像只发布 `next`，npm 插件只发布 `next`，不会更新 `latest`。
+> npm 正式版 `owndsh-plugin@0.2.0` 适配 Harness `0.3.0-rc.2`。Docker 镜像可固定到 `0.2.0`，也可用 `next` 跟随主分支。
 
 ## 能力
 
@@ -104,22 +104,22 @@ corepack install --global pnpm@11.7.0
 pnpm --version
 ```
 
-安装 npm 测试版到需要使用的 profile：
+将 npm 正式版安装到需要使用的 profile：
 
 ```sh
 # Harness Web
-dsh plugin --profile web add --ignore-scripts owndsh-plugin@next
+dsh plugin --profile web add --ignore-scripts owndsh-plugin@latest
 dsh --profile web
 
 # DSH Desktop
-dsh plugin --profile desktop add --ignore-scripts owndsh-plugin@next
+dsh plugin --profile desktop add --ignore-scripts owndsh-plugin@latest
 ```
 
 从 DeepSeek Harness 源码运行 CLI 时：
 
 ```sh
 pnpm --dir /path/to/deepseek-harness dsh \
-  plugin --profile web add --ignore-scripts owndsh-plugin@next
+  plugin --profile web add --ignore-scripts owndsh-plugin@latest
 ```
 
 安装完成后重启对应 profile。OwnDsh 全屏页面会要求填写管理员提供的 OwnDsh Server HTTP(S) 地址；保存后完成企业登录即可使用管理员授权的模型。
@@ -129,6 +129,14 @@ Server 地址和 Refresh Token 由 Harness Host 的官方 settings/credentials �
 OwnDsh Desktop 默认启用官方连接器和插件市场。Harness Web 或社区桌面端可在插件管理中启用 `@deepseek-ai/dsh-client-ui-connectors` 和 `@deepseek-ai/dsh-experimental-plugin-market-bundle`。官方「插件 → 发现」页面负责企业插件的发现、安装和更新。关闭市场后仍可使用企业登录、模型、技能和连接器。详见[插件说明](plugin/packages/bundle/README.md)。
 
 OwnDsh 闲置时不建立企业 SSE、不定时拉配置或提前续期。用户请求时按需续期，服务端认证 401 最多续期重试一次；Refresh Token 失效或设备撤销时显示登录门禁，重新登录后可继续对话。网络暂不可达保留凭据，可再次发起请求或在 OwnDsh 设置点击刷新；模型目录按需刷新；插件发现和安装由官方 Plugins → Discover 读取 OwnDsh Server 的标准自定义索引。
+
+### 同一台电脑切换企业账号
+
+在 OwnDsh Desktop 的账号菜单选择「退出登录」，确认后客户端关闭工作区并重新打开登录页，随后可登录其他账号。退出前请保存工作。切回原账号时，桌面端恢复该账号在本机的会话、插件设置和浏览器存储。不同账号打开同一个项目仍能看到该项目中的文件。
+
+运维人员应先升级全部服务端实例并完成 V61 迁移，再分发包含新版插件的 OwnDsh Desktop。服务器按租户、用户和安装 ID 登记设备，管理员撤销其中一名用户的设备不会撤销其他成员。旧版或通用 Harness 插件没有桌面端的隔离机制，同一安装跨用户登记仍会返回 `ENT_DEVICE_ALREADY_BOUND`。
+
+首次升级需重新填写服务地址并登录。原共享目录中的会话和凭据保留在原处，客户端不会将它们自动分配给新登录的账号。这提供应用内数据隔离。同一操作系统用户仍能直接访问本地文件，互不信任的人员应使用不同的操作系统账户。
 
 ## 更新
 
@@ -150,7 +158,7 @@ docker compose up -d --wait
 
 ```sh
 dsh plugin --profile web remove owndsh-plugin
-dsh plugin --profile web add --ignore-scripts owndsh-plugin@next
+dsh plugin --profile web add --ignore-scripts owndsh-plugin@latest
 ```
 
 把 `web` 换成实际使用的 profile。移除后重新安装可以避免 pnpm 复用同版本缓存。

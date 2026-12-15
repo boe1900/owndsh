@@ -11,6 +11,8 @@ import {
   type DeviceEnrollRequest,
   type EnterpriseErrorCode,
 } from '@owndsh/contracts'
+import { positiveInteger, resolveBaseUrl, resolveConfig, type ResolvedConfig } from './platform-config.js'
+import { accountProfileKey, DesktopProfile, type ProfileSelection } from './desktop-profile.js'
 import { openSystemBrowser, openSystemPath } from './browser.js'
 import { loadOrCreateInstallation, type InstallationRecord } from './installation.js'
 import { registerEnterpriseLocalApi, type WebServerRoutePort } from './local-api.js'
@@ -62,52 +64,6 @@ function readLiveValue<T>(value: LiveValue<T> | undefined): T | undefined {
   return value as T | undefined
 }
 
-interface ResolvedConfig {
-  readonly harnessVersion: string
-  readonly bundleVersion: string
-  readonly requestTimeoutMs: number
-  readonly disposeTimeoutMs: number
-  readonly callbackTimeoutMs: number
-  readonly dshHome?: string
-  readonly installationName?: string
-}
-
-function positiveInteger(value: number | undefined, fallback: number, name: string): number {
-  const resolved = value ?? fallback
-  if (!Number.isSafeInteger(resolved) || resolved <= 0) throw new TypeError(`${name} must be a positive safe integer`)
-  return resolved
-}
-
-function resolveBaseUrl(value: string | undefined): URL | undefined {
-  if (value === undefined || value.trim() === '') return undefined
-  const baseUrl = new URL(value.trim())
-  if (baseUrl.protocol !== 'http:' && baseUrl.protocol !== 'https:') {
-    throw new TypeError('baseUrl must use http or https')
-  }
-  if (baseUrl.username !== '' || baseUrl.password !== '' || baseUrl.search !== '' || baseUrl.hash !== ''
-    || (baseUrl.pathname !== '' && baseUrl.pathname !== '/')) {
-    throw new TypeError('baseUrl must be an origin without credentials, query, fragment, or path')
-  }
-  baseUrl.pathname = '/'
-  return baseUrl
-}
-
-function resolveConfig(config: EnterprisePlatformConfig): ResolvedConfig {
-  if (typeof config.harnessVersion !== 'string' || config.harnessVersion.length === 0
-    || typeof config.bundleVersion !== 'string' || config.bundleVersion.length === 0) {
-    throw new TypeError('harnessVersion and bundleVersion are required')
-  }
-  return {
-    harnessVersion: config.harnessVersion,
-    bundleVersion: config.bundleVersion,
-    requestTimeoutMs: positiveInteger(config.requestTimeoutMs, 360_000, 'requestTimeoutMs'),
-    disposeTimeoutMs: positiveInteger(config.disposeTimeoutMs, 3_000, 'disposeTimeoutMs'),
-    callbackTimeoutMs: positiveInteger(config.callbackTimeoutMs, 5 * 60_000, 'callbackTimeoutMs'),
-    ...(config.dshHome === undefined ? {} : { dshHome: config.dshHome }),
-    ...(config.installationName === undefined ? {} : { installationName: config.installationName }),
-  }
-}
-
 function cloneStatus(status: EnterprisePlatformStatus): EnterprisePlatformStatus {
   return structuredClone(status)
 }
@@ -123,6 +79,9 @@ export class EnterprisePlatformService extends Service {
   private readonly config: ResolvedConfig
   private readonly fetch: typeof globalThis.fetch
   private readonly authorization: Context['authorization']
+  private readonly desktop: DesktopProfile | undefined
+  private readonly credentials: CredentialProvider
+  private pendingProfile: ProfileSelection | undefined
   private readonly platformCredentials: PlatformCredentialManager
   private readonly openBrowser: (url: string, signal: AbortSignal) => Promise<void>
   private readonly now: () => Date
@@ -162,8 +121,11 @@ export class EnterprisePlatformService extends Service {
     internals: EnterprisePlatformInternals = {},
   ) {
     const resolvedConfig = resolveConfig(config)
-    const baseUrl = resolveBaseUrl(readLiveValue(config.baseUrl as LiveValue<string>))
+    const desktop = internals.desktopProfile ?? DesktopProfile.current()
+    const baseUrl = resolveBaseUrl(desktop?.selection?.origin ?? readLiveValue(config.baseUrl as LiveValue<string>))
     super(ctx, 'enterprisePlatform')
+    this.desktop = desktop
+    this.credentials = ctx.credentials
     this.authorization = ctx.authorization
     this.config = resolvedConfig
     this.baseUrl = baseUrl
@@ -189,8 +151,9 @@ export class EnterprisePlatformService extends Service {
       platformUrl: baseUrl?.origin ?? null,
       transport: 'webServer.register',
     }
+    const installationHome = desktop?.root ?? this.config.dshHome
     this.installation = loadOrCreateInstallation({
-      ...(this.config.dshHome === undefined ? {} : { dshHome: this.config.dshHome }),
+      ...(installationHome === undefined ? {} : { dshHome: installationHome }),
       ...(this.config.installationName === undefined ? {} : { name: this.config.installationName }),
       ...internals.installation,
     })
@@ -261,7 +224,7 @@ export class EnterprisePlatformService extends Service {
   /** 无活动会话时清理残留凭据并写入官方 settings；保存期间禁止开始登录。 */
   async setServerUrl(serverUrl: string): Promise<{ readonly serverUrl: string }> {
     this.assertOpen()
-    if (this.configuring !== undefined || this.loggingOut || this.login !== undefined
+    if (this.desktop?.selection || this.configuring !== undefined || this.loggingOut || this.login !== undefined
       || ['READY', 'REFRESHING', 'BOOTSTRAPPING'].includes(this.currentStatus.state)) {
       throw new EnterprisePlatformError('ENT_PERMISSION_DENIED', 'logout before changing the server')
     }
@@ -283,7 +246,7 @@ export class EnterprisePlatformService extends Service {
   /** 幂等启动一个浏览器 PKCE 流程，并在浏览器完成前返回。 */
   async startLogin(): Promise<EnterpriseLoginFlow> {
     this.assertOpen()
-    if (this.configuring !== undefined || this.loggingOut) {
+    if (this.desktop?.selection || this.configuring !== undefined || this.loggingOut) {
       throw new EnterprisePlatformError('ENT_AUTH_REQUIRED', 'authentication transition is in progress')
     }
     this.requireBaseUrl()
@@ -296,7 +259,7 @@ export class EnterprisePlatformService extends Service {
     const transaction = { flowId: this.createFlowId() }
     this.login = transaction
     this.loginTask = authorizePlatform(this.authorization, session => this.runLogin(transaction, session))
-      .then(() => { if (this.login === transaction) this.transition('READY') })
+      .then(async () => { if (this.login === transaction && !this.loggingOut) await this.activate() })
       .catch(error => { this.finishLoginFailure(transaction, error) })
       .finally(() => { if (this.login === transaction) this.login = undefined })
     this.transition('AUTHORIZING', transaction)
@@ -306,14 +269,17 @@ export class EnterprisePlatformService extends Service {
   /** 中心可达时撤销当前会话，之后始终清空全部本地认证状态。 */
   async logout(): Promise<void> {
     this.assertOpen()
+    if (this.loggingOut) return
     this.loggingOut = true
+    this.clearRestoreRetry()
+    for (const controller of this.activeRequests) controller.abort()
     this.cancelLogin()
     await this.loginTask
     let failure: unknown
     let revoked = this.deviceRevoked
     if (!revoked && this.currentStatus.state !== 'SIGNED_OUT' && this.currentStatus.state !== 'UNCONFIGURED') {
       try {
-        await (await this.request(`${AUTH_PATH}/logout`, { method: 'POST' })).body?.cancel()
+        await (await this.request(`${AUTH_PATH}/logout`, { method: 'POST', signal: AbortSignal.timeout(4_000) })).body?.cancel()
       } catch (error) {
         if (error instanceof EnterprisePlatformError && error.code === 'ENT_DEVICE_REVOKED') {
           revoked = true
@@ -609,7 +575,10 @@ export class EnterprisePlatformService extends Service {
     }
     const enrolled = zDeviceResponse.parse(await (await this.request(`${API_PATH}/devices/enroll`, {
       body: JSON.stringify(enrollRequest),
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...(this.desktop?.selection === null ? { 'X-OwnDsh-Account-Profile': 'v1' } : {}),
+      },
       method: 'POST',
       signal,
     })).json())
@@ -617,6 +586,15 @@ export class EnterprisePlatformService extends Service {
       throw new EnterprisePlatformError('ENT_DEVICE_REVOKED', 'enterprise device is revoked')
     }
     signal.throwIfAborted()
+    if (this.desktop?.selection === null) {
+      if (enrolled.data.installationId !== installation.installationId) {
+        throw new EnterprisePlatformError('ENT_DEVICE_REVOKED', 'enrollment does not match this installation')
+      }
+      this.pendingProfile = {
+        origin: baseUrl.origin,
+        key: accountProfileKey(baseUrl.origin, enrolled.data.userId, enrolled.data.id),
+      }
+    }
     this.transition('BOOTSTRAPPING', transaction)
     await this.loadBootstrap(signal, commit)
   }
@@ -644,6 +622,8 @@ export class EnterprisePlatformService extends Service {
 
   private startSessionRestore(): void {
     const baseUrl = this.baseUrl
+    // Never restore a credential left by an interrupted login in the neutral Host.
+    if (this.desktop?.selection === null) return
     if (this.disposed || baseUrl === undefined || this.restoreOrigin === baseUrl.origin) return
     this.restoreOrigin = baseUrl.origin
     this.transition('BOOTSTRAPPING')
@@ -658,6 +638,7 @@ export class EnterprisePlatformService extends Service {
   private async restoreSession(baseUrl: URL): Promise<void> {
     const generation = this.sessionGeneration
     try {
+      if (this.desktop?.selection === null && !this.platformCredentials.hasPendingLogin()) return
       const restored = this.platformCredentials.accessToken() === undefined
         ? await this.platformCredentials.refresh(baseUrl, this.lifetime.signal) : true
       if (this.disposed || generation !== this.sessionGeneration || this.baseUrl?.origin !== baseUrl.origin) return
@@ -666,7 +647,7 @@ export class EnterprisePlatformService extends Service {
       await this.loadBootstrap(this.lifetime.signal)
       if (this.disposed || generation !== this.sessionGeneration || this.baseUrl?.origin !== baseUrl.origin) return
       this.clearRestoreRetry()
-      this.transition('READY')
+      await this.activate()
     } catch (error) {
       if (this.disposed || isAbort(error) || generation !== this.sessionGeneration || this.baseUrl?.origin !== baseUrl.origin) return
       if (error instanceof EnterprisePlatformError && error.code === 'ENT_DEVICE_REVOKED') {
@@ -742,13 +723,33 @@ export class EnterprisePlatformService extends Service {
     if (parsed.data.data.device.installationId !== installation.installationId) {
       throw new EnterprisePlatformError('ENT_DEVICE_REVOKED', 'bootstrap device does not match this installation')
     }
+    const origin = this.requireBaseUrl().origin
+    const expected = this.desktop?.selection ?? this.pendingProfile
+    if (this.desktop && expected?.key !== accountProfileKey(origin, parsed.data.data.user.id, parsed.data.data.device.id)) {
+      throw new EnterprisePlatformError('ENT_AUTH_SESSION_EXPIRED', 'desktop account does not match this profile')
+    }
     if (commit) await this.platformCredentials.commitLogin(commit)
     else if (this.platformCredentials.hasPendingLogin()) {
       await authorizePlatform(this.authorization, session => this.platformCredentials.commitLogin(session.commit))
     }
     if (generation !== this.sessionGeneration) throw new DOMException('enterprise session changed', 'AbortError')
+    if (this.desktop?.selection === null) return
     this.bootstrapSnapshot = parsed.data.data
     this.connectedAt = this.now().toISOString()
+  }
+
+  private async activate(): Promise<void> {
+    if (this.disposed || this.loggingOut) return
+    if (this.desktop?.selection !== null) {
+      this.desktop?.verified()
+      this.transition('READY')
+      return
+    }
+    const target = this.pendingProfile
+    if (!target) throw new Error('Missing verified desktop profile')
+    // Only the new Host may unlock the workspace and start skills, models or remote access.
+    await this.desktop.enter(target, this.credentials, () =>
+      !this.disposed && !this.loggingOut && this.pendingProfile === target)
   }
 
   private async refreshBootstrap(): Promise<void> {
@@ -876,6 +877,7 @@ export class EnterprisePlatformService extends Service {
     this.sessionGeneration++
     this.clearRestoreRetry()
     this.platformCredentials.clearAccess()
+    this.pendingProfile = undefined
     this.bootstrapSnapshot = undefined
     this.connectedAt = undefined
   }
@@ -887,6 +889,7 @@ export class EnterprisePlatformService extends Service {
   }
 
   private applyServerUrl(serverUrl: string | undefined): void {
+    if (this.desktop?.selection) return
     const next = resolveBaseUrl(serverUrl)
     if (next?.origin === this.baseUrl?.origin) return
     this.cancelLogin(true)
@@ -927,6 +930,10 @@ export class EnterprisePlatformService extends Service {
         revision: snapshot.revision,
         ...(this.connectedAt === undefined ? {} : { connectedAt: this.connectedAt }),
       }),
+    }
+    if (state === 'SIGNED_OUT' || state === 'AUTH_EXPIRED' || state === 'DEVICE_REVOKED'
+      || state === 'FAILED' || state === 'UNCONFIGURED') {
+      this.desktop?.leave()
     }
     const published = this.status()
     for (const listener of this.listeners) {

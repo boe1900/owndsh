@@ -1,5 +1,5 @@
 import { z } from 'zod'
-export const DSH_CARRIER_VERSION = '0.3.0-rc.1'
+export const DSH_CARRIER_VERSION = '0.3.0-rc.2'
 export const OWNDSH_CARRIER_REVISION = 6
 export const MAX_REMOTE_UPLOAD_BYTES = 128 * 1024 * 1024
 export const CARRIER_CHUNK_BYTES = 32_768

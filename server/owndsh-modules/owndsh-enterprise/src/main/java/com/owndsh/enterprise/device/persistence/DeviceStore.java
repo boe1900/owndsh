@@ -10,13 +10,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface DeviceStore {
-    Optional<EnterpriseDevice> findByInstallation(String tenantId, UUID installationId);
+    Optional<EnterpriseDevice> findByInstallation(String tenantId, long userId, UUID installationId);
 
     Optional<EnterpriseDevice> findById(String tenantId, long deviceId);
 
     List<EnterpriseDevice> list(String tenantId, long afterId, int limit);
 
-    void insert(long id, String tenantId, long userId, DeviceEnrollment enrollment, Instant seenAt);
+    boolean hasOtherOwner(String tenantId, long userId, UUID installationId);
+
+    boolean insert(long id, String tenantId, long userId, DeviceEnrollment enrollment, Instant seenAt);
 
     boolean updateEnrollment(
         String tenantId,

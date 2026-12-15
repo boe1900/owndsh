@@ -24,6 +24,7 @@ await build({
     '@deepseek-ai/cordis',
     '@deepseek-ai/dsh-app-boot',
     '@deepseek-ai/dsh-credentials',
+    '@deepseek-ai/dsh-credentials-local',
     '@deepseek-ai/dsh-api-gateway',
     '@deepseek-ai/dsh-client-connection',
     '@deepseek-ai/dsh-host-webserver',

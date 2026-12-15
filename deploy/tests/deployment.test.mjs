@@ -131,6 +131,7 @@ test('release workflow builds once for GHCR and ACR and selects npm tags with OI
   assert.doesNotMatch(workflow, /provenance: false/)
   assert.equal(workflow.match(/uses: docker\/build-push-action@/g).length, 1)
   assert.match(workflow, /tags: \['v\*'\]/)
+  assert.match(workflow, /plugin-publish:[^]*?needs: \[contracts, plugin-check, images\]/)
   assert.match(workflow, /tag=latest/);
   assert.match(workflow, /then tag=next; fi/);
   assert.match(workflow, /type=raw,value=next/)

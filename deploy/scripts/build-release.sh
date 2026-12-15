@@ -68,7 +68,7 @@ package_root="$staging/$package_name"
 if [ "${OWNDSH_USE_LOCAL_BASE_IMAGES:-0}" = 1 ]; then
   maven_image=$(local_image_by_digest sha256:922927df2c662cdd47ddb116443d6bec4696cfae3de1a0ddac8fcc7b87ce61ae)
   jre_image=$(local_image_by_digest sha256:cddd554e8d69b48b46e8b0c9d1ce72ae5fe8d84819dcdb7131328531e9cc100b)
-  node_image=$(local_image_by_digest sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d)
+  node_image=$(local_image_by_digest sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8)
   nginx_image=$(local_image_by_digest sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284)
   DOCKER_BUILDKIT=0 docker build --platform linux/amd64 \
     --build-arg OWNDSH_MAVEN_IMAGE="$maven_image" --build-arg OWNDSH_JRE_IMAGE="$jre_image" \

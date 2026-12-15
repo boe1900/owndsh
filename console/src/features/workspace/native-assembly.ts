@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const asset = z.object({ file: z.string().startsWith('/native-workspace/'), sha256: z.string().regex(/^[a-f0-9]{64}$/), contentType: z.string() });
-const manifest = z.object({ harnessVersion: z.literal('0.3.0-rc.1'), html: z.string(), resources: z.record(z.string(), asset), metadata: z.record(z.string(), z.unknown()) });
+const manifest = z.object({ harnessVersion: z.literal('0.3.0-rc.2'), html: z.string(), resources: z.record(z.string(), asset), metadata: z.record(z.string(), z.unknown()) });
 export type NativeAssembly = z.infer<typeof manifest>;
 
 export async function loadNativeAssembly(signal: AbortSignal): Promise<NativeAssembly> {

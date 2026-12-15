@@ -2,7 +2,7 @@
 
 OwnDsh 的 DeepSeek Harness 官方扩展点插件。它把 DSH Desktop 或 Harness Web 连接到自托管 OwnDsh Server，让员工使用企业身份、受管模型和受管插件，而不在本机保存供应商 API Key。
 
-> 本包版本为 `0.1.0-beta.24`，面向 Harness `0.3.0-rc.1`，Node.js 版本要求为 `^24.22.3 || >=26.13.1`。安装前请确认 npm 的 `next` 标签已指向兼容版本。
+> 本包版本为 `0.2.0`，面向 Harness `0.3.0-rc.2`，Node.js 版本要求为 `^24.22.3 || >=26.13.1`。请先升级 OwnDsh Server 至 0.2.0，再升级插件。
 
 ## 安装
 
@@ -17,17 +17,17 @@ corepack install --global pnpm@11.7.0
 
 ```sh
 # Harness Web
-dsh plugin --profile web add --ignore-scripts owndsh-plugin@next
+dsh plugin --profile web add --ignore-scripts owndsh-plugin@latest
 
 # DSH Desktop
-dsh plugin --profile desktop add --ignore-scripts owndsh-plugin@next
+dsh plugin --profile desktop add --ignore-scripts owndsh-plugin@latest
 ```
 
 从 Harness 源码运行 CLI 时：
 
 ```sh
 pnpm --dir /path/to/deepseek-harness dsh \
-  plugin --profile web add --ignore-scripts owndsh-plugin@next
+  plugin --profile web add --ignore-scripts owndsh-plugin@latest
 ```
 
 安装后重启对应 profile。填写管理员提供的 OwnDsh Server HTTP(S) 地址并完成企业登录。
@@ -44,7 +44,7 @@ Harness 的 settings 服务保存 Server 地址。企业登录使用官方 autho
 
 ```sh
 dsh plugin --profile web remove owndsh-plugin
-dsh plugin --profile web add --ignore-scripts owndsh-plugin@next
+dsh plugin --profile web add --ignore-scripts owndsh-plugin@latest
 ```
 
 完全卸载只执行第一条命令。把 `web` 换成实际 profile。

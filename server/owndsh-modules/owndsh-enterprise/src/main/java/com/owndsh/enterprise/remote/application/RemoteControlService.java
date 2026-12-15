@@ -425,7 +425,7 @@ public final class RemoteControlService {
         try {
             UUID installation = UUID.fromString(installationId);
             if (installation.version() != 4) return null;
-            return devices.findByInstallation(tenantId, installation, clock.instant())
+            return devices.findByInstallation(tenantId, userId, installation, clock.instant())
                 .filter(device -> device.userId() == userId && device.status() == DeviceStatus.ACTIVE).orElse(null);
         } catch (IllegalArgumentException exception) {
             return null;

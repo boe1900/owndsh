@@ -36,7 +36,7 @@ public final class JdbcRemoteDeviceStore implements RemoteDeviceStore {
         + "where d.tenant_id = ? and d.user_id = ? and d.status = 'ACTIVE'"
         + " and d.installation_id is distinct from ? and d.id > ? order by d.id limit ?";
     private static final String FIND_INSTALLATION = "select " + COLUMNS + FROM
-        + "where d.tenant_id = ? and d.installation_id = ?";
+        + "where d.tenant_id = ? and d.user_id = ? and d.installation_id = ?";
     private static final String PIN_KEY = """
         insert into ent_remote_device_config(device_id, tenant_id, identity_public_key, identity_key_revision)
         select id, tenant_id, ?, 1 from ent_device
@@ -93,8 +93,8 @@ public final class JdbcRemoteDeviceStore implements RemoteDeviceStore {
     }
 
     @Override
-    public Optional<RemoteDeviceSnapshot> findByInstallation(String tenantId, UUID installationId, Instant now) {
-        return jdbc.query(FIND_INSTALLATION, mapper(now), tenantId, installationId).stream().findFirst();
+    public Optional<RemoteDeviceSnapshot> findByInstallation(String tenantId, long userId, UUID installationId, Instant now) {
+        return jdbc.query(FIND_INSTALLATION, mapper(now), tenantId, userId, installationId).stream().findFirst();
     }
 
     @Override

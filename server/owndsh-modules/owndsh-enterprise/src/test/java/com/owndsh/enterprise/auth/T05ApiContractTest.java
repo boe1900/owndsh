@@ -135,7 +135,8 @@ class T05ApiContractTest {
             "fixture-admin-token-value-not-a-secret", "Bearer", 43_200, "enterprise-admin"
         ));
         doNothing().when(authorization).logout(anyString(), any());
-        when(devices.enroll(any(), any())).thenReturn(device);
+        when(devices.enroll(any(), any(), eq(false))).thenReturn(device);
+        when(devices.enroll(any(), any(), eq(true))).thenReturn(device);
         when(devices.heartbeat(any(), any())).thenReturn(device);
         when(devices.list(any(), anyLong(), anyInt())).thenReturn(List.of(device));
         when(devices.get(any(), anyLong())).thenReturn(device);
@@ -434,6 +435,13 @@ class T05ApiContractTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(),
             "DeviceResponse"
         );
+        mvc.perform(post("/enterprise/api/v1/devices/enroll")
+                .header("X-OwnDsh-Account-Profile", "v1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(enroll))
+            .andExpect(status().isOk());
+        org.mockito.Mockito.verify(devices).enroll(any(), any(), eq(false));
+        org.mockito.Mockito.verify(devices).enroll(any(), any(), eq(true));
         assertSchema(
             mvc.perform(post("/enterprise/api/v1/devices/heartbeat")
                     .contentType(MediaType.APPLICATION_JSON)

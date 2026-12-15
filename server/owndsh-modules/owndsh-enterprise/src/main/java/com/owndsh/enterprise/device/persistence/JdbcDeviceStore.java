@@ -27,7 +27,7 @@ public final class JdbcDeviceStore implements DeviceStore {
         """;
     private static final String FROM = " from ent_device d join sys_user u on u.user_id = d.user_id ";
     private static final String FIND_INSTALLATION_SQL = "select " + COLUMNS + FROM
-        + "where d.tenant_id = ? and d.installation_id = ?";
+        + "where d.tenant_id = ? and d.user_id = ? and d.installation_id = ?";
     private static final String FIND_ID_SQL = "select " + COLUMNS + FROM
         + "where d.tenant_id = ? and d.id = ?";
     private static final String LIST_SQL = "select " + COLUMNS + FROM
@@ -37,6 +37,7 @@ public final class JdbcDeviceStore implements DeviceStore {
             id, tenant_id, user_id, installation_id, name, platform,
             harness_version, bundle_version, status, last_seen_at, revoked_at, revision
         ) values (?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, null, 0)
+        on conflict (tenant_id, installation_id, user_id) do nothing
         """;
     private static final String UPDATE_ENROLLMENT_SQL = """
         update ent_device set name = ?, platform = ?, harness_version = ?, bundle_version = ?,
@@ -78,8 +79,8 @@ public final class JdbcDeviceStore implements DeviceStore {
     }
 
     @Override
-    public Optional<EnterpriseDevice> findByInstallation(String tenantId, UUID installationId) {
-        return jdbc.query(FIND_INSTALLATION_SQL, rowMapper, tenantId, installationId).stream().findFirst();
+    public Optional<EnterpriseDevice> findByInstallation(String tenantId, long userId, UUID installationId) {
+        return jdbc.query(FIND_INSTALLATION_SQL, rowMapper, tenantId, userId, installationId).stream().findFirst();
     }
 
     @Override
@@ -94,8 +95,19 @@ public final class JdbcDeviceStore implements DeviceStore {
     }
 
     @Override
-    public void insert(long id, String tenantId, long userId, DeviceEnrollment enrollment, Instant seenAt) {
-        jdbc.update(
+    public boolean hasOtherOwner(String tenantId, long userId, UUID installationId) {
+        // Serialize first enrollment on legacy clients which share a single conversation store.
+        jdbc.query("select pg_advisory_xact_lock(hashtextextended(?, 0))",
+            rs -> { }, tenantId + ":" + installationId);
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            select exists (select 1 from ent_device
+                where tenant_id = ? and installation_id = ? and user_id <> ?)
+            """, Boolean.class, tenantId, installationId, userId));
+    }
+
+    @Override
+    public boolean insert(long id, String tenantId, long userId, DeviceEnrollment enrollment, Instant seenAt) {
+        return jdbc.update(
             INSERT_SQL,
             id,
             tenantId,
@@ -106,7 +118,7 @@ public final class JdbcDeviceStore implements DeviceStore {
             enrollment.harnessVersion(),
             enrollment.enterpriseBundleVersion(),
             at(seenAt)
-        );
+        ) == 1;
     }
 
     @Override

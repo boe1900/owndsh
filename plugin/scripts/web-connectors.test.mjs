@@ -12,7 +12,7 @@ import { createRequire } from 'node:module'
 const runtime = resolve(process.env.OWNDSH_TEST_RUNTIME ?? '../console/native-runtime')
 const requireRuntime = createRequire(join(runtime, 'package.json'))
 const manifest = requireRuntime('@deepseek-ai/dsh/package.json')
-assert.equal(manifest.version, '0.3.0-rc.1')
+assert.equal(manifest.version, '0.3.0-rc.2')
 const dshEntry = join(dirname(requireRuntime.resolve('@deepseek-ai/dsh/package.json')), 'lib/bin.js')
 const { chromium } = await import(process.env.OWNDSH_PLAYWRIGHT_MODULE ?? 'playwright')
 const home = await mkdtemp(join(tmpdir(), 'owndsh-connectors-'))
@@ -41,7 +41,7 @@ const requestId = `req_${'0'.repeat(26)}`
 const json = (res, value, status = 200) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value))
 const bodyText = async req => { const chunks = []; for await (const chunk of req) chunks.push(chunk); return Buffer.concat(chunks).toString() }
 const body = async req => JSON.parse(await bodyText(req))
-const errors = [], methods = [], requests = [], codes = new Map()
+const errors = [], requests = [], codes = new Map()
 let origin, installationId, refreshGrant
 async function handle(req, res) {
   const url = new URL(req.url, origin)
@@ -66,17 +66,6 @@ async function handle(req, res) {
     return json(res, { requestId, data: { accessToken: 'platform-access-e2e', tokenType: 'Bearer', expiresIn: 43200,
       refreshToken: refreshGrant, refreshExpiresIn: 2592000, clientId: 'dsh-desktop' } })
   }
-  if (pathname === '/docs') {
-    assert.equal(req.headers.authorization, undefined)
-    if (req.method !== 'POST') return res.writeHead(405).end()
-    const { id, method, params } = await body(req)
-    methods.push(method)
-    if (id === undefined) return res.writeHead(202).end()
-    const result = method === 'initialize'
-      ? { protocolVersion: params.protocolVersion, serverInfo: { name: 'docs', version: '1' }, capabilities: { tools: {} } }
-      : { tools: [{ name: 'ping', description: 'Ping', inputSchema: { type: 'object', properties: {} } }] }
-    return json(res, { jsonrpc: '2.0', id, result })
-  }
   if (req.method === 'GET' && pathname === '/authorized') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end('<!doctype html><title>Authorized</title><p>Authorization complete.</p>')
     return
@@ -91,7 +80,7 @@ async function handle(req, res) {
   }
   if (pathname.endsWith('/bootstrap')) return json(res, { requestId, data: { revision: 1,
     user: { id: '10031', username: 'e2e', displayName: 'E2E', departmentId: null }, device: { id: '90018', installationId, status: 'ACTIVE' },
-    models: [{ alias: 'mcp-e2e', name: 'MCP E2E', apiProtocol: 'openai-completions', isDefault: true, contextWindow: 65536, maxTokens: 4096 }],
+    models: [{ alias: 'enterprise-e2e', name: 'Enterprise E2E', apiProtocol: 'openai-completions', isDefault: true, contextWindow: 65536, maxTokens: 4096 }],
     quotas: [], plugins: { revision: 1, assignments: [] }, skills: { revision: 1, skills: [] },
     sessionPolicy: { enabled: false, retentionDays: 90, maxBatchBytes: 1048576 } } })
   if (pathname.endsWith('/logout')) return json(res, { requestId, data: { loggedOut: true } })
@@ -113,7 +102,7 @@ async function handle(req, res) {
     for (const choice of [
       { index: 0, delta: { role: 'assistant', content: 'Enterprise adapter online' }, finish_reason: null },
       { index: 0, delta: {}, finish_reason: 'stop' },
-    ]) res.write(`data: ${JSON.stringify({ id: 'chat-1', object: 'chat.completion.chunk', created: 1, model: 'mcp-e2e', choices: [choice] })}\n\n`)
+    ]) res.write(`data: ${JSON.stringify({ id: 'chat-1', object: 'chat.completion.chunk', created: 1, model: 'enterprise-e2e', choices: [choice] })}\n\n`)
     return res.end('data: [DONE]\n\n')
   }
   throw new Error(`Unexpected platform path ${pathname}`)
@@ -149,7 +138,7 @@ async function authorize(button) {
   const login = await browser.newPage()
   try { await login.goto(url); await login.getByRole('link', { name: '确认登录' }).click() } finally { await login.close() }
 }
-async function openTab() {
+async function checkEnterpriseMarket() {
   await page.getByRole('button', { name: '插件', exact: true }).click()
   const listing = page.waitForResponse(response => new URL(response.url()).pathname === '/api/pluginMarket/search')
   await page.getByText('发现', { exact: true }).first().click()
@@ -159,8 +148,6 @@ async function openTab() {
   const teamPlugin = page.getByText(pluginTitle, { exact: true }).first()
   await teamPlugin.waitFor()
   await page.getByText('连接器', { exact: true }).first().click()
-  for (const name of ['Linear', 'Notion', '飞书', '企业微信', '钉钉', '腾讯会议', '腾讯文档']) await page.getByText(name, { exact: true }).first().waitFor()
-  await page.getByRole('button', { name: '添加 MCP 服务器', exact: true }).waitFor()
   await teamPlugin.waitFor({ state: 'hidden' })
   assert.equal(await page.getByRole('button', { name: '企业连接器', exact: true }).count(), 0)
 }
@@ -185,21 +172,10 @@ try {
   await editor.fill('Verify the model gateway')
   await editor.press('Enter')
   await page.getByText('Enterprise adapter online', { exact: true }).first().waitFor()
-  await openTab()
-  await page.getByRole('button', { name: '添加 MCP 服务器', exact: true }).click()
-  const form = page.locator('[data-custom-server-page]')
-  await form.getByLabel('名称', { exact: true }).fill('docs')
-  await form.getByPlaceholder('https://').fill(origin + '/docs')
-  assert.deepEqual(methods, [])
-  await form.getByRole('button', { name: '保存', exact: true }).click()
-  const docs = page.getByRole('button', { name: 'docs 的设置', exact: true })
-  await docs.waitFor()
-  for (let i = 0; i < 150 && !methods.includes('tools/list'); i++) await delay(100)
-  assert.ok(methods.includes('tools/list'))
+  await checkEnterpriseMarket()
   await stop()
   await page.goto(await boot())
-  await openTab()
-  await docs.waitFor()
+  await checkEnterpriseMarket()
   await account.click()
   await page.getByText('退出登录', { exact: true }).first().click()
   await page.getByRole('dialog', { name: '退出 OwnDsh 账号' }).getByRole('button', { name: '退出登录' }).click()
@@ -218,9 +194,9 @@ try {
   await page.getByText('连接器', { exact: true }).first().waitFor()
   assert.equal(await page.getByText('发现', { exact: true }).count(), 0)
   assert.deepEqual(errors, [])
-  console.log('PASS login, managed model, private market index, official catalog without enterprise directory, native MCP add, tools/list, restart, logout, login without market')
+  console.log('PASS login, managed model, private market index, no enterprise connector directory, restart, logout, login without market')
 } catch (error) {
-  console.error(output.slice(-2500), errors, requests, methods)
+  console.error(output.slice(-2500), errors, requests)
   if (page) console.error((await page.locator('body').innerText()).slice(-1100))
   throw error
 } finally {
