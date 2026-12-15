@@ -28,7 +28,6 @@ export class DesktopProfile {
     readonly root: string,
     readonly selection: ProfileSelection | null,
     private readonly notify: (selection: ProfileSelection | null) => void = notifyDesktop,
-    readonly migrateSharedHistory = false,
   ) {}
 
   static current(env = process.env): DesktopProfile | undefined {
@@ -41,8 +40,7 @@ export class DesktopProfile {
       || resolve(env['DSH_HOME']) !== join(root, 'enterprise', 'accounts', key)) {
       throw new Error('OwnDsh Desktop profile mismatch')
     }
-    return new DesktopProfile(root, key === 'login' ? null : { key, origin: origin! },
-      notifyDesktop, env['DSH_OWNDSH_LEGACY_SESSIONS'] === 'v1')
+    return new DesktopProfile(root, key === 'login' ? null : { key, origin: origin! })
   }
 
   /** Transfer only the platform grant after official authorization confirms its commit. */

@@ -13,7 +13,7 @@ OwnDsh 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) �
 
 OwnDsh 不 fork 官方 Harness Web UI，不接管员工工作区，也不远程执行员工工具。员工可以安装标准 Harness 插件 `owndsh-plugin`，或使用预装插件和运行环境的 [OwnDsh Desktop](https://github.com/boe1900/owndsh-desktop)，客户端由独立仓库构建 macOS Intel、Apple Silicon 与 Windows x64 安装包。
 
-> npm 正式版 `owndsh-plugin@0.2.1` 适配 Harness `0.3.0-rc.2`。Docker 镜像可固定到 `0.2.0`，也可用 `next` 跟随主分支。
+> npm 正式版 `owndsh-plugin@0.2.0` 适配 Harness `0.3.0-rc.2`。Docker 镜像可固定到 `0.2.0`，也可用 `next` 跟随主分支。
 
 ## 能力
 
@@ -136,7 +136,7 @@ OwnDsh 闲置时不建立企业 SSE、不定时拉配置或提前续期。用户
 
 运维人员应先升级全部服务端实例并完成 V61 迁移，再分发包含新版插件的 OwnDsh Desktop。服务器按租户、用户和安装 ID 登记设备，管理员撤销其中一名用户的设备不会撤销其他成员。旧版或通用 Harness 插件没有桌面端的隔离机制，同一安装跨用户登记仍会返回 `ENT_DEVICE_ALREADY_BOUND`。
 
-首次升级需重新填写原服务地址并登录。请在升级前保留旧版登录状态。支持会话迁移的桌面端和插件 0.2.1 会在登录前核实旧账号，只向原账号的独立目录复制历史会话。退出、登录过期或无法核实归属时不自动导入。原始会话保留在共享目录。这提供应用内数据隔离。同一操作系统用户仍能直接访问本地文件，互不信任的人员应使用不同的操作系统账户。
+首次升级需重新填写服务地址并登录。原共享目录中的会话和凭据保留在原处，客户端不会将它们自动分配给新登录的账号。这提供应用内数据隔离。同一操作系统用户仍能直接访问本地文件，互不信任的人员应使用不同的操作系统账户。
 
 ## 更新
 

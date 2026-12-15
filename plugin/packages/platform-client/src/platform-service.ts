@@ -15,7 +15,6 @@ import { positiveInteger, resolveBaseUrl, resolveConfig, type ResolvedConfig } f
 import { accountProfileKey, DesktopProfile, type ProfileSelection } from './desktop-profile.js'
 import { openSystemBrowser, openSystemPath } from './browser.js'
 import { loadOrCreateInstallation, type InstallationRecord } from './installation.js'
-import { rememberLegacyOwner } from './legacy-owner.js'
 import { registerEnterpriseLocalApi, type WebServerRoutePort } from './local-api.js'
 import { PkceLoopbackError } from './pkce.js'
 import { authorizePlatform, browserLoginRequest } from './platform-authorization.js'
@@ -162,7 +161,25 @@ export class EnterprisePlatformService extends Service {
       ...(this.config.dshHome === undefined ? {} : { dshHome: this.config.dshHome }),
       ...(internals.invalidateSkills === undefined ? {} : { invalidate: internals.invalidateSkills }),
     })
-    this.platformCredentials = this.credentialsFor(ctx.credentials)
+    this.platformCredentials = new PlatformCredentialManager(
+      ctx.credentials,
+      this.installation,
+      this.now,
+      async (refreshBaseUrl, request, signal) => {
+        const parsed = zTokenResponse.safeParse(await this.fetchPublicJsonAt(
+          refreshBaseUrl,
+          `${AUTH_PATH}/token`,
+          { body: JSON.stringify(request), headers: { 'content-type': 'application/json' }, method: 'POST' },
+          signal,
+        ))
+        if (!parsed.success) {
+          throw new EnterprisePlatformError('ENT_PLATFORM_UNAVAILABLE', 'platform returned an invalid token', true)
+        }
+        return parsed.data.data
+      },
+      origin => !this.disposed && this.baseUrl?.origin === origin,
+      () => { this.logger.warn('enterprise platform: failed to remove rejected refresh credential') },
+    )
     void this.installation.catch(() => {
       this.transition('FAILED', { errorCode: 'ENT_PLATFORM_UNAVAILABLE' })
     })
@@ -528,40 +545,10 @@ export class EnterprisePlatformService extends Service {
     }
   }
 
-  private credentialsFor(provider: CredentialProvider): PlatformCredentialManager {
-    return new PlatformCredentialManager(
-      provider,
-      this.installation,
-      this.now,
-      async (refreshBaseUrl, request, signal) => {
-        const parsed = zTokenResponse.safeParse(await this.fetchPublicJsonAt(
-          refreshBaseUrl,
-          `${AUTH_PATH}/token`,
-          { body: JSON.stringify(request), headers: { 'content-type': 'application/json' }, method: 'POST' },
-          signal,
-        ))
-        if (!parsed.success) {
-          throw new EnterprisePlatformError('ENT_PLATFORM_UNAVAILABLE', 'platform returned an invalid token', true)
-        }
-        return parsed.data.data
-      },
-      origin => !this.disposed && this.baseUrl?.origin === origin,
-      () => { this.logger.warn('enterprise platform: failed to remove rejected refresh credential') },
-    )
-  }
-
   private async runLogin(transaction: EnterpriseLoginFlow, { signal, commit }: AuthorizationSession): Promise<void> {
     const baseUrl = this.requireBaseUrl()
     const installation = await this.installation
     signal.throwIfAborted()
-    if (this.desktop?.selection === null && this.desktop.migrateSharedHistory) {
-      await rememberLegacyOwner(this.desktop.root, installation, baseUrl, signal,
-        provider => this.credentialsFor(provider),
-        token => this.fetchPublicJsonAt(baseUrl, `${API_PATH}/bootstrap`, {
-          headers: { authorization: `Bearer ${token}` },
-        }, signal))
-      signal.throwIfAborted()
-    }
     const tokenRequest = await browserLoginRequest({
       baseUrl, signal,
       installationId: installation.installationId,
