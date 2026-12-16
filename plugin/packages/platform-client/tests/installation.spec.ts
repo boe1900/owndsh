@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, link, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -34,6 +34,20 @@ describe('enterprise installation', () => {
     expect(Object.keys(JSON.parse(text))).toEqual(['installationId', 'name', 'createdAt'])
     expect(text).not.toMatch(/token|authorization|secret/i)
     expect((await stat(path)).mode & 0o777).toBe(0o600)
+  })
+
+  it('retains one identity when host publication consumes the temporary file', async () => {
+    const dshHome = await home()
+    let publications = 0
+    const publishExclusive = async (source: string, destination: string) => {
+      await link(source, destination)
+      await rm(source)
+      publications++
+    }
+    const records = await Promise.all(Array.from({ length: 4 }, () => loadOrCreateInstallation({ dshHome, publishExclusive })))
+    expect(publications).toBe(1)
+    expect(new Set(records.map(record => record.installationId)).size).toBe(1)
+    expect(await readdir(dirname(resolveEnterpriseDevicePath({ dshHome })))).toEqual(['device.json'])
   })
 
   it('resolves DSH_HOME and rejects malformed or expanded records', async () => {

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
 import { MemoryCredentials, provideAuthorization } from './memory-credentials.js'
+import { MemorySettings, provideSettings, settingsDocument } from './memory-settings.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   EnterprisePlatformError,
@@ -38,34 +39,6 @@ interface Environment {
   setAutoCallback(value: boolean): void
   setBootstrap(mode: BootstrapMode, revision?: number): void
   close(): Promise<void>
-}
-
-class MemorySettings {
-  readonly document: Record<string, unknown> = {}
-
-  configure(): () => void {
-    return () => undefined
-  }
-
-  async update(namespace: string, patch: object): Promise<void> {
-    const current = this.document[namespace]
-    this.document[namespace] = {
-      ...(current !== null && typeof current === 'object' ? current : {}),
-      ...structuredClone(patch),
-    }
-  }
-
-  describe(): never[] {
-    return []
-  }
-}
-
-function provideSettings(context: Context, settings: MemorySettings): void {
-  context.reflect.provide('settings', settings as never)
-}
-
-function settingsDocument(settings: MemorySettings): Record<string, unknown> {
-  return structuredClone(settings.document)
 }
 
 function json(response: ServerResponse, status: number, body: unknown): void {
@@ -410,6 +383,16 @@ describe('EnterprisePlatformService', () => {
       await Promise.all([http.dispose(), https.dispose()])
       await rm(home, { force: true, recursive: true })
     }
+  })
+
+  it('allows immediate login after saving the server without restoring the just-deleted grant', async () => {
+    const env = await environment({ withSettings: true, startUnconfigured: true })
+    const writes = vi.spyOn(env.credentials, 'modifyRecord')
+    await env.service.setServerUrl(env.platformUrl)
+    expect(env.service.status().state).toBe('SIGNED_OUT')
+    expect(writes).not.toHaveBeenCalled()
+    await login(env)
+    expect(env.tokenGrantTypes).toEqual(['authorization_code'])
   })
 
   it('requires logout before changing Server through the local API and cannot revive the old account', async () => {

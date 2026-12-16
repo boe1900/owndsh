@@ -83,6 +83,7 @@ export class EnterprisePlatformService extends Service {
   private readonly credentials: CredentialProvider
   private pendingProfile: ProfileSelection | undefined
   private readonly platformCredentials: PlatformCredentialManager
+  private readonly redirect: EnterprisePlatformInternals['redirect']
   private readonly openBrowser: (url: string, signal: AbortSignal) => Promise<void>
   private readonly now: () => Date
   private readonly createFlowId: () => string
@@ -130,6 +131,7 @@ export class EnterprisePlatformService extends Service {
     this.config = resolvedConfig
     this.baseUrl = baseUrl
     this.fetch = internals.fetch ?? globalThis.fetch
+    this.redirect = internals.redirect
     this.openBrowser = internals.openBrowser ?? openSystemBrowser
     this.logger = ctx.logger
     this.now = internals.now ?? (() => new Date())
@@ -555,6 +557,7 @@ export class EnterprisePlatformService extends Service {
       state: this.createState(),
       timeoutMs: this.config.callbackTimeoutMs,
       openBrowser: this.openBrowser,
+      redirect: this.redirect,
     })
     signal.throwIfAborted()
     const tokenResponse = zTokenResponse.parse(await this.fetchPublicJson(
@@ -901,7 +904,8 @@ export class EnterprisePlatformService extends Service {
     this.deviceRevoked = false
     this.restoreOrigin = undefined
     this.transition(next === undefined ? 'UNCONFIGURED' : 'SIGNED_OUT')
-    this.startSessionRestore()
+    // setServerUrl 已清空凭据，保存后必须能立即登录。外部配置变更仍尝试恢复。
+    if (next && next.origin !== this.configuring) this.startSessionRestore()
   }
 
   private requireBaseUrl(): URL {

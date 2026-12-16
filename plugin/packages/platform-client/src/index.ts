@@ -1,4 +1,5 @@
 export * from './browser.js'
+export type { OwnDshHost, HostRedirect } from './host.js'
 export * from './installation.js'
 export * from './local-api.js'
 export * from './pkce.js'

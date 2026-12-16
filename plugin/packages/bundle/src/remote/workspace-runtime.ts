@@ -56,8 +56,8 @@ export async function persistedHostKey(credentials: Pick<CredentialProvider, 'mo
   return result
 }
 
-export function createRemoteWorkspaceRuntime(ctx: RemoteWorkspaceContext, platform: RemotePlatform): RemoteWorkspaceRuntime {
-  return new WorkspaceRuntime(ctx, platform, createNodeRemoteSocketFactory(ctx.launchEnvironment))
+export function createRemoteWorkspaceRuntime(ctx: RemoteWorkspaceContext, platform: RemotePlatform, supportsSubprocess = true): RemoteWorkspaceRuntime {
+  return new WorkspaceRuntime(ctx, platform, createNodeRemoteSocketFactory(ctx.launchEnvironment), supportsSubprocess)
 }
 
 export class WorkspaceRuntime implements RemoteWorkspaceRuntime {
@@ -80,7 +80,7 @@ export class WorkspaceRuntime implements RemoteWorkspaceRuntime {
   private heartbeat: ReturnType<typeof setInterval> | undefined
   private failures = 0
 
-  constructor(private readonly ctx: RemoteWorkspaceContext, private readonly platform: RemotePlatform, private readonly factory: RemoteSocketFactory) {}
+  constructor(private readonly ctx: RemoteWorkspaceContext, private readonly platform: RemotePlatform, private readonly factory: RemoteSocketFactory, private readonly supportsSubprocess = true) {}
 
   start(): void {
     if (this.started || this.disposed) return
@@ -180,7 +180,7 @@ export class WorkspaceRuntime implements RemoteWorkspaceRuntime {
       combined.throwIfAborted()
       const { connection, serverNow, close } = original
       link = new SecureDshLink({ acceleration: nodeNoise, role: 'controller', linkId: ticket.linkId, hostDeviceId: deviceId,
-        createPeer: createIsolatedPeerFactory(ticket.iceServers), deferDirect: relayOnly === true,
+        createPeer: createIsolatedPeerFactory(ticket.iceServers, undefined, this.supportsSubprocess), deferDirect: relayOnly === true,
         controllerId, hostPublicKey: ticket.hostPublicKey, controllerPublicKey, localKey, connection,
         serverNow, closeControl: close,
         reconnectControl: async reconnectSignal => {
@@ -331,7 +331,7 @@ export class WorkspaceRuntime implements RemoteWorkspaceRuntime {
     if (frame.payload.deviceId !== deviceId || frame.payload.hostPublicKey !== publicKey || !frame.payload.controllerPublicKey) { reject('ENT_PERMISSION_DENIED'); return }
     try {
       const link = new SecureDshLink({ acceleration: nodeNoise, role: 'host', linkId: frame.payload.linkId, hostDeviceId: deviceId,
-        createPeer: createIsolatedPeerFactory(frame.payload.iceServers),
+        createPeer: createIsolatedPeerFactory(frame.payload.iceServers, undefined, this.supportsSubprocess),
         controllerId: frame.payload.controllerId, controllerPublicKey: frame.payload.controllerPublicKey,
         hostPublicKey: publicKey, localKey: key, connection, serverNow,
         openCarrier: signal => openDshCarrier(this.ctx, signal),

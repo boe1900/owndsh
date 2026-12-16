@@ -58,7 +58,7 @@ it.skipIf(!installed())('exchanges ordered binary slices through two real native
   } finally { controller.close(); host.close() }
 }, 15_000)
 
-async function fixture(backend: 'native' | 'worker' = 'native') {
+async function fixture(backend: 'native' | 'worker' = 'native', supportsSubprocess = true) {
   class Native extends EventEmitter {
     send = vi.fn((_message: NativeRequest) => true)
     kill = vi.fn()
@@ -75,7 +75,7 @@ async function fixture(backend: 'native' | 'worker' = 'native') {
   vi.doMock('node:child_process', () => ({ fork }))
   vi.doMock('node:worker_threads', () => ({ Worker }))
   const { createIsolatedPeerFactory } = await import('../src/remote/peer-proxy.js')
-  const create = createIsolatedPeerFactory([{ urls: 'turn:example.org', username: 'user', credential: 'turn-secret-example' }])
+  const create = createIsolatedPeerFactory([{ urls: 'turn:example.org', username: 'user', credential: 'turn-secret-example' }], undefined, supportsSubprocess)
   const abort = new AbortController()
   const events = callbacks()
   const peer = create(events, abort.signal)
@@ -83,6 +83,14 @@ async function fixture(backend: 'native' | 'worker' = 'native') {
   else await vi.waitFor(() => expect(workers).toHaveLength(1))
   return { workers, child, fork, create, abort, events, peer }
 }
+
+it('uses only a worker when the host cannot spawn subprocesses', async () => {
+  const { workers, fork, peer } = await fixture('worker', false)
+  const connection = await peer
+  expect(fork).not.toHaveBeenCalled()
+  connection.close()
+  workers.forEach(worker => worker.emit('exit', 0))
+})
 
 it.skipIf(!supported)('uses a worker on every Electron connection without launching a second Desktop instance', async () => {
   vi.stubGlobal('process', Object.create(process, {

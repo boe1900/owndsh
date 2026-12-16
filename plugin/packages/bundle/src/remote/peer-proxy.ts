@@ -5,7 +5,7 @@ import { nativePort, workerPort } from './peer-ports.js'
 // Further links stay on relay while this process is already running four ICE stacks.
 let activeWorkers = 0
 
-export function createIsolatedPeerFactory(iceServers: IceServers, bindIPv4?: string): DirectPeerFactory {
+export function createIsolatedPeerFactory(iceServers: IceServers, bindIPv4?: string, supportsSubprocess = true): DirectPeerFactory {
   return async (events, signal?: AbortSignal) => {
     const { Worker } = await import('node:worker_threads')
     signal?.throwIfAborted()
@@ -49,7 +49,7 @@ export function createIsolatedPeerFactory(iceServers: IceServers, bindIPv4?: str
     const hooks = { receive, lost, exited() { activeWorkers-- } }
     let port: ReturnType<typeof workerPort>
     try {
-      const native = bindIPv4 ? undefined : await nativePort(iceServers, hooks, signal)
+      const native = bindIPv4 || !supportsSubprocess ? undefined : await nativePort(iceServers, hooks, signal)
       if (!native) signal?.throwIfAborted()
       port = native ?? workerPort(Worker, iceServers, bindIPv4, hooks)
     } catch (error) { hooks.exited(); throw error }

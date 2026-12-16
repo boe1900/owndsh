@@ -12,6 +12,7 @@ import { registerEnterpriseGateway } from '@owndsh/llm-gateway'
 import {
   EnterprisePlatformService,
   OWNDSH_SETTINGS_ENTRY,
+  type OwnDshHost,
   type WebServerRoutePort,
 } from '@owndsh/platform-client'
 import { mountEnterpriseSkillProvider } from './skill-provider.js'
@@ -65,6 +66,7 @@ type RuntimeConfig = Omit<Config, 'remote'> & {
 
 export function apply(ctx: EnterpriseHostContext, config: RuntimeConfig): void {
   const invalidateSkills = mountEnterpriseSkillProvider(ctx)
+  const host = ctx.get('owndshHost') as OwnDshHost | undefined
   const desktopActions = ctx.get('desktopActions') as DesktopActionsPort | undefined
   const platform = new EnterprisePlatformService(ctx, {
     ...(config.baseUrl === undefined ? {} : { baseUrl: config.baseUrl }),
@@ -73,6 +75,8 @@ export function apply(ctx: EnterpriseHostContext, config: RuntimeConfig): void {
     requestTimeoutMs: config.requestTimeoutMs,
     disposeTimeoutMs: config.disposeTimeoutMs,
   }, {
+    ...(host && { openBrowser: host.openBrowser, installation: { publishExclusive: host.publishExclusive } }),
+    ...(host?.redirect && { redirect: host.redirect }),
     uninstallPlugin: async () => {
       const result = await ctx.pluginManager.removeBundle('owndsh-plugin')
       if (result.application === 'failed') throw new Error(result.error?.diagnostic ?? 'OwnDsh uninstall failed')
@@ -86,7 +90,7 @@ export function apply(ctx: EnterpriseHostContext, config: RuntimeConfig): void {
     },
     invalidateSkills,
   })
-  const remoteRuntime = createRemoteWorkspaceRuntime(ctx, platform)
+  const remoteRuntime = createRemoteWorkspaceRuntime(ctx, platform, host?.supportsSubprocess)
   const readRemoteEnabled = () => ('get' in config.remote ? config.remote.get() : config.remote).enabled
   let remoteEnabled = readRemoteEnabled()
   remoteRuntime.setHostEnabled(remoteEnabled)

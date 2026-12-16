@@ -1,6 +1,8 @@
 import type { AuthorizationService, AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import type { TokenRequest } from '@owndsh/contracts'
 import { createPkceS256, PkceLoopbackError, startLoopbackCallback } from './pkce.js'
+import type { HostRedirect } from './host.js'
+import { startHostRedirect } from './host-redirect.js'
 import { PLATFORM_GRANT_KEY } from './platform-credentials.js'
 
 export async function authorizePlatform(
@@ -49,16 +51,15 @@ export async function browserLoginRequest(options: {
   state: string
   timeoutMs: number
   signal: AbortSignal
+  redirect?: HostRedirect | undefined
   openBrowser: (url: string, signal: AbortSignal) => Promise<void>
 }): Promise<TokenRequest> {
   const { baseUrl, installationId, state, timeoutMs, signal } = options
   const pkce = createPkceS256()
-  const callback = await startLoopbackCallback({
-    expectedState: state,
-    timeoutMs,
-    signal,
-    successRedirectUri: new URL('/authorized', baseUrl).toString(),
-  })
+  const listener = { expectedState: state, timeoutMs, signal }
+  const callback = options.redirect
+    ? await startHostRedirect(options.redirect, listener)
+    : await startLoopbackCallback({ ...listener, successRedirectUri: new URL('/authorized', baseUrl).toString() })
   try {
     signal.throwIfAborted()
     const authorizeUrl = new URL('/enterprise/auth/v1/authorize', baseUrl)

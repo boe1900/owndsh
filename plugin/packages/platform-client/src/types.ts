@@ -7,6 +7,7 @@ import {
   zRevision,
   type EnterpriseErrorCode,
 } from '@owndsh/contracts'
+import type { HostRedirect } from './host.js'
 import type { InstallationOptions } from './installation.js'
 
 /** 不携带响应主体或凭据的稳定 Service 失败，并保留经过 Fetch 校验的 Retry-After。 */
@@ -40,6 +41,7 @@ export interface EnterprisePlatformConfig {
 export interface EnterprisePlatformInternals {
   readonly desktopProfile?: import('./desktop-profile.js').DesktopProfile
   readonly fetch?: typeof globalThis.fetch
+  readonly redirect?: HostRedirect
   readonly openBrowser?: (url: string, signal: AbortSignal) => Promise<void>
   readonly now?: () => Date
   readonly createFlowId?: () => string

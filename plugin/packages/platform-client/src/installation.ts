@@ -1,3 +1,4 @@
+import type { OwnDshHost } from './host.js'
 import { randomUUID } from 'node:crypto'
 import { link, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir, hostname } from 'node:os'
@@ -17,6 +18,7 @@ export interface InstallationOptions {
   readonly env?: NodeJS.ProcessEnv
   readonly name?: string
   readonly now?: () => Date
+  readonly publishExclusive?: OwnDshHost['publishExclusive']
   readonly createId?: () => string
 }
 
@@ -75,14 +77,14 @@ export async function loadOrCreateInstallation(
   const temporary = `${path}.${process.pid}.${randomUUID()}.tmp`
   try {
     await writeFile(temporary, `${JSON.stringify(record, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
-    await link(temporary, path)
-    await rm(temporary)
+    await (options.publishExclusive ?? link)(temporary, path)
   } catch (error) {
-    await rm(temporary, { force: true })
     if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
       return parseInstallation(await readFile(path, 'utf8'))
     }
     throw error
+  } finally {
+    await rm(temporary, { force: true })
   }
   return record
 }
