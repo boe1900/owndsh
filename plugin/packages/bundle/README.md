@@ -2,7 +2,7 @@
 
 OwnDsh 的 DeepSeek Harness 官方扩展点插件。它把 DSH Desktop 或 Harness Web 连接到自托管 OwnDsh Server，让员工使用企业身份、受管模型和受管插件，而不在本机保存供应商 API Key。
 
-> 本包版本为 `0.2.1`，面向 Harness `0.3.0-rc.2`，Node.js 版本要求为 `^24.22.3 || >=26.13.1`。请先升级 OwnDsh Server 至 0.2.0，再升级插件。
+> 本包版本为 `0.2.2`，面向 Harness `0.3.0-rc.2`，Node.js 版本要求为 `^24.22.3 || >=26.13.1`。请先升级 OwnDsh Server 至 0.2.0，再升级插件。
 
 ## 安装
 
