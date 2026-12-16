@@ -16,6 +16,7 @@ function installed() {
 afterEach(() => {
   vi.doUnmock('node:worker_threads')
   vi.doUnmock('node:child_process')
+  vi.unstubAllGlobals()
   vi.useRealTimers()
   vi.resetModules()
 })
@@ -57,7 +58,7 @@ it.skipIf(!installed())('exchanges ordered binary slices through two real native
   } finally { controller.close(); host.close() }
 }, 15_000)
 
-async function fixture() {
+async function fixture(backend: 'native' | 'worker' = 'native') {
   class Native extends EventEmitter {
     send = vi.fn((_message: NativeRequest) => true)
     kill = vi.fn()
@@ -78,9 +79,27 @@ async function fixture() {
   const abort = new AbortController()
   const events = callbacks()
   const peer = create(events, abort.signal)
-  await vi.waitFor(() => expect(child.send).toHaveBeenCalledOnce())
+  if (backend === 'native') await vi.waitFor(() => expect(child.send).toHaveBeenCalledOnce())
+  else await vi.waitFor(() => expect(workers).toHaveLength(1))
   return { workers, child, fork, create, abort, events, peer }
 }
+
+it.skipIf(!supported)('uses a worker on every Electron connection without launching a second Desktop instance', async () => {
+  vi.stubGlobal('process', Object.create(process, {
+    versions: { value: { ...process.versions, electron: '44.11.5' } },
+  }))
+  const { workers, fork, peer, create } = await fixture('worker')
+  const first = await peer
+  const second = await create(callbacks())
+  try {
+    expect(fork).not.toHaveBeenCalled()
+    expect(workers).toHaveLength(2)
+  } finally {
+    first.close()
+    second.close()
+    workers.forEach(worker => worker.emit('exit', 0))
+  }
+})
 
 it.skipIf(!supported).each(['timeout', 'load error'])('falls back once on native %s without forwarding Host environment', async failure => {
   vi.useFakeTimers()

@@ -51,7 +51,9 @@ let disabled = false
 const prebuilds = new Set(['darwin-x64', 'darwin-arm64', 'linux-x64', 'linux-arm64', 'win32-x64'])
 
 export async function nativePort(iceServers: IceServers, hooks: Hooks, signal?: AbortSignal): Promise<PeerPort | undefined> {
-  if (disabled || !prebuilds.has(process.platform + '-' + process.arch)) return
+  // Desktop 的 fork 默认会再次启动 Electron，强制 Node 模式后原生 wrtc 收包也会崩溃。
+  // 直接使用既有的 werift 工作线程，让被控端保持后台运行。
+  if (process.versions.electron || disabled || !prebuilds.has(process.platform + '-' + process.arch)) return
   try {
     const { fork } = await import('node:child_process')
     if (signal?.aborted || disabled) return
