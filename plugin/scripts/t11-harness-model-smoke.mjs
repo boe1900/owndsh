@@ -374,7 +374,9 @@ export const inject = ['webServer', 'llm', 'agents']
 
 export function apply(ctx) {
   let topologyUpdates = 0
+  const modelUpdates = []
   ctx.on('llm/adapters-updated', () => { topologyUpdates += 1 })
+  ctx.on('llm/models-updated', provider => { modelUpdates.push(provider) })
   const register = (path, action) => ctx.webServer.register({
     kind: 'exact',
     path,
@@ -399,6 +401,7 @@ export function apply(ctx) {
           models,
           resolved: await ctx.llm.resolveModelInfo('enterprise', 'enterprise/default'),
           topologyUpdates,
+          modelUpdates,
         }
       }),
       register('/enterprise/t11/stream', async (request) => {
@@ -565,6 +568,7 @@ try {
   })
 
   const topologyBefore = catalog.topologyUpdates
+  const modelUpdatesBefore = catalog.modelUpdates.length
   const nextModel = model('managed-completions-next', 'Managed Completions Next', 'openai-completions', false)
   models = [completionModel, nextModel, initialModel, anthropicModel]
   bootstrapRevision += 1
@@ -578,7 +582,9 @@ try {
     if (!response.ok) return undefined
     const body = await response.json()
     return body.data.models?.['enterprise-openai-completions']?.length === 2
-      && body.data.topologyUpdates > topologyBefore ? body.data : undefined
+      && body.data.topologyUpdates > topologyBefore
+      && body.data.modelUpdates.length > modelUpdatesBefore
+      && body.data.modelUpdates.at(-1) === 'enterprise-openai-completions' ? body.data : undefined
   }, 'ctx.llm catalog did not refresh through official profile update')
   assert.deepEqual(
     refreshedCatalog.models['enterprise-openai-completions'].map(value => value.id),

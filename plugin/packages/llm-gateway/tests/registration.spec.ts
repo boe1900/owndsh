@@ -64,6 +64,8 @@ it('exposes only managed routes and replaces profiles across login, refresh and 
   expect(routes()).toEqual(['enterprise', chat, responses])
   expect(await ctx.llm.listModels(responses)).toMatchObject([{ id: 'first' }])
   expect(await ctx.llm.listModels('enterprise')).toMatchObject([{ id: 'enterprise/default' }])
+  const modelsUpdated = vi.fn()
+  ctx.on('llm/models-updated', modelsUpdated)
   const updated = vi.fn()
   ctx.on('llm/adapters-updated', updated)
   publish(snapshot(first, second))
@@ -71,6 +73,8 @@ it('exposes only managed routes and replaces profiles across login, refresh and 
   publish(snapshot({ ...first, alias: 'changed' }, second))
   expect(await ctx.llm.listModels(responses)).toMatchObject([{ id: 'changed' }])
   expect(updated).not.toHaveBeenCalled()
+  expect(modelsUpdated).toHaveBeenCalledWith(responses)
+  expect(modelsUpdated).not.toHaveBeenCalledWith(chat)
   publish(snapshot(second))
   expect(routes()).toEqual([chat])
   publish()
@@ -95,6 +99,14 @@ it('keeps working routes and retries a rejected route on an identical refresh', 
   expect(routes()).toEqual(['enterprise', responses])
   publish(snapshot(first, second))
   expect(await ctx.llm.listModels(chat)).toMatchObject([{ id: 'second' }])
+})
+
+it('keeps a committed catalog refresh when a model-update listener fails', async () => {
+  current = snapshot(first)
+  await start()
+  ctx.on('llm/models-updated', () => { throw new Error('listener failure') })
+  publish(snapshot({ ...first, alias: 'changed' }))
+  expect(await ctx.llm.listModels(responses)).toMatchObject([{ id: 'changed' }])
 })
 
 it('rolls back earlier registrations when startup fails and allows a clean restart', async () => {

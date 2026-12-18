@@ -46,6 +46,15 @@ function registerRoutes(ctx: Context, platform: EnterprisePlatformPort, proxy: E
         } else if (!isDeepStrictEqual(current.profile, profile)) {
           current.registration.replace(profile)
           current.profile = profile
+          // dsh 0.3.0-rc.2 keeps the adapter route alive while allowing its
+          // catalog to change.  The model picker listens for this event and
+          // reloads listModels() without requiring a Harness restart.
+          try {
+            ctx.emit('llm/models-updated', provider)
+          } catch (error) {
+            ctx.logger.warn(`enterprise llm: model update notification failed for ${provider}`)
+            ctx.logger.warn(error)
+          }
         }
       } catch (error) {
         if (initial) throw error

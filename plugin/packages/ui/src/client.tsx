@@ -57,17 +57,32 @@ export function apply(ctx: ClientContext): void {
   const store = new EnterpriseAccountStore(localApi)
   const skillStore = new EnterpriseSkillStore(localApi)
   runtime.effect(() => {
-    const refresh = () => {
-      skillStore.reset()
-      void store.refresh().then(() => skillStore.refresh())
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined
+    let refreshSkills = false
+    const scheduleRefresh = (includeSkills: boolean) => {
+      refreshSkills ||= includeSkills
+      if (refreshTimer !== undefined) return
+      refreshTimer = setTimeout(() => {
+        refreshTimer = undefined
+        const shouldRefreshSkills = refreshSkills
+        refreshSkills = false
+        if (shouldRefreshSkills) skillStore.reset()
+        void store.refresh().then(() => {
+          if (shouldRefreshSkills) void skillStore.refresh()
+        })
+      }, 0)
     }
     const disposers = [
-      runtime.remote.$on('llm/adapters-updated', refresh),
-      runtime.remote.$on('credentials/reference-updated', refresh),
-      runtime.remote.$on('settings/document-updated', refresh),
-      runtime.on('connection/reset', refresh),
+      runtime.remote.$on('llm/adapters-updated', () => scheduleRefresh(true)),
+      runtime.remote.$on('llm/models-updated', () => scheduleRefresh(false)),
+      runtime.remote.$on('credentials/reference-updated', () => scheduleRefresh(true)),
+      runtime.remote.$on('settings/document-updated', () => scheduleRefresh(true)),
+      runtime.on('connection/reset', () => scheduleRefresh(true)),
     ]
-    return () => { for (const dispose of disposers) dispose() }
+    return () => {
+      if (refreshTimer !== undefined) clearTimeout(refreshTimer)
+      for (const dispose of disposers) dispose()
+    }
   }, 'owndsh: refresh account on Host changes')
   runtime.slots.inject('settings.section', () => runtime.slots.register({
     name: 'settings.section',

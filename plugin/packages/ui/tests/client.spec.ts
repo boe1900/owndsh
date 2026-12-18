@@ -7,7 +7,11 @@ import {
 } from '../src/client.js'
 
 vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => ({ Button: vi.fn(), Modal: vi.fn(), Menu: vi.fn() }))
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('enterprise Client plugin', () => {
   it('registers OwnDsh settings, access and account launcher slots, sharing the store', () => {
@@ -26,6 +30,7 @@ describe('enterprise Client plugin', () => {
       effect: effect => { effect() },
     })
     expect(remoteEvents).toContain('llm/adapters-updated')
+    expect(remoteEvents).toContain('llm/models-updated')
 
     expect(inject.mock.calls.map(call => call[0])).toEqual(['settings.section', 'shell.overlay', 'settings.launcher'])
     expect(registrations.map(item => item.options)).toMatchObject([
@@ -41,6 +46,72 @@ describe('enterprise Client plugin', () => {
     const stores = registrations.map(item => (item.options['inject'] as () => { store: unknown })().store)
     expect(stores[0]).toBe(stores[1])
     expect(stores[0]).toBe(stores[2])
+  })
+
+  it('coalesces model events without refreshing the skill catalog', async () => {
+    vi.useFakeTimers()
+    const registrations: { options: Record<string, unknown>; component: unknown }[] = []
+    const register = vi.fn((options, component) => {
+      registrations.push({ options, component })
+      return () => undefined
+    })
+    const inject = vi.fn((_name, callback: () => unknown) => callback())
+    const listeners = new Map<string, () => void>()
+    apply({
+      slots: { inject, register },
+      remote: {
+        $on: (event, listener) => {
+          listeners.set(event, listener)
+          return () => listeners.delete(event)
+        },
+      },
+      on: vi.fn(() => () => undefined),
+      effect: effect => { effect() },
+    })
+    const settings = registrations.find(item => item.options.name === 'settings.section')!
+    const stores = (settings.options.inject as () => { store: { refresh: () => Promise<void> }; skillStore: { reset: () => void } })()
+    const refresh = vi.spyOn(stores.store, 'refresh').mockResolvedValue()
+    const resetSkills = vi.spyOn(stores.skillStore, 'reset')
+
+    listeners.get('llm/models-updated')!()
+    listeners.get('llm/models-updated')!()
+    await vi.runAllTimersAsync()
+
+    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(resetSkills).not.toHaveBeenCalled()
+  })
+
+  it('cancels a queued refresh when the client effect is disposed', async () => {
+    vi.useFakeTimers()
+    const registrations: { options: Record<string, unknown>; component: unknown }[] = []
+    const register = vi.fn((options, component) => {
+      registrations.push({ options, component })
+      return () => undefined
+    })
+    const inject = vi.fn((_name, callback: () => unknown) => callback())
+    const listeners = new Map<string, () => void>()
+    let disposeEffect: (() => void) | undefined
+    apply({
+      slots: { inject, register },
+      remote: {
+        $on: (event, listener) => {
+          listeners.set(event, listener)
+          return () => listeners.delete(event)
+        },
+      },
+      on: vi.fn(() => () => undefined),
+      effect: effect => { disposeEffect = effect() },
+    })
+    const settings = registrations.find(item => item.options.name === 'settings.section')!
+    const stores = (settings.options.inject as () => { store: { refresh: () => Promise<void> } })()
+    const refresh = vi.spyOn(stores.store, 'refresh').mockResolvedValue()
+
+    listeners.get('llm/models-updated')!()
+    disposeEffect!()
+    await vi.runAllTimersAsync()
+
+    expect(refresh).not.toHaveBeenCalled()
+    expect(listeners.has('llm/models-updated')).toBe(false)
   })
 
   it('only registers remote banner and barrier for a validated fixed view', () => {
